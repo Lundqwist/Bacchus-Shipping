@@ -1,9 +1,10 @@
-"""Builds the site's images from design/storefront-original.jpg.
+"""Builds the site's images from design/storefront-open-original.webp and design/interior-original.webp.
 
 Run from the repository root:  python design/make-assets.py   (needs Pillow)
 
 Writes into client/public:
   images/storefront-{1376,800}.{webp,jpg}   landing picture, compressed
+  images/interior-{1376,800}.{webp,jpg}     site background (shop interior)
   og-image.jpg                              1200x630 social preview
   favicon.ico, favicon.svg, logo192.png, logo512.png, apple-touch-icon.png
   images/products/<slug>.svg                one drawn bottle per seeded product
@@ -29,7 +30,7 @@ def font(name, size):
 
 def storefront():
     IMAGES.mkdir(parents=True, exist_ok=True)
-    original = Image.open(ROOT / "design" / "storefront-original.jpg").convert("RGB")
+    original = Image.open(ROOT / "design" / "storefront-open-original.webp").convert("RGB")
     for width in (1376, 800):
         im = original if width == original.width else original.resize((width, round(original.height * width / original.width)), Image.LANCZOS)
         im.save(IMAGES / f"storefront-{width}.webp", "WEBP", quality=78, method=6)
@@ -49,6 +50,17 @@ def storefront():
     w = d.textlength(tagline, font=f)
     d.text(((1200 - w) / 2, 548), tagline, font=f, fill=GOLD)
     og.save(PUBLIC / "og-image.jpg", "JPEG", quality=80, optimize=True, progressive=True)
+
+
+def interior():
+    """Shop interior behind every page except the landing page. It sits under a cream veil,
+    so fine detail is invisible: a softer, smaller file is enough."""
+    original = Image.open(ROOT / "design" / "interior-original.webp").convert("RGB")
+    for width in (1376, 800):
+        im = original if width == original.width else original.resize((width, round(original.height * width / original.width)), Image.LANCZOS)
+        im = im.filter(ImageFilter.GaussianBlur(1.2))
+        im.save(IMAGES / f"interior-{width}.webp", "WEBP", quality=62, method=6)
+        im.save(IMAGES / f"interior-{width}.jpg", "JPEG", quality=65, optimize=True, progressive=True)
 
 
 def icons():
@@ -181,6 +193,7 @@ def products():
 
 if __name__ == "__main__":
     storefront()
+    interior()
     icons()
     products()
     for p in sorted(PUBLIC.rglob("*")):

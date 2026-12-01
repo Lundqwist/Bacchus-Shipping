@@ -87,7 +87,9 @@ const Layout: React.FC = () => {
   );
 
   return (
-    <div className="flex min-h-screen flex-col bg-cream text-slate-900">
+    <div className="flex min-h-screen flex-col text-slate-900">
+      {/* The shop interior behind every page, under a cream veil so text stays readable (index.css). */}
+      <div className="site-backdrop" aria-hidden="true" />
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-gold focus:px-3 focus:py-2 focus:text-navy">
         Skip to content
       </a>

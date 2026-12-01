@@ -24,12 +24,9 @@ const HOTSPOTS: Hotspot[] = [
   {
     id: 'cart',
     to: '/staff',
-    label: 'Staff entrance',
-    hint: 'The delivery carts: sign in as a distributor to manage products, stock and orders',
-    points: [
-      '0,392 196,390 206,470 196,604 140,612 60,640 0,640',
-      '346,346 478,344 496,420 556,436 562,622 470,624 400,600 346,560',
-    ],
+    label: 'Distributors',
+    hint: 'The delivery man: sign in as a distributor to manage products, stock and orders',
+    points: ['346,346 478,344 496,420 556,436 562,622 470,624 400,600 346,560'],
     tip: { x: 420, y: 320 },
   },
   {
@@ -83,7 +80,7 @@ const Landing: React.FC = () => {
             height={768}
             {...{ fetchpriority: 'high' }}
             decoding="async"
-            alt="A Victorian street on a snowy evening. The Bacchus Shipping shop sells wines, beers and spirits; a man unloads crates from a horse-drawn cart on the left, and a decorated Christmas tree stands by the window."
+            alt="A Victorian street on a snowy evening. The Bacchus Shipping shop, selling wines, beers and spirits, has an Open sign on its lit door; a delivery man unloads crates from a horse-drawn cart on the left, and a decorated Christmas tree stands by the window."
             className={`absolute inset-0 h-full w-full ${portrait ? 'object-contain' : 'object-cover'}`}
           />
         </picture>
@@ -95,15 +92,6 @@ const Landing: React.FC = () => {
           role="group"
           aria-label="Shop front"
         >
-          <defs>
-            <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="6" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
           {HOTSPOTS.map((spot) => (
             <a
               key={spot.id}
@@ -145,7 +133,7 @@ const Landing: React.FC = () => {
                 spot.id === 'door' ? 'bg-gold text-navy' : 'border border-gold/60 text-cream'
               }`}
             >
-              {spot.id === 'door' ? 'Enter the shop' : spot.id === 'cart' ? 'Staff entrance (distributors)' : 'Christmas offers'}
+              {spot.id === 'door' ? 'Enter the shop' : spot.id === 'cart' ? 'Distributors' : 'Christmas offers'}
             </a>
           ))}
         </nav>

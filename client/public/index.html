@@ -27,6 +27,19 @@
     <link rel="icon" href="%PUBLIC_URL%/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="%PUBLIC_URL%/apple-touch-icon.png" />
     <link rel="manifest" href="%PUBLIC_URL%/manifest.webmanifest" />
+    <!-- Shop interior behind every page except the landing page (see .site-backdrop in src/index.css). -->
+    <style>
+      .site-backdrop {
+        background-image: url('%PUBLIC_URL%/images/interior-1376.jpg');
+        background-image: image-set(url('%PUBLIC_URL%/images/interior-1376.webp') type('image/webp'), url('%PUBLIC_URL%/images/interior-1376.jpg') type('image/jpeg'));
+      }
+      @media (max-width: 800px) {
+        .site-backdrop {
+          background-image: url('%PUBLIC_URL%/images/interior-800.jpg');
+          background-image: image-set(url('%PUBLIC_URL%/images/interior-800.webp') type('image/webp'), url('%PUBLIC_URL%/images/interior-800.jpg') type('image/jpeg'));
+        }
+      }
+    </style>
   </head>
   <body>
     <noscript>Bacchus Shipping needs JavaScript to run. Please turn it on and reload the page.</noscript>

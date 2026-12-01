@@ -6,7 +6,7 @@ window, with the customer's age checked three times (age gate, date of birth at 
 Group project (full-stack web application) by Bjarne Lundqwist (backend, Scrum Master) and John Young (frontend, testing).
 Built from our ECommerceWebsite template (ASP.NET Core Web API + React + SQL Server).
 
-The landing page is the shop front picture and nothing else:
+The landing page is the shop front picture and nothing else (every other page has the shop interior as its background):
 
 | Click on | Goes to |
 |---|---|
@@ -94,9 +94,9 @@ To try it locally: `scripts\publish.ps1 -ClientOnly`, then `dotnet run --launch-
 | 8 | Favicon | `favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, `logo192/512.png`, `manifest.webmanifest` |
 | 9 | Sitemap and robots.txt | Served by the API from the live catalogue: `/sitemap.xml`, `/robots.txt` (`SeoController`) |
 | 10 | Alt text on every image | Products: "Bottle of …, 750 ml, 13.5% alcohol"; landing picture described in full; decorative images use `alt=""` |
-| 11 | Compress images | `design/make-assets.py`: landing 298 KB JPEG → 124 KB WebP (55 KB for phones) with JPEG fallback; products are ~1 KB SVGs; Brotli/gzip for text |
-| 12 | Check load speed | First visit ≈ 225 KB on desktop, 155 KB on phones; main script 70 KB gzipped, staff/admin pages loaded on demand; hashed files cached for a year |
-| 13 | Fix color contrast | Navy/gold/cream palette; every public and signed-in page checked for WCAG AA (4.5:1, 3:1 for large text) with no failures |
+| 11 | Compress images | `design/make-assets.py`: landing picture → 115 KB WebP (53 KB for phones), interior background → 40 KB (16 KB for phones), with JPEG fallbacks; products are ~1 KB SVGs; Brotli/gzip for text |
+| 12 | Check load speed | Landing ≈ 215 KB on desktop, 150 KB on phones; other pages add the 40 KB background once; main script 70 KB gzipped, staff/admin pages loaded on demand; hashed files cached for a year |
+| 13 | Fix color contrast | Navy/gold/cream palette; every public and signed-in page checked for WCAG AA (4.5:1, 3:1 for large text) with no failures. The background picture sits under an 88% cream veil, worked out so every text colour passes even over its darkest spot |
 | 14 | Test on mobile | Checked at 375×812: no sideways scrolling, menu button, filters fold away, landing switches to the whole picture + buttons |
 | 15 | Custom 404 page | `NotFound.tsx`; the server answers unknown paths with HTTP 404 (and JSON 404 under `/api`) |
 | 16 | Fix broken links | All sitemap pages, icons, social image and product images checked: 68 links, none broken |
