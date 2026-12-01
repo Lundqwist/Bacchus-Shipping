@@ -3,10 +3,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Address, api, formatPrice, formatSlot, Quote } from '../api';
 import AddressForm from '../components/AddressForm';
 import { card, ErrorBox, Loading, PageHeading, primaryButton, textLink, useSpamFields } from '../components/ui';
+import { pick, t } from '../i18n';
 import { useMinimumAge, usePageMeta } from '../site';
 
 const Checkout: React.FC = () => {
-  usePageMeta({ title: 'Checkout', description: 'Choose your delivery address and time.', noindex: true });
+  usePageMeta({ title: t('Checkout'), description: t('Choose your delivery address and time.'), noindex: true });
   const minimumAge = useMinimumAge();
   const navigate = useNavigate();
   const { spam, honeypotField } = useSpamFields();
@@ -46,9 +47,9 @@ const Checkout: React.FC = () => {
   const place = async (e: React.FormEvent) => {
     e.preventDefault();
     const found: typeof errors = {};
-    if (!addressId) found.address = 'Choose or add a delivery address.';
-    if (!slot) found.slot = 'Choose a delivery time.';
-    if (!confirmAge) found.age = `Confirm that you are ${minimumAge} or older and will show ID.`;
+    if (!addressId) found.address = t('Choose or add a delivery address.');
+    if (!slot) found.slot = t('Choose a delivery time.');
+    if (!confirmAge) found.age = t('Confirm that you are {age} or older and will show ID.', { age: minimumAge });
     setErrors(found);
     if (Object.keys(found).length) return;
 
@@ -64,18 +65,18 @@ const Checkout: React.FC = () => {
     }
   };
 
-  if (!addresses || !quote) return error ? <ErrorBox message={error} /> : <Loading what="Loading checkout" />;
+  if (!addresses || !quote) return error ? <ErrorBox message={error} /> : <Loading what={t('Loading checkout')} />;
 
   const blocking = quote.problems.length > 0;
 
   return (
     <div>
-      <PageHeading title="Checkout" />
+      <PageHeading title={t('Checkout')} />
       <form onSubmit={place} noValidate className="grid gap-8 lg:grid-cols-[1fr_22rem]">
         {honeypotField}
         <div className="space-y-8">
           <fieldset className={`${card} p-6`}>
-            <legend className="px-1 font-serif text-xl font-bold text-navy">1. Delivery address</legend>
+            <legend className="px-1 font-serif text-xl font-bold text-navy">{t('1. Delivery address')}</legend>
             {addresses.length > 0 && (
               <div className="mt-2 space-y-2">
                 {addresses.map((a) => (
@@ -84,8 +85,11 @@ const Checkout: React.FC = () => {
                     <span>
                       <span className="font-medium">{a.street}</span>, {a.postalCode} {a.city}
                       <span className="block text-sm text-slate-700">
-                        {a.deliveryZone?.name}: delivery {formatPrice(a.deliveryZone?.deliveryFee ?? 0)}, minimum order{' '}
-                        {formatPrice(a.deliveryZone?.minOrderAmount ?? 0)}
+                        {t('{zone}: delivery {fee}, minimum order {minimum}', {
+                          zone: a.deliveryZone ? pick(a.deliveryZone.name, a.deliveryZone.nameSv) : '',
+                          fee: formatPrice(a.deliveryZone?.deliveryFee ?? 0),
+                          minimum: formatPrice(a.deliveryZone?.minOrderAmount ?? 0),
+                        })}
                       </span>
                     </span>
                   </label>
@@ -109,14 +113,14 @@ const Checkout: React.FC = () => {
               </div>
             ) : (
               <button type="button" onClick={() => setAdding(true)} className={`${textLink} mt-3 text-sm`}>
-                Add another address
+                {t('Add another address')}
               </button>
             )}
           </fieldset>
 
           <fieldset className={`${card} p-6`}>
-            <legend className="px-1 font-serif text-xl font-bold text-navy">2. Delivery time</legend>
-            <p className="text-sm text-slate-700">Two-hour windows, ordered at least 90 minutes ahead.</p>
+            <legend className="px-1 font-serif text-xl font-bold text-navy">{t('2. Delivery time')}</legend>
+            <p className="text-sm text-slate-700">{t('Two-hour windows, ordered at least 90 minutes ahead.')}</p>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
               {quote.timeSlots.map((s) => (
                 <label key={s} className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm ${slot === s ? 'border-navy bg-cream font-semibold' : 'border-slate-300'}`}>
@@ -129,16 +133,15 @@ const Checkout: React.FC = () => {
           </fieldset>
 
           <fieldset className={`${card} p-6`}>
-            <legend className="px-1 font-serif text-xl font-bold text-navy">3. Payment and age</legend>
+            <legend className="px-1 font-serif text-xl font-bold text-navy">{t('3. Payment and age')}</legend>
             <p className="text-slate-800">
-              Pay by card or Swish to the driver on delivery. Card payment online is coming soon.
+              {t('Pay by card or Swish to the driver on delivery. Card payment online is coming soon.')}
             </p>
             <label className="mt-4 flex items-start gap-2">
               <input type="checkbox" className="mt-1 h-4 w-4 accent-navy" checked={confirmAge} onChange={(e) => setConfirmAge(e.target.checked)}
                 aria-invalid={errors.age ? true : undefined} aria-describedby={errors.age ? 'age-error' : undefined} />
               <span>
-                I am {minimumAge} or older and will show valid ID to the driver. I understand the driver must refuse the delivery
-                otherwise, or if anyone receiving it appears intoxicated.
+                {t('I am {age} or older and will show valid ID to the driver. I understand the driver must refuse the delivery otherwise, or if anyone receiving it appears intoxicated.', { age: minimumAge })}
               </span>
             </label>
             {errors.age && (
@@ -149,27 +152,30 @@ const Checkout: React.FC = () => {
           </fieldset>
         </div>
 
-        <aside className={`${card} h-fit space-y-3 p-6 lg:sticky lg:top-4`} aria-label="Order summary">
-          <h2 className="font-serif text-xl font-bold text-navy">Summary</h2>
+        <aside className={`${card} h-fit space-y-3 p-6 lg:sticky lg:top-4`} aria-label={t('Order summary')}>
+          <h2 className="font-serif text-xl font-bold text-navy">{t('Summary')}</h2>
           <dl className="space-y-1">
             <div className="flex justify-between">
-              <dt>Subtotal</dt>
+              <dt>{t('Subtotal')}</dt>
               <dd>{formatPrice(quote.subtotal)}</dd>
             </div>
             {quote.campaign && (
               <div className="flex justify-between text-green-800">
                 <dt>
-                  {quote.campaign.name} (−{quote.campaign.discount}%)
+                  {pick(quote.campaign.name, quote.campaign.nameSv)} (−{quote.campaign.discount}%)
                 </dt>
                 <dd>−{formatPrice(quote.discount)}</dd>
               </div>
             )}
             <div className="flex justify-between">
-              <dt>Delivery{quote.zone ? ` (${quote.zone.name})` : ''}</dt>
-              <dd>{quote.zone ? formatPrice(quote.deliveryFee) : 'Choose address'}</dd>
+              <dt>
+                {t('Delivery')}
+                {quote.zone ? ` (${pick(quote.zone.name, quote.zone.nameSv)})` : ''}
+              </dt>
+              <dd>{quote.zone ? formatPrice(quote.deliveryFee) : t('Choose address')}</dd>
             </div>
             <div className="flex justify-between border-t border-cream-dark pt-2 text-lg font-bold">
-              <dt>Total</dt>
+              <dt>{t('Total')}</dt>
               <dd>{formatPrice(quote.total)}</dd>
             </div>
           </dl>
@@ -182,11 +188,11 @@ const Checkout: React.FC = () => {
           )}
           <ErrorBox message={error} />
           <button type="submit" disabled={placing || blocking} className={`${primaryButton} w-full`}>
-            {placing ? 'Placing order…' : `Place order · ${formatPrice(quote.total)}`}
+            {placing ? t('Placing order…') : t('Place order · {total}', { total: formatPrice(quote.total) })}
           </button>
           <p className="text-center text-sm">
             <Link to="/cart" className={textLink}>
-              Back to cart
+              {t('Back to cart')}
             </Link>
           </p>
         </aside>

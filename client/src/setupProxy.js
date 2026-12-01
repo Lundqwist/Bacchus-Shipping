@@ -5,7 +5,8 @@ const { createProxyMiddleware } = require('http-proxy-middleware');
 module.exports = function (app) {
   app.use(
     createProxyMiddleware(['/api', '/sitemap.xml', '/robots.txt'], {
-      target: 'http://localhost:5110',
+      // API_URL lets a second copy run side by side, e.g. API_URL=http://localhost:5120 PORT=3120 npm start
+      target: process.env.API_URL || 'http://localhost:5110',
       changeOrigin: false,
       logLevel: 'warn',
     })

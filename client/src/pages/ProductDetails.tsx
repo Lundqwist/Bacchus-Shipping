@@ -2,8 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, formatPrice, Product } from '../api';
 import { useAuth } from '../auth';
-import { productAlt, StockNote } from '../components/ProductCard';
+import { abv, categoryName, productAlt, StockNote } from '../components/ProductCard';
 import { card, ErrorBox, inputClass, Loading, primaryButton, textLink } from '../components/ui';
+import { pick, t } from '../i18n';
 import { usePageMeta } from '../site';
 import NotFound from './NotFound';
 
@@ -17,11 +18,17 @@ const ProductDetails: React.FC = () => {
   const [status, setStatus] = useState<'idle' | 'adding' | 'added'>('idle');
   const [error, setError] = useState('');
 
+  const description = product ? pick(product.description, product.descriptionSv) : '';
   usePageMeta({
-    title: product ? product.name : 'Drink',
+    title: product ? product.name : t('Drink'),
     description: product
-      ? `${product.name}: ${product.description.slice(0, 120)} ${product.volumeMl} ml, ${product.alcoholPercent}%. Delivered to your door.`
-      : 'Drink details from Bacchus Shipping.',
+      ? t('{name}: {text} {ml} ml, {abv}%. Delivered to your door.', {
+          name: product.name,
+          text: description.slice(0, 120),
+          ml: product.volumeMl,
+          abv: abv(product.alcoholPercent),
+        })
+      : t('Drink details from Bacchus Shipping.'),
     image: product?.imageUrl.endsWith('.svg') ? undefined : product?.imageUrl,
   });
 
@@ -35,7 +42,7 @@ const ProductDetails: React.FC = () => {
   }, [id]);
 
   if (missing) return <NotFound />;
-  if (!product) return <Loading what="Loading drink" />;
+  if (!product) return <Loading what={t('Loading drink')} />;
 
   const max = Math.min(product.stock, 100);
 
@@ -57,13 +64,13 @@ const ProductDetails: React.FC = () => {
 
   return (
     <div>
-      <nav aria-label="Breadcrumb" className="mb-4 text-sm text-slate-700">
+      <nav aria-label={t('Breadcrumb')} className="mb-4 text-sm text-slate-700">
         <Link to="/products" className={textLink}>
-          All drinks
+          {t('All drinks')}
         </Link>{' '}
         /{' '}
         <Link to={`/products?category=${product.categoryId}`} className={textLink}>
-          {product.category?.name}
+          {categoryName(product)}
         </Link>
       </nav>
       <div className="grid gap-8 md:grid-cols-2">
@@ -76,29 +83,30 @@ const ProductDetails: React.FC = () => {
         />
         <div>
           <h1 className="font-serif text-3xl font-bold text-navy">{product.name}</h1>
+          {product.brand && <p className="mt-1 font-medium text-gold-dark">{product.brand}</p>}
           <p className="mt-1 text-slate-700">
-            {product.category?.name} · {product.volumeMl} ml ·{' '}
-            {product.alcoholPercent > 0 ? `${product.alcoholPercent}% alcohol` : 'Alcohol-free'}
+            {categoryName(product)} · {product.volumeMl} ml ·{' '}
+            {product.alcoholPercent > 0 ? t('{abv}% alcohol', { abv: abv(product.alcoholPercent) }) : t('Alcohol-free')}
           </p>
           <p className="mt-4 text-3xl font-bold text-navy">{formatPrice(product.price)}</p>
           <p className="text-sm text-slate-700">
-            {formatPrice((product.price / product.volumeMl) * 1000)} per litre
+            {t('{price} per litre', { price: formatPrice((product.price / product.volumeMl) * 1000) })}
           </p>
           <p className="mt-2">
             <StockNote stock={product.stock} />
           </p>
-          <p className="mt-6 leading-relaxed text-slate-800">{product.description}</p>
+          <p className="mt-6 leading-relaxed text-slate-800">{description}</p>
 
           {status === 'added' ? (
             <div className="mt-8 space-y-3">
               <p role="status" className="font-medium text-green-800">
-                Added {quantity} to your cart.
+                {t('Added {n} to your cart.', { n: quantity })}
               </p>
               <Link to="/cart" className={primaryButton}>
-                Go to cart
+                {t('Go to cart')}
               </Link>{' '}
               <Link to="/products" className={`${textLink} ml-3`}>
-                Keep shopping
+                {t('Keep shopping')}
               </Link>
             </div>
           ) : (
@@ -106,7 +114,7 @@ const ProductDetails: React.FC = () => {
               {product.stock > 0 && (
                 <div>
                   <label htmlFor="qty" className="block text-sm font-medium text-slate-800">
-                    Quantity
+                    {t('Quantity')}
                   </label>
                   <select id="qty" className={`${inputClass} w-24`} value={quantity} onChange={(e) => setQuantity(Number(e.target.value))}>
                     {Array.from({ length: Math.min(max, 24) }, (_, i) => i + 1).map((n) => (
@@ -116,7 +124,7 @@ const ProductDetails: React.FC = () => {
                 </div>
               )}
               <button onClick={add} disabled={product.stock === 0 || status === 'adding'} className={primaryButton}>
-                {product.stock === 0 ? 'Out of stock' : status === 'adding' ? 'Adding…' : user ? 'Add to cart' : 'Log in to buy'}
+                {product.stock === 0 ? t('Out of stock') : status === 'adding' ? t('Adding…') : user ? t('Add to cart') : t('Log in to buy')}
               </button>
             </div>
           )}
@@ -124,8 +132,18 @@ const ProductDetails: React.FC = () => {
             <ErrorBox message={error} />
           </div>
           <p className="mt-6 text-sm text-slate-700">
-            Our driver checks ID on delivery. Please drink responsibly.
+            {t('Our driver checks ID on delivery. Please drink responsibly.')}
           </p>
+          {product.sourceUrl && (
+            <p className="mt-6 border-t border-navy/10 pt-4 text-xs text-slate-700">
+              {t('Product facts and photo')}
+              {product.imageCredit ? ` (${t('photo by {name}', { name: product.imageCredit })})` : ''}:{' '}
+              <a href={product.sourceUrl} className={textLink} target="_blank" rel="noopener noreferrer">
+                Open Food Facts
+              </a>
+              , {t('licensed under ODbL and CC BY-SA.')} {t('The price is a demo price for this school project.')}
+            </p>
+          )}
         </div>
       </div>
     </div>

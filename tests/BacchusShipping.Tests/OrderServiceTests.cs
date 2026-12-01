@@ -34,6 +34,11 @@ public class OrderServiceTests
         _db = new ApplicationDbContext(options);
         _db.Database.EnsureCreated(); // adds the seeded drinks, campaigns and zones
 
+        // The tests use the first version's made-up drinks, whose prices and stock never change. They are hidden in
+        // the shop since the real drinks were imported, so show them again here.
+        foreach (var madeUp in _db.Products.Where(p => p.Id < 6000)) madeUp.IsActive = true;
+        _db.SaveChanges();
+
         _customer = new User { Username = "anna", Email = "anna@example.test", PasswordHash = "x", Role = Roles.Customer, DateOfBirth = new DateOnly(1995, 5, 5) };
         _driver = new User { Username = "dan", Email = "dan@example.test", PasswordHash = "x", Role = Roles.Driver, DateOfBirth = new DateOnly(1990, 1, 1) };
         _db.Users.AddRange(_customer, _driver);

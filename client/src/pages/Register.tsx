@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth';
 import { card, ErrorBox, Field, primaryButton, textLink, useSpamFields } from '../components/ui';
+import { t } from '../i18n';
 import { safeNext, useMinimumAge, usePageMeta } from '../site';
 
 type Errors = Partial<Record<'username' | 'email' | 'password' | 'confirm' | 'dateOfBirth' | 'phone' | 'acceptTerms', string>>;
@@ -16,8 +17,8 @@ export function ageFrom(dateOfBirth: string, today = new Date()): number {
 
 const Register: React.FC = () => {
   usePageMeta({
-    title: 'Create an account',
-    description: 'Register with Bacchus Shipping to order wine, beer and spirits for home delivery. You must be of legal drinking age.',
+    title: t('Create an account'),
+    description: t('Register with Bacchus Shipping to order wine, beer and spirits for home delivery. You must be of legal drinking age.'),
   });
   const minimumAge = useMinimumAge();
   const { register } = useAuth();
@@ -35,15 +36,15 @@ const Register: React.FC = () => {
   const validate = (): Errors => {
     const found: Errors = {};
     if (!/^[a-zA-Z0-9_.-]{3,50}$/.test(form.username.trim()))
-      found.username = "3–50 characters: letters, digits, '_', '.' or '-'.";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) found.email = 'Enter a valid email address.';
-    if (form.password.length < 8) found.password = 'At least 8 characters.';
-    if (form.confirm !== form.password) found.confirm = "The passwords don't match.";
-    if (!form.dateOfBirth) found.dateOfBirth = 'Date of birth is required.';
-    else if (new Date(form.dateOfBirth) > new Date()) found.dateOfBirth = "Date of birth can't be in the future.";
-    else if (ageFrom(form.dateOfBirth) < minimumAge) found.dateOfBirth = `You must be at least ${minimumAge} to shop with us.`;
-    if (form.phone && !/^\+?[0-9 ()-]{6,20}$/.test(form.phone.trim())) found.phone = 'Enter a valid phone number.';
-    if (!form.acceptTerms) found.acceptTerms = 'Please accept the terms and the privacy policy.';
+      found.username = t("3–50 characters: letters, digits, '_', '.' or '-'.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) found.email = t('Enter a valid email address.');
+    if (form.password.length < 8) found.password = t('At least 8 characters.');
+    if (form.confirm !== form.password) found.confirm = t("The passwords don't match.");
+    if (!form.dateOfBirth) found.dateOfBirth = t('Date of birth is required.');
+    else if (new Date(form.dateOfBirth) > new Date()) found.dateOfBirth = t("Date of birth can't be in the future.");
+    else if (ageFrom(form.dateOfBirth) < minimumAge) found.dateOfBirth = t('You must be at least {age} to shop with us.', { age: minimumAge });
+    if (form.phone && !/^\+?[0-9 ()-]{6,20}$/.test(form.phone.trim())) found.phone = t('Enter a valid phone number.');
+    if (!form.acceptTerms) found.acceptTerms = t('Please accept the terms and the privacy policy.');
     return found;
   };
 
@@ -79,22 +80,22 @@ const Register: React.FC = () => {
 
   return (
     <div className={`${card} mx-auto max-w-md p-6`}>
-      <h1 className="font-serif text-3xl font-bold text-navy">Create an account</h1>
-      <p className="mt-1 text-sm text-slate-700">You must be at least {minimumAge}. Fields marked * are required.</p>
+      <h1 className="font-serif text-3xl font-bold text-navy">{t('Create an account')}</h1>
+      <p className="mt-1 text-sm text-slate-700">{t('You must be at least {age}. Fields marked * are required.', { age: minimumAge })}</p>
       <form onSubmit={submit} noValidate className="mt-6 space-y-4">
         {honeypotField}
-        <Field label="Username" name="username" value={form.username} onChange={set('username')} autoComplete="username"
+        <Field label={t('Username')} name="username" value={form.username} onChange={set('username')} autoComplete="username"
           required maxLength={50} error={errors.username} />
-        <Field label="Email" name="email" type="email" value={form.email} onChange={set('email')} autoComplete="email"
+        <Field label={t('Email')} name="email" type="email" value={form.email} onChange={set('email')} autoComplete="email"
           required maxLength={256} error={errors.email} />
-        <Field label="Date of birth" name="dateOfBirth" type="date" value={form.dateOfBirth} onChange={set('dateOfBirth')}
+        <Field label={t('Date of birth')} name="dateOfBirth" type="date" value={form.dateOfBirth} onChange={set('dateOfBirth')}
           autoComplete="bday" required max={latestBirthday.toISOString().slice(0, 10)} min="1900-01-01" error={errors.dateOfBirth}
-          hint="We check your age now, and the driver checks your ID on delivery." />
-        <Field label="Phone" name="phone" type="tel" value={form.phone} onChange={set('phone')} autoComplete="tel"
-          maxLength={30} error={errors.phone} hint="So the driver can call when they arrive." />
-        <Field label="Password" name="password" type="password" value={form.password} onChange={set('password')}
-          autoComplete="new-password" required maxLength={100} error={errors.password} hint="At least 8 characters." />
-        <Field label="Repeat password" name="confirm" type="password" value={form.confirm} onChange={set('confirm')}
+          hint={t('We check your age now, and the driver checks your ID on delivery.')} />
+        <Field label={t('Phone')} name="phone" type="tel" value={form.phone} onChange={set('phone')} autoComplete="tel"
+          maxLength={30} error={errors.phone} hint={t('So the driver can call when they arrive.')} />
+        <Field label={t('Password')} name="password" type="password" value={form.password} onChange={set('password')}
+          autoComplete="new-password" required maxLength={100} error={errors.password} hint={t('At least 8 characters.')} />
+        <Field label={t('Repeat password')} name="confirm" type="password" value={form.confirm} onChange={set('confirm')}
           autoComplete="new-password" required maxLength={100} error={errors.confirm} />
         <div>
           <label className="flex items-start gap-2 text-sm text-slate-800">
@@ -102,8 +103,8 @@ const Register: React.FC = () => {
               onChange={set('acceptTerms')} aria-invalid={errors.acceptTerms ? true : undefined}
               aria-describedby={errors.acceptTerms ? 'f-acceptTerms-error' : undefined} />
             <span>
-              I accept the <Link to="/terms" className={textLink}>terms</Link> and the{' '}
-              <Link to="/privacy" className={textLink}>privacy policy</Link>. <span className="text-wine">*</span>
+              {t('I accept the')} <Link to="/terms" className={textLink}>{t('terms of sale')}</Link> {t('and the')}{' '}
+              <Link to="/privacy" className={textLink}>{t('privacy policy')}</Link>. <span className="text-wine">*</span>
             </span>
           </label>
           {errors.acceptTerms && (
@@ -114,13 +115,13 @@ const Register: React.FC = () => {
         </div>
         <ErrorBox message={error} />
         <button type="submit" disabled={submitting} className={`${primaryButton} w-full`}>
-          {submitting ? 'Creating account…' : 'Create account'}
+          {submitting ? t('Creating account…') : t('Create account')}
         </button>
       </form>
       <p className="mt-4 text-sm text-slate-700">
-        Already have an account?{' '}
+        {t('Already have an account?')}{' '}
         <Link to="/login" className={textLink}>
-          Log in
+          {t('Log in')}
         </Link>
       </p>
     </div>

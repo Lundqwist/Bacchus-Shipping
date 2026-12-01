@@ -1,6 +1,7 @@
 import React, { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from './auth';
+import { LanguageProvider } from './i18n';
 import Layout from './components/Layout';
 import { RequireAge, RequireAuth } from './components/Guards';
 import { Loading } from './components/ui';
@@ -47,6 +48,7 @@ const customer = (page: React.ReactElement) => (
 function App() {
   return (
     <AuthProvider>
+      <LanguageProvider>
       <Router>
         <RouteEffects />
         <Suspense fallback={<div className="p-8"><Loading /></div>}>
@@ -75,6 +77,7 @@ function App() {
           </Routes>
         </Suspense>
       </Router>
+      </LanguageProvider>
     </AuthProvider>
   );
 }

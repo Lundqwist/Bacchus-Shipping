@@ -1,5 +1,6 @@
 import React from 'react';
 import { formatDateTime, formatPrice, formatSlot, Order } from '../api';
+import { t } from '../i18n';
 import { OrderProgress } from './ui';
 
 /** Items, totals, address and delivery progress of one order. */
@@ -8,35 +9,38 @@ const OrderDetails: React.FC<{ order: Order; showProgress?: boolean }> = ({ orde
     {showProgress && <OrderProgress status={order.status} />}
     <div className="grid gap-4 text-sm sm:grid-cols-2">
       <div>
-        <p className="font-semibold text-navy">Delivery</p>
+        <p className="font-semibold text-navy">{t('Delivery')}</p>
         <p>{formatSlot(order.requestedDeliveryTime)}</p>
         <p>
           {order.address.street}, {order.address.postalCode} {order.address.city}
         </p>
         {order.address.instructions && <p className="text-slate-700">“{order.address.instructions}”</p>}
-        {order.delivery?.driverName && <p className="mt-1 text-slate-700">Driver: {order.delivery.driverName}</p>}
-        {order.delivery?.deliveredAt && <p className="text-slate-700">Delivered {formatDateTime(order.delivery.deliveredAt)}, ID checked</p>}
+        {order.delivery?.driverName && <p className="mt-1 text-slate-700">{t('Driver: {name}', { name: order.delivery.driverName })}</p>}
+        {order.delivery?.deliveredAt && <p className="text-slate-700">{t('Delivered {date}, ID checked', { date: formatDateTime(order.delivery.deliveredAt) })}</p>}
         {order.delivery?.status === 'Refused' && (
-          <p className="text-wine">Delivery refused{order.delivery.notes ? `: ${order.delivery.notes}` : ''}</p>
+          <p className="text-wine">
+            {t('Delivery refused')}
+            {order.delivery.notes ? `: ${order.delivery.notes}` : ''}
+          </p>
         )}
       </div>
       <dl className="space-y-0.5 sm:text-right">
         <div className="flex justify-between sm:block">
-          <dt className="inline">Subtotal </dt>
+          <dt className="inline">{t('Subtotal')} </dt>
           <dd className="inline">{formatPrice(order.subtotal)}</dd>
         </div>
         {order.discount > 0 && (
           <div className="flex justify-between text-green-800 sm:block">
-            <dt className="inline">{order.campaignName ?? 'Discount'} </dt>
+            <dt className="inline">{order.campaignName ?? t('Discount')} </dt>
             <dd className="inline">−{formatPrice(order.discount)}</dd>
           </div>
         )}
         <div className="flex justify-between sm:block">
-          <dt className="inline">Delivery </dt>
+          <dt className="inline">{t('Delivery')} </dt>
           <dd className="inline">{formatPrice(order.deliveryFee)}</dd>
         </div>
         <div className="flex justify-between font-bold sm:block">
-          <dt className="inline">Total </dt>
+          <dt className="inline">{t('Total')} </dt>
           <dd className="inline">{formatPrice(order.total)}</dd>
         </div>
       </dl>

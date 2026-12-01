@@ -2,18 +2,26 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, formatPrice, Product } from '../api';
 import { useAuth } from '../auth';
+import { locale, pick, t } from '../i18n';
 import { card } from './ui';
 
 export const productAlt = (p: Product) =>
-  `Bottle of ${p.name}, ${p.volumeMl} ml${p.alcoholPercent > 0 ? `, ${p.alcoholPercent}% alcohol` : ', alcohol-free'}`;
+  p.alcoholPercent > 0
+    ? t('{name}, {ml} ml, {abv}% alcohol', { name: p.name, ml: p.volumeMl, abv: abv(p.alcoholPercent) })
+    : t('{name}, {ml} ml, alcohol-free', { name: p.name, ml: p.volumeMl });
+
+/** 13.5 in English, 13,5 in Swedish. */
+export const abv = (value: number) => value.toLocaleString(locale());
+
+export const categoryName = (p: Product) => (p.category ? pick(p.category.name, p.category.nameSv) : '');
 
 export const StockNote: React.FC<{ stock: number }> = ({ stock }) =>
   stock === 0 ? (
-    <span className="text-sm font-medium text-wine">Out of stock</span>
+    <span className="text-sm font-medium text-wine">{t('Out of stock')}</span>
   ) : stock < 10 ? (
-    <span className="text-sm text-amber-800">Only {stock} left</span>
+    <span className="text-sm text-amber-800">{t('Only {n} left', { n: stock })}</span>
   ) : (
-    <span className="text-sm text-green-800">In stock</span>
+    <span className="text-sm text-green-800">{t('In stock')}</span>
   );
 
 /** Product tile. The card itself is a link to the details page; "Add" is a small secondary action. */
@@ -52,10 +60,10 @@ const ProductCard: React.FC<{ product: Product; priority?: boolean }> = ({ produ
           className="aspect-[3/4] w-full bg-cream-dark object-cover"
         />
         <div className="p-4 pb-0">
-          <p className="text-xs font-semibold uppercase tracking-wide text-gold-dark">{product.category?.name}</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-gold-dark">{categoryName(product)}</p>
           <h3 className="font-serif text-lg font-bold text-navy group-hover:underline">{product.name}</h3>
           <p className="mt-1 text-sm text-slate-700">
-            {product.volumeMl} ml · {product.alcoholPercent > 0 ? `${product.alcoholPercent}%` : 'Alcohol-free'}
+            {product.volumeMl} ml · {product.alcoholPercent > 0 ? `${abv(product.alcoholPercent)}%` : t('Alcohol-free')}
           </p>
         </div>
       </Link>
@@ -67,10 +75,10 @@ const ProductCard: React.FC<{ product: Product; priority?: boolean }> = ({ produ
         <button
           onClick={addToCart}
           disabled={status === 'adding' || product.stock === 0}
-          aria-label={`Add ${product.name} to cart`}
+          aria-label={t('Add {name} to cart', { name: product.name })}
           className="rounded-md border border-navy/30 bg-white px-3 py-2 text-sm font-medium text-navy hover:bg-cream-dark disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {status === 'added' ? 'Added ✓' : status === 'adding' ? 'Adding…' : 'Add'}
+          {status === 'added' ? t('Added ✓') : status === 'adding' ? t('Adding…') : t('Add')}
         </button>
       </div>
       {status === 'error' && (

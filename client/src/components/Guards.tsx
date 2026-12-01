@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { Role } from '../api';
 import { useAuth } from '../auth';
+import { t } from '../i18n';
 import { isAgeConfirmed, usePageMeta } from '../site';
 import { Loading, PageHeading, primaryButton } from './ui';
 
@@ -18,14 +19,16 @@ export const RequireAge: React.FC<{ children: React.ReactElement }> = ({ childre
 };
 
 const NoAccess: React.FC<{ roles: Role[] }> = ({ roles }) => {
-  usePageMeta({ title: 'No access', description: 'This page is for staff only.', noindex: true });
+  usePageMeta({ title: t('No access'), description: t('This page is for staff only.'), noindex: true });
   return (
     <div className="mx-auto max-w-lg text-center">
-      <PageHeading title="This door is for staff">
-        This page is for {roles.join(' or ').toLowerCase()} accounts. You are signed in with a different role.
+      <PageHeading title={t('This door is for staff')}>
+        {t('This page is for {roles} accounts. You are signed in with a different role.', {
+          roles: roles.map((r) => t(r).toLowerCase()).join(t(' or ')),
+        })}
       </PageHeading>
       <Link to="/shop" className={primaryButton}>
-        Go to the shop
+        {t('Go to the shop')}
       </Link>
     </div>
   );

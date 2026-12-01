@@ -3,8 +3,10 @@ import { useSearchParams } from 'react-router-dom';
 import { api, Category, Product } from '../api';
 import ProductCard from '../components/ProductCard';
 import { inputClass, Loading, PageHeading } from '../components/ui';
+import { pick, t } from '../i18n';
 import { usePageMeta } from '../site';
 
+// Labels are translated with t() when shown.
 const SORTS = [
   { value: 'name', label: 'Name A–Z' },
   { value: 'price-asc', label: 'Price, low to high' },
@@ -28,12 +30,15 @@ const Products: React.FC = () => {
 
   const categoryId = num(params.get('category'));
   const category = categories.find((c) => c.id === categoryId);
+  const categoryName = category ? pick(category.name, category.nameSv) : '';
 
   usePageMeta({
-    title: category ? `${category.name} delivered` : 'All drinks',
+    title: category ? t('{category} delivered', { category: categoryName }) : t('All drinks'),
     description: category
-      ? `Order ${category.name.toLowerCase()} online from Bacchus Shipping, delivered to your door in a two-hour window.`
-      : 'Browse our wines, beers, ciders, spirits and alcohol-free drinks. Search, filter by price and alcohol, and order for delivery.',
+      ? t('Order {category} online from Bacchus Shipping, delivered to your door in a two-hour window.', {
+          category: categoryName.toLowerCase(),
+        })
+      : t('Browse our wines, beers, ciders, spirits and alcohol-free drinks. Search, filter by price and alcohol, and order for delivery.'),
   });
 
   useEffect(() => {
@@ -81,21 +86,21 @@ const Products: React.FC = () => {
 
   return (
     <div>
-      <PageHeading title={category ? category.name : 'All drinks'}>
-        Delivered to your door in a two-hour window. Prices include VAT.
+      <PageHeading title={category ? categoryName : t('All drinks')}>
+        {t('Delivered to your door in a two-hour window. Prices include VAT.')}
       </PageHeading>
 
-      <nav aria-label="Categories" className="-mx-4 mb-6 overflow-x-auto px-4 pb-2">
+      <nav aria-label={t('Categories')} className="-mx-4 mb-6 overflow-x-auto px-4 pb-2">
         <ul className="flex gap-2">
           <li>
             <button className={tab(undefined)} aria-pressed={categoryId === undefined} onClick={() => update('category', undefined)}>
-              All
+              {t('All')}
             </button>
           </li>
           {categories.map((c) => (
             <li key={c.id}>
               <button className={tab(c.id)} aria-pressed={categoryId === c.id} onClick={() => update('category', String(c.id))}>
-                {c.name}
+                {pick(c.name, c.nameSv)}
               </button>
             </li>
           ))}
@@ -103,10 +108,10 @@ const Products: React.FC = () => {
       </nav>
 
       <div className="grid gap-8 lg:grid-cols-[16rem_1fr]">
-        <aside aria-label="Filters" className="space-y-5">
+        <aside aria-label={t('Filters')} className="space-y-5">
           <form role="search" onSubmit={submitSearch}>
             <label htmlFor="search" className="block text-sm font-medium text-slate-800">
-              Search
+              {t('Search')}
             </label>
             <div className="mt-1 flex gap-2">
               <input
@@ -114,12 +119,12 @@ const Products: React.FC = () => {
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="e.g. gin, porter"
+                placeholder={t('e.g. gin, porter')}
                 maxLength={100}
                 className={`${inputClass} mt-0`}
               />
               <button type="submit" className="rounded-md bg-navy px-3 text-sm font-medium text-cream hover:bg-navy-light">
-                Go
+                {t('Go')}
               </button>
             </div>
           </form>
@@ -131,28 +136,28 @@ const Products: React.FC = () => {
             aria-controls="more-filters"
             onClick={() => setShowFilters((s) => !s)}
           >
-            {showFilters ? 'Hide filters' : 'Filters and sorting'}
+            {showFilters ? t('Hide filters') : t('Filters and sorting')}
           </button>
 
           <div id="more-filters" className={`space-y-5 ${showFilters ? '' : 'hidden'} lg:block`}>
           <fieldset>
-            <legend className="text-sm font-medium text-slate-800">Price (kr)</legend>
+            <legend className="text-sm font-medium text-slate-800">{t('Price (kr)')}</legend>
             <div className="mt-1 flex items-center gap-2">
-              <input aria-label="Minimum price" type="number" min={0} inputMode="numeric" placeholder="Min" className={`${inputClass} mt-0`}
+              <input aria-label={t('Minimum price')} type="number" min={0} inputMode="numeric" placeholder={t('Min')} className={`${inputClass} mt-0`}
                 defaultValue={params.get('minPrice') ?? ''} onBlur={(e) => update('minPrice', e.target.value)} />
               <span aria-hidden="true">–</span>
-              <input aria-label="Maximum price" type="number" min={0} inputMode="numeric" placeholder="Max" className={`${inputClass} mt-0`}
+              <input aria-label={t('Maximum price')} type="number" min={0} inputMode="numeric" placeholder={t('Max')} className={`${inputClass} mt-0`}
                 defaultValue={params.get('maxPrice') ?? ''} onBlur={(e) => update('maxPrice', e.target.value)} />
             </div>
           </fieldset>
 
           <fieldset>
-            <legend className="text-sm font-medium text-slate-800">Alcohol (% ABV)</legend>
+            <legend className="text-sm font-medium text-slate-800">{t('Alcohol (% ABV)')}</legend>
             <div className="mt-1 flex items-center gap-2">
-              <input aria-label="Minimum alcohol percent" type="number" min={0} max={100} step={0.5} placeholder="Min" className={`${inputClass} mt-0`}
+              <input aria-label={t('Minimum alcohol percent')} type="number" min={0} max={100} step={0.5} placeholder={t('Min')} className={`${inputClass} mt-0`}
                 defaultValue={params.get('minAbv') ?? ''} onBlur={(e) => update('minAbv', e.target.value)} />
               <span aria-hidden="true">–</span>
-              <input aria-label="Maximum alcohol percent" type="number" min={0} max={100} step={0.5} placeholder="Max" className={`${inputClass} mt-0`}
+              <input aria-label={t('Maximum alcohol percent')} type="number" min={0} max={100} step={0.5} placeholder={t('Max')} className={`${inputClass} mt-0`}
                 defaultValue={params.get('maxAbv') ?? ''} onBlur={(e) => update('maxAbv', e.target.value)} />
             </div>
           </fieldset>
@@ -160,17 +165,17 @@ const Products: React.FC = () => {
           <label className="flex items-center gap-2 text-sm text-slate-800">
             <input type="checkbox" className="h-4 w-4 accent-navy" checked={params.get('inStock') === '1'}
               onChange={(e) => update('inStock', e.target.checked ? '1' : undefined)} />
-            In stock only
+            {t('In stock only')}
           </label>
 
           <div>
             <label htmlFor="sort" className="block text-sm font-medium text-slate-800">
-              Sort by
+              {t('Sort by')}
             </label>
             <select id="sort" className={inputClass} value={params.get('sort') ?? 'name'} onChange={(e) => update('sort', e.target.value)}>
               {SORTS.map((s) => (
                 <option key={s.value} value={s.value}>
-                  {s.label}
+                  {t(s.label)}
                 </option>
               ))}
             </select>
@@ -180,14 +185,16 @@ const Products: React.FC = () => {
 
         <section aria-live="polite" aria-busy={loading}>
           {loading ? (
-            <Loading what="Loading drinks" />
+            <Loading what={t('Loading drinks')} />
           ) : error ? (
-            <p className="text-red-700">Could not load drinks: {error}</p>
+            <p className="text-red-700">{t('Could not load drinks: {error}', { error })}</p>
           ) : products.length === 0 ? (
-            <p className="text-slate-700">No drinks match these filters. Try removing one.</p>
+            <p className="text-slate-700">{t('No drinks match these filters. Try removing one.')}</p>
           ) : (
             <>
-              <p className="mb-4 text-sm text-slate-700">{products.length} drinks</p>
+              <p className="mb-4 text-sm text-slate-700">
+                {products.length === 1 ? t('1 drink') : t('{n} drinks', { n: products.length })}
+              </p>
               <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
                 {products.map((p, i) => (
                   <ProductCard key={p.id} product={p} priority={i < 3} />

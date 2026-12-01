@@ -3,10 +3,11 @@ import { Address, api, formatDate, formatPrice } from '../api';
 import { useAuth } from '../auth';
 import AddressForm from '../components/AddressForm';
 import { card, ErrorBox, Field, PageHeading, primaryButton, RoleBadge, SuccessBox, textLink } from '../components/ui';
+import { pick, t } from '../i18n';
 import { usePageMeta } from '../site';
 
 const Profile: React.FC = () => {
-  usePageMeta({ title: 'Profile and addresses', description: 'Your Bacchus Shipping account.', noindex: true });
+  usePageMeta({ title: t('Profile and addresses'), description: t('Your Bacchus Shipping account.'), noindex: true });
   const { user, setUser } = useAuth();
   const [email, setEmail] = useState(user?.email ?? '');
   const [phone, setPhone] = useState(user?.phone ?? '');
@@ -26,22 +27,22 @@ const Profile: React.FC = () => {
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     const found: typeof errors = {};
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) found.email = 'Enter a valid email address.';
-    if (phone && !/^\+?[0-9 ()-]{6,20}$/.test(phone.trim())) found.phone = 'Enter a valid phone number.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) found.email = t('Enter a valid email address.');
+    if (phone && !/^\+?[0-9 ()-]{6,20}$/.test(phone.trim())) found.phone = t('Enter a valid phone number.');
     setErrors(found);
     if (Object.keys(found).length) return;
     setError('');
     setMessage('');
     try {
       setUser(await api.updateProfile(email.trim(), phone.trim()));
-      setMessage('Saved.');
+      setMessage(t('Saved.'));
     } catch (err) {
       setError((err as Error).message);
     }
   };
 
   const remove = async (address: Address) => {
-    if (!window.confirm(`Remove ${address.street}?`)) return;
+    if (!window.confirm(t('Remove {street}?', { street: address.street }))) return;
     setError('');
     try {
       await api.deleteAddress(address.id);
@@ -54,29 +55,29 @@ const Profile: React.FC = () => {
   return (
     <div className="grid gap-8 lg:grid-cols-2">
       <section className={`${card} p-6`}>
-        <PageHeading title="Your profile" />
+        <PageHeading title={t('Your profile')} />
         <p className="flex items-center gap-2">
           <strong>{user.username}</strong> <RoleBadge role={user.role} />
         </p>
         <p className="text-sm text-slate-700">
-          Born {formatDate(user.dateOfBirth)} · member since {formatDate(user.createdAt)}
+          {t('Born {date}', { date: formatDate(user.dateOfBirth) })} · {t('member since {date}', { date: formatDate(user.createdAt) })}
         </p>
         <form onSubmit={save} noValidate className="mt-6 space-y-4">
-          <Field label="Email" name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)}
+          <Field label={t('Email')} name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)}
             autoComplete="email" required maxLength={256} error={errors.email} />
-          <Field label="Phone" name="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)}
+          <Field label={t('Phone')} name="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)}
             autoComplete="tel" maxLength={30} error={errors.phone} />
           <SuccessBox message={message} />
           <ErrorBox message={error} />
           <button type="submit" className={primaryButton}>
-            Save profile
+            {t('Save profile')}
           </button>
         </form>
       </section>
 
       <section className={`${card} p-6`} aria-labelledby="addresses">
         <h2 id="addresses" className="font-serif text-2xl font-bold text-navy">
-          Delivery addresses
+          {t('Delivery addresses')}
         </h2>
         <ul className="mt-4 space-y-3">
           {addresses.map((a) => (
@@ -89,15 +90,16 @@ const Profile: React.FC = () => {
                     {a.street}, {a.postalCode} {a.city}
                   </p>
                   <p className="text-sm text-slate-700">
-                    {a.deliveryZone?.name}: delivery {formatPrice(a.deliveryZone?.deliveryFee ?? 0)}
+                    {a.deliveryZone && pick(a.deliveryZone.name, a.deliveryZone.nameSv)}:{' '}
+                    {t('delivery {fee}', { fee: formatPrice(a.deliveryZone?.deliveryFee ?? 0) })}
                   </p>
                   {a.instructions && <p className="text-sm text-slate-700">“{a.instructions}”</p>}
                   <div className="mt-2 flex gap-4 text-sm">
                     <button className={textLink} onClick={() => setEditing(a)}>
-                      Edit
+                      {t('Edit')}
                     </button>
                     <button className="text-wine underline" onClick={() => remove(a)}>
-                      Remove
+                      {t('Remove')}
                     </button>
                   </div>
                 </>
@@ -111,7 +113,7 @@ const Profile: React.FC = () => {
           </div>
         ) : (
           <button className={`${textLink} mt-4`} onClick={() => setEditing('new')}>
-            Add an address
+            {t('Add an address')}
           </button>
         )}
       </section>

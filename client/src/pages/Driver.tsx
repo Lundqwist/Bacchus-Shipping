@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { api, formatDateTime, formatPrice, formatSlot, Order } from '../api';
 import { card, dangerButton, ErrorBox, inputClass, Loading, PageHeading, primaryButton, StatusBadge } from '../components/ui';
+import { t } from '../i18n';
 import { useMinimumAge, usePageMeta } from '../site';
 
 const DeliveryCard: React.FC<{ order: Order; onChanged: () => void }> = ({ order, onChanged }) => {
@@ -28,7 +29,7 @@ const DeliveryCard: React.FC<{ order: Order; onChanged: () => void }> = ({ order
   const refuse = (e: React.FormEvent) => {
     e.preventDefault();
     if (reason.trim().length < 3) {
-      setError('Say why the delivery was refused.');
+      setError(t('Say why the delivery was refused.'));
       return;
     }
     run(() => api.refuse(delivery.id, reason.trim()));
@@ -56,7 +57,7 @@ const DeliveryCard: React.FC<{ order: Order; onChanged: () => void }> = ({ order
             </a>
           </>
         )}{' '}
-        · to collect on delivery: <strong>{formatPrice(order.total)}</strong>
+        · {t('to collect on delivery:')} <strong>{formatPrice(order.total)}</strong>
       </p>
       <ul className="mt-2 text-sm">
         {order.items.map((i) => (
@@ -69,7 +70,7 @@ const DeliveryCard: React.FC<{ order: Order; onChanged: () => void }> = ({ order
       <div className="mt-4 space-y-3">
         {delivery.status === 'Assigned' && (
           <button disabled={busy} className={primaryButton} onClick={() => run(() => api.pickUp(delivery.id))}>
-            Picked up from the shop
+            {t('Picked up from the shop')}
           </button>
         )}
         {delivery.status === 'PickedUp' && !refusing && (
@@ -77,16 +78,16 @@ const DeliveryCard: React.FC<{ order: Order; onChanged: () => void }> = ({ order
             <label className="flex items-start gap-2 rounded-md border border-gold bg-cream p-3">
               <input type="checkbox" className="mt-1 h-5 w-5 accent-navy" checked={idChecked} onChange={(e) => setIdChecked(e.target.checked)} />
               <span>
-                I checked valid photo ID: the customer is <strong>{minimumAge} or older</strong>, and nobody receiving the order
-                appears intoxicated.
+                {t('I checked valid photo ID: the customer is')} <strong>{t('{age} or older', { age: minimumAge })}</strong>
+                {t(', and nobody receiving the order appears intoxicated.')}
               </span>
             </label>
             <div className="flex flex-wrap gap-3">
               <button disabled={busy || !idChecked} className={primaryButton} onClick={() => run(() => api.deliver(delivery.id, idChecked))}>
-                Mark delivered
+                {t('Mark delivered')}
               </button>
               <button disabled={busy} className={dangerButton} onClick={() => setRefusing(true)}>
-                Refuse delivery
+                {t('Refuse delivery')}
               </button>
             </div>
           </>
@@ -94,16 +95,16 @@ const DeliveryCard: React.FC<{ order: Order; onChanged: () => void }> = ({ order
         {refusing && (
           <form onSubmit={refuse} className="space-y-2">
             <label htmlFor={`reason-${delivery.id}`} className="block text-sm font-medium">
-              Why was the delivery refused?
+              {t('Why was the delivery refused?')}
             </label>
             <input id={`reason-${delivery.id}`} className={inputClass} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500}
-              placeholder="No ID / under age / intoxicated / nobody home" />
+              placeholder={t('No ID / under age / intoxicated / nobody home')} />
             <div className="flex gap-3">
               <button type="submit" disabled={busy} className={dangerButton}>
-                Refuse and return to shop
+                {t('Refuse and return to shop')}
               </button>
               <button type="button" className="text-sm underline" onClick={() => setRefusing(false)}>
-                Back
+                {t('Back')}
               </button>
             </div>
           </form>
@@ -115,7 +116,7 @@ const DeliveryCard: React.FC<{ order: Order; onChanged: () => void }> = ({ order
 };
 
 const Driver: React.FC = () => {
-  usePageMeta({ title: 'My deliveries', description: 'Deliveries assigned to you.', noindex: true });
+  usePageMeta({ title: t('My deliveries'), description: t('Deliveries assigned to you.'), noindex: true });
   const [data, setData] = useState<{ open: Order[]; done: Order[] } | null>(null);
   const [error, setError] = useState('');
 
@@ -128,13 +129,13 @@ const Driver: React.FC = () => {
     return () => window.clearInterval(timer);
   }, [load]);
 
-  if (!data) return error ? <ErrorBox message={error} /> : <Loading what="Loading deliveries" />;
+  if (!data) return error ? <ErrorBox message={error} /> : <Loading what={t('Loading deliveries')} />;
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeading title="My deliveries">Always check ID before handing over the order.</PageHeading>
+      <PageHeading title={t('My deliveries')}>{t('Always check ID before handing over the order.')}</PageHeading>
       {data.open.length === 0 ? (
-        <p className={`${card} p-6 text-slate-700`}>No deliveries waiting for you right now.</p>
+        <p className={`${card} p-6 text-slate-700`}>{t('No deliveries waiting for you right now.')}</p>
       ) : (
         <ul className="space-y-4">
           {data.open.map((o) => (
@@ -145,7 +146,7 @@ const Driver: React.FC = () => {
       {data.done.length > 0 && (
         <section className="mt-10" aria-labelledby="done">
           <h2 id="done" className="mb-3 font-serif text-xl font-bold text-navy">
-            Finished
+            {t('Finished')}
           </h2>
           <ul className={`${card} divide-y divide-cream-dark text-sm`}>
             {data.done.map((o) => (
@@ -154,7 +155,9 @@ const Driver: React.FC = () => {
                   #{o.id} · {o.address.street}
                 </span>
                 <span className="text-slate-700">
-                  {o.delivery?.status === 'Refused' ? `Refused: ${o.delivery.notes}` : `Delivered ${o.delivery?.deliveredAt ? formatDateTime(o.delivery.deliveredAt) : ''}`}
+                  {o.delivery?.status === 'Refused'
+                    ? t('Refused: {notes}', { notes: o.delivery.notes ?? '' })
+                    : t('Delivered {date}', { date: o.delivery?.deliveredAt ? formatDateTime(o.delivery.deliveredAt) : '' })}
                 </span>
               </li>
             ))}

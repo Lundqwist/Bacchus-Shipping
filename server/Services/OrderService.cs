@@ -13,7 +13,7 @@ namespace BacchusShipping.Services
 
         public int StatusCode { get; }
 
-        public static ShopException NotFound(string what) => new ShopException($"{what} not found.", StatusCodes.Status404NotFound);
+        public static ShopException NotFound(string what) => new ShopException(Text.T($"{what} not found."), StatusCodes.Status404NotFound);
     }
 
     public class CheckoutQuote
@@ -44,14 +44,21 @@ namespace BacchusShipping.Services
         /// <summary>The shop's wall-clock time; time slots and campaigns are in local time.</summary>
         public DateTime Now => _clock.GetLocalNow().DateTime;
 
+        private static string MinimumMessage(DeliveryZone zone) =>
+            Text.F("The minimum order for {0} is {1:0} kr before discounts.", Text.Pick(zone.Name, zone.NameSv), zone.MinOrderAmount);
+
+        /// <summary>"out for delivery" for OutForDelivery, in the request's language.</summary>
+        private static string StatusName(string status) =>
+            Text.T(status == OrderStatus.OutForDelivery ? "out for delivery" : status.ToLowerInvariant());
+
         private Task<List<CartItem>> LoadCart(int userId) =>
             _db.CartItems.Include(c => c.Product).Where(c => c.UserId == userId).OrderBy(c => c.Id).ToListAsync();
 
         private static List<string> StockProblems(IEnumerable<CartItem> cart) =>
             cart.Where(c => !c.Product.IsActive || c.Product.Stock < c.Quantity)
                 .Select(c => !c.Product.IsActive || c.Product.Stock == 0
-                    ? $"{c.Product.Name} is out of stock."
-                    : $"Only {c.Product.Stock} of {c.Product.Name} left.")
+                    ? Text.F("{0} is out of stock.", c.Product.Name)
+                    : Text.F("Only {0} of {1} left.", c.Product.Stock, c.Product.Name))
                 .ToList();
 
         public async Task<CheckoutQuote> Quote(int userId, int? addressId)
@@ -83,11 +90,11 @@ namespace BacchusShipping.Services
             };
             if (cart.Count == 0)
             {
-                quote.Problems.Add("Your cart is empty.");
+                quote.Problems.Add(Text.T("Your cart is empty."));
             }
             if (!quote.MeetsMinimum)
             {
-                quote.Problems.Add($"The minimum order for {zone.Name} is {zone.MinOrderAmount:0} kr before discounts.");
+                quote.Problems.Add(MinimumMessage(zone));
             }
             return quote;
         }
@@ -96,14 +103,14 @@ namespace BacchusShipping.Services
         {
             if (!request.ConfirmAge)
             {
-                throw new ShopException("Please confirm that you are of legal age and will show ID on delivery.");
+                throw new ShopException(Text.T("Please confirm that you are of legal age and will show ID on delivery."));
             }
 
             var now = Now;
             var user = await _db.Users.FindAsync(userId) ?? throw ShopException.NotFound("User");
             if (!AgeRules.IsOldEnough(user.DateOfBirth, DateOnly.FromDateTime(now), minimumAge))
             {
-                throw new ShopException($"You must be at least {minimumAge} years old to order.", StatusCodes.Status403Forbidden);
+                throw new ShopException(Text.F("You must be at least {0} years old to order.", minimumAge), StatusCodes.Status403Forbidden);
             }
 
             var address = await _db.Addresses.Include(a => a.DeliveryZone)
@@ -112,13 +119,13 @@ namespace BacchusShipping.Services
 
             if (!TimeSlots.IsValid(request.RequestedDeliveryTime, now))
             {
-                throw new ShopException("That delivery time isn't available any more. Please pick another.");
+                throw new ShopException(Text.T("That delivery time isn't available any more. Please pick another."));
             }
 
             var cart = await LoadCart(userId);
             if (cart.Count == 0)
             {
-                throw new ShopException("Your cart is empty.");
+                throw new ShopException(Text.T("Your cart is empty."));
             }
             var problems = StockProblems(cart);
             if (problems.Count > 0)
@@ -131,7 +138,7 @@ namespace BacchusShipping.Services
             var totals = PricingRules.Calculate(cart.Select(c => new OrderLine(c.Product.Price, c.Quantity)), zone, campaign);
             if (!PricingRules.MeetsMinimum(totals.Subtotal, zone))
             {
-                throw new ShopException($"The minimum order for {zone.Name} is {zone.MinOrderAmount:0} kr before discounts.");
+                throw new ShopException(MinimumMessage(zone));
             }
 
             var order = new Order
@@ -163,7 +170,7 @@ namespace BacchusShipping.Services
             catch (DbUpdateConcurrencyException)
             {
                 // Someone else bought the same product in the meantime (Stock is a concurrency token).
-                throw new ShopException("Stock changed while you were checking out. Please review your cart and try again.", StatusCodes.Status409Conflict);
+                throw new ShopException(Text.T("Stock changed while you were checking out. Please review your cart and try again."), StatusCodes.Status409Conflict);
             }
 
             return order;
@@ -193,7 +200,7 @@ namespace BacchusShipping.Services
             }
             if (order.Status != OrderStatus.Placed)
             {
-                throw new ShopException("The shop has already started on this order, so it can't be cancelled here.", StatusCodes.Status409Conflict);
+                throw new ShopException(Text.T("The shop has already started on this order, so it can't be cancelled here."), StatusCodes.Status409Conflict);
             }
             order.Status = OrderStatus.Cancelled;
             Restock(order);
@@ -243,7 +250,7 @@ namespace BacchusShipping.Services
             var order = await LoadOrder(orderId);
             if (order.Status != OrderStatus.Placed)
             {
-                throw new ShopException($"Only placed orders can be prepared (this one is {order.Status}).", StatusCodes.Status409Conflict);
+                throw new ShopException(Text.F("Only placed orders can be prepared (this one is {0}).", StatusName(order.Status)), StatusCodes.Status409Conflict);
             }
             order.Status = OrderStatus.Preparing;
             await _db.SaveChangesAsync();
@@ -254,12 +261,12 @@ namespace BacchusShipping.Services
             var order = await LoadOrder(orderId);
             if (order.Status != OrderStatus.Preparing)
             {
-                throw new ShopException("Prepare the order before handing it to a driver.", StatusCodes.Status409Conflict);
+                throw new ShopException(Text.T("Prepare the order before handing it to a driver."), StatusCodes.Status409Conflict);
             }
             var driver = await _db.Users.FindAsync(driverId);
             if (driver == null || driver.Role != Roles.Driver)
             {
-                throw new ShopException("Pick a user with the Driver role.");
+                throw new ShopException(Text.T("Pick a user with the Driver role."));
             }
 
             if (order.Delivery == null)
@@ -272,7 +279,7 @@ namespace BacchusShipping.Services
             }
             else
             {
-                throw new ShopException("The driver has already picked this order up.", StatusCodes.Status409Conflict);
+                throw new ShopException(Text.T("The driver has already picked this order up."), StatusCodes.Status409Conflict);
             }
             await _db.SaveChangesAsync();
             return order.Delivery;
@@ -294,7 +301,7 @@ namespace BacchusShipping.Services
             var delivery = await LoadDriversDelivery(driverId, deliveryId);
             if (delivery.Status != DeliveryStatus.Assigned)
             {
-                throw new ShopException("This delivery has already been picked up.", StatusCodes.Status409Conflict);
+                throw new ShopException(Text.T("This delivery has already been picked up."), StatusCodes.Status409Conflict);
             }
             delivery.Status = DeliveryStatus.PickedUp;
             delivery.PickedUpAt = Now;
@@ -308,11 +315,11 @@ namespace BacchusShipping.Services
             var delivery = await LoadDriversDelivery(driverId, deliveryId);
             if (delivery.Status != DeliveryStatus.PickedUp)
             {
-                throw new ShopException("Pick the order up before marking it delivered.", StatusCodes.Status409Conflict);
+                throw new ShopException(Text.T("Pick the order up before marking it delivered."), StatusCodes.Status409Conflict);
             }
             if (!idChecked)
             {
-                throw new ShopException("Check the customer's ID before handing over the order. If you can't, refuse the delivery.");
+                throw new ShopException(Text.T("Check the customer's ID before handing over the order. If you can't, refuse the delivery."));
             }
             delivery.IdChecked = true;
             delivery.Status = DeliveryStatus.Delivered;
@@ -327,7 +334,7 @@ namespace BacchusShipping.Services
             var delivery = await LoadDriversDelivery(driverId, deliveryId);
             if (delivery.Status is DeliveryStatus.Delivered or DeliveryStatus.Refused)
             {
-                throw new ShopException("This delivery is already finished.", StatusCodes.Status409Conflict);
+                throw new ShopException(Text.T("This delivery is already finished."), StatusCodes.Status409Conflict);
             }
             delivery.Status = DeliveryStatus.Refused;
             delivery.Notes = reason.Trim();
@@ -347,7 +354,7 @@ namespace BacchusShipping.Services
             }
             if (order.Status == OrderStatus.Cancelled)
             {
-                throw new ShopException("A cancelled order can't be reopened; its stock has been returned.", StatusCodes.Status409Conflict);
+                throw new ShopException(Text.T("A cancelled order can't be reopened; its stock has been returned."), StatusCodes.Status409Conflict);
             }
             if (status == OrderStatus.Cancelled && order.Status != OrderStatus.Delivered)
             {

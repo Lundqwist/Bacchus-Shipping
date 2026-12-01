@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { api, DemoAccount, User } from '../api';
 import { useAuth } from '../auth';
+import { t } from '../i18n';
 import { card, RoleBadge } from './ui';
 
 /** One-click logins for the demo accounts. Renders nothing unless the server offers them (Development only). */
@@ -33,7 +34,7 @@ const DemoLogins: React.FC<{ onLoggedIn: (user: User) => void }> = ({ onLoggedIn
   return (
     <section className={`${card} mx-auto mt-6 max-w-sm border-dashed p-4`} aria-labelledby="demo-heading">
       <h2 id="demo-heading" className="text-sm font-semibold text-slate-800">
-        Demo accounts (development only)
+        {t('Demo accounts (development only)')}
       </h2>
       <ul className="mt-2 space-y-1">
         {accounts.map((account) => (
@@ -45,12 +46,12 @@ const DemoLogins: React.FC<{ onLoggedIn: (user: User) => void }> = ({ onLoggedIn
             >
               <span className="flex items-center gap-2">
                 <span className="font-medium text-navy underline">
-                  {busy === account.username ? 'Logging in…' : `Log in as ${account.username}`}
+                  {busy === account.username ? t('Logging in…') : t('Log in as {name}', { name: account.username })}
                 </span>
                 <RoleBadge role={account.role} />
               </span>
               <span className="block text-xs text-slate-700">
-                {account.description} · password <code>{account.password}</code>
+                {account.description} · {t('password')} <code>{account.password}</code>
               </span>
             </button>
           </li>

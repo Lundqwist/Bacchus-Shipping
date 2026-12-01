@@ -1,10 +1,17 @@
 using BacchusShipping.Models;
+using BacchusShipping.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace BacchusShipping.Controllers
 {
+    internal static class SwedishField
+    {
+        /// <summary>An optional Swedish text: trimmed, or null when left empty (the English one is shown then).</summary>
+        public static string Clean(string value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+    }
+
     [Route("api/[controller]")]
     [ApiController]
     public class CategoriesController : ControllerBase
@@ -53,7 +60,8 @@ namespace BacchusShipping.Controllers
             if (!string.IsNullOrWhiteSpace(search))
             {
                 var term = search.Trim();
-                query = query.Where(p => p.Name.Contains(term) || p.Description.Contains(term));
+                query = query.Where(p => p.Name.Contains(term) || (p.Brand != null && p.Brand.Contains(term)) || p.Description.Contains(term)
+                    || (p.DescriptionSv != null && p.DescriptionSv.Contains(term)));
             }
             if (categoryId != null) query = query.Where(p => p.CategoryId == categoryId);
             if (minPrice != null) query = query.Where(p => p.Price >= minPrice);
@@ -80,7 +88,7 @@ namespace BacchusShipping.Controllers
             var product = await _context.Products.Include(p => p.Category).FirstOrDefaultAsync(p => p.Id == id);
             if (product == null || (!product.IsActive && !IsStaff))
             {
-                return NotFound(new { message = "Product not found." });
+                return NotFound(new { message = Text.T("Product not found.") });
             }
 
             return product;
@@ -90,7 +98,9 @@ namespace BacchusShipping.Controllers
         {
             product.CategoryId = request.CategoryId;
             product.Name = request.Name.Trim();
+            product.Brand = string.IsNullOrWhiteSpace(request.Brand) ? null : request.Brand.Trim();
             product.Description = request.Description.Trim();
+            product.DescriptionSv = SwedishField.Clean(request.DescriptionSv);
             product.Price = request.Price;
             product.ImageUrl = request.ImageUrl.Trim();
             product.AlcoholPercent = request.AlcoholPercent;
@@ -105,7 +115,7 @@ namespace BacchusShipping.Controllers
         {
             if (!await _context.Categories.AnyAsync(c => c.Id == request.CategoryId))
             {
-                return BadRequest(new { message = "Pick a category." });
+                return BadRequest(new { message = Text.T("Pick a category.") });
             }
 
             var product = new Product();
@@ -122,11 +132,11 @@ namespace BacchusShipping.Controllers
             var product = await _context.Products.FindAsync(id);
             if (product == null)
             {
-                return NotFound(new { message = "Product not found." });
+                return NotFound(new { message = Text.T("Product not found.") });
             }
             if (!await _context.Categories.AnyAsync(c => c.Id == request.CategoryId))
             {
-                return BadRequest(new { message = "Pick a category." });
+                return BadRequest(new { message = Text.T("Pick a category.") });
             }
 
             Copy(request, product);
@@ -136,7 +146,7 @@ namespace BacchusShipping.Controllers
             }
             catch (DbUpdateConcurrencyException)
             {
-                return Conflict(new { message = "Stock changed because of a new order. Reload and try again." });
+                return Conflict(new { message = Text.T("Stock changed because of a new order. Reload and try again.") });
             }
             return NoContent();
         }
@@ -149,7 +159,7 @@ namespace BacchusShipping.Controllers
             var product = await _context.Products.FindAsync(id);
             if (product == null)
             {
-                return NotFound(new { message = "Product not found." });
+                return NotFound(new { message = Text.T("Product not found.") });
             }
 
             product.Stock = request.Stock;
@@ -159,7 +169,7 @@ namespace BacchusShipping.Controllers
             }
             catch (DbUpdateConcurrencyException)
             {
-                return Conflict(new { message = "Stock changed because of a new order. Reload and try again." });
+                return Conflict(new { message = Text.T("Stock changed because of a new order. Reload and try again.") });
             }
             return NoContent();
         }
@@ -172,14 +182,14 @@ namespace BacchusShipping.Controllers
             var product = await _context.Products.FindAsync(id);
             if (product == null)
             {
-                return NotFound(new { message = "Product not found." });
+                return NotFound(new { message = Text.T("Product not found.") });
             }
 
             if (await _context.OrderItems.AnyAsync(i => i.ProductId == id))
             {
                 product.IsActive = false;
                 await _context.SaveChangesAsync();
-                return Ok(new { message = "This product is in earlier orders, so it was hidden instead of deleted." });
+                return Ok(new { message = Text.T("This product is in earlier orders, so it was hidden instead of deleted.") });
             }
 
             _context.Products.Remove(product);
@@ -218,11 +228,11 @@ namespace BacchusShipping.Controllers
         public async Task<ActionResult<Campaign>> GetCampaign(int id)
         {
             var campaign = await _context.Campaigns.FindAsync(id);
-            return campaign == null ? NotFound(new { message = "Campaign not found." }) : campaign;
+            return campaign == null ? NotFound(new { message = Text.T("Campaign not found.") }) : campaign;
         }
 
         private static string Problem(CampaignRequest request) =>
-            request.EndDate <= request.StartDate ? "The campaign must end after it starts." : null;
+            request.EndDate <= request.StartDate ? Text.T("The campaign must end after it starts.") : null;
 
         [Authorize(Roles = Roles.Admin)]
         [HttpPost]
@@ -236,7 +246,9 @@ namespace BacchusShipping.Controllers
             var campaign = new Campaign
             {
                 Name = request.Name.Trim(),
+                NameSv = SwedishField.Clean(request.NameSv),
                 Description = request.Description.Trim(),
+                DescriptionSv = SwedishField.Clean(request.DescriptionSv),
                 Discount = request.Discount,
                 StartDate = request.StartDate,
                 EndDate = request.EndDate,
@@ -257,11 +269,13 @@ namespace BacchusShipping.Controllers
             var campaign = await _context.Campaigns.FindAsync(id);
             if (campaign == null)
             {
-                return NotFound(new { message = "Campaign not found." });
+                return NotFound(new { message = Text.T("Campaign not found.") });
             }
 
             campaign.Name = request.Name.Trim();
+            campaign.NameSv = SwedishField.Clean(request.NameSv);
             campaign.Description = request.Description.Trim();
+            campaign.DescriptionSv = SwedishField.Clean(request.DescriptionSv);
             campaign.Discount = request.Discount;
             campaign.StartDate = request.StartDate;
             campaign.EndDate = request.EndDate;
@@ -276,7 +290,7 @@ namespace BacchusShipping.Controllers
             var campaign = await _context.Campaigns.FindAsync(id);
             if (campaign == null)
             {
-                return NotFound(new { message = "Campaign not found." });
+                return NotFound(new { message = Text.T("Campaign not found.") });
             }
 
             _context.Campaigns.Remove(campaign); // orders keep their totals; CampaignId becomes null
@@ -306,13 +320,14 @@ namespace BacchusShipping.Controllers
         {
             var zone = ZoneRules.FindZone(await _context.DeliveryZones.ToListAsync(), postalCode);
             return zone == null
-                ? NotFound(new { message = "Sorry, we don't deliver to that postal code yet." })
+                ? NotFound(new { message = Text.T("Sorry, we don't deliver to that postal code yet.") })
                 : Ok(zone);
         }
 
         private static void Copy(DeliveryZoneRequest request, DeliveryZone zone)
         {
             zone.Name = request.Name.Trim();
+            zone.NameSv = SwedishField.Clean(request.NameSv);
             zone.PostalCodePrefix = request.PostalCodePrefix.Trim();
             zone.DeliveryFee = request.DeliveryFee;
             zone.MinOrderAmount = request.MinOrderAmount;
@@ -336,7 +351,7 @@ namespace BacchusShipping.Controllers
             var zone = await _context.DeliveryZones.FindAsync(id);
             if (zone == null)
             {
-                return NotFound(new { message = "Zone not found." });
+                return NotFound(new { message = Text.T("Zone not found.") });
             }
             Copy(request, zone);
             await _context.SaveChangesAsync();
@@ -350,11 +365,11 @@ namespace BacchusShipping.Controllers
             var zone = await _context.DeliveryZones.FindAsync(id);
             if (zone == null)
             {
-                return NotFound(new { message = "Zone not found." });
+                return NotFound(new { message = Text.T("Zone not found.") });
             }
             if (await _context.Addresses.AnyAsync(a => a.DeliveryZoneId == id))
             {
-                return Conflict(new { message = "Customers have addresses in this zone, so it can't be deleted. Change its fee or minimum instead." });
+                return Conflict(new { message = Text.T("Customers have addresses in this zone, so it can't be deleted. Change its fee or minimum instead.") });
             }
             _context.DeliveryZones.Remove(zone);
             await _context.SaveChangesAsync();

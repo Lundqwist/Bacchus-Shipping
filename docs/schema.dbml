@@ -28,6 +28,10 @@ Table Products {
   VolumeMl int [not null]
   Stock int [not null, note: 'concurrency token']
   IsActive bit [not null]
+  Brand nvarchar(100) [note: 'added: imported drinks']
+  Barcode nvarchar(20) [note: 'added: EAN from Open Food Facts']
+  SourceUrl nvarchar(300) [note: 'added: Open Food Facts page, shown as a credit']
+  ImageCredit nvarchar(100) [note: 'added: photographer, for the CC BY-SA credit']
 }
 
 Table Campaigns {

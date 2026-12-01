@@ -142,11 +142,11 @@ namespace BacchusShipping.Controllers
             var user = await _context.Users.FindAsync(id);
             if (user == null)
             {
-                return NotFound(new { message = "User not found." });
+                return NotFound(new { message = Text.T("User not found.") });
             }
             if (user.Id == User.GetUserId() && request.Role != Roles.Admin)
             {
-                return BadRequest(new { message = "You can't remove your own admin role." });
+                return BadRequest(new { message = Text.T("You can't remove your own admin role.") });
             }
 
             user.Role = request.Role;

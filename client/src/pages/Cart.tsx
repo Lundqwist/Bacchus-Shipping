@@ -3,10 +3,11 @@ import { Link } from 'react-router-dom';
 import { api, CartItem, formatPrice } from '../api';
 import { productAlt } from '../components/ProductCard';
 import { card, EmptyState, ErrorBox, Loading, PageHeading, primaryButton, textLink } from '../components/ui';
+import { t } from '../i18n';
 import { usePageMeta } from '../site';
 
 const Cart: React.FC = () => {
-  usePageMeta({ title: 'Your cart', description: 'Your Bacchus Shipping shopping cart.', noindex: true });
+  usePageMeta({ title: t('Your cart'), description: t('Your Bacchus Shipping shopping cart.'), noindex: true });
   const [items, setItems] = useState<CartItem[] | null>(null);
   const [error, setError] = useState('');
 
@@ -29,19 +30,19 @@ const Cart: React.FC = () => {
     load();
   };
 
-  if (!items) return error ? <ErrorBox message={error} /> : <Loading what="Loading your cart" />;
+  if (!items) return error ? <ErrorBox message={error} /> : <Loading what={t('Loading your cart')} />;
 
   const subtotal = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
   const problems = items.filter((i) => i.product.stock < i.quantity || !i.product.isActive);
 
   return (
     <div>
-      <PageHeading title="Your cart" />
+      <PageHeading title={t('Your cart')} />
       <div className="mb-4">
         <ErrorBox message={error} />
       </div>
       {items.length === 0 ? (
-        <EmptyState text="Your cart is empty." linkText="Browse all drinks" to="/products" />
+        <EmptyState text={t('Your cart is empty.')} linkText={t('Browse all drinks')} to="/products" />
       ) : (
         <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
           <ul className={`${card} divide-y divide-cream-dark`}>
@@ -52,15 +53,15 @@ const Cart: React.FC = () => {
                   <Link to={`/products/${item.productId}`} className="font-serif font-bold text-navy hover:underline">
                     {item.product.name}
                   </Link>
-                  <p className="text-sm text-slate-700">{formatPrice(item.product.price)} each</p>
+                  <p className="text-sm text-slate-700">{t('{price} each', { price: formatPrice(item.product.price) })}</p>
                   {item.product.stock < item.quantity && (
                     <p className="text-sm font-medium text-wine">
-                      {item.product.stock === 0 ? 'Out of stock: please remove it.' : `Only ${item.product.stock} left.`}
+                      {item.product.stock === 0 ? t('Out of stock: please remove it.') : t('Only {n} left.', { n: item.product.stock })}
                     </p>
                   )}
                 </div>
                 <label className="sr-only" htmlFor={`qty-${item.id}`}>
-                  Quantity of {item.product.name}
+                  {t('Quantity of {name}', { name: item.product.name })}
                 </label>
                 <select
                   id={`qty-${item.id}`}
@@ -76,7 +77,7 @@ const Cart: React.FC = () => {
                 </select>
                 <span className="w-24 text-right font-semibold">{formatPrice(item.product.price * item.quantity)}</span>
                 <button onClick={() => run(() => api.removeCartItem(item.id))} className="text-sm text-wine underline hover:no-underline">
-                  Remove<span className="sr-only"> {item.product.name}</span>
+                  {t('Remove')}<span className="sr-only"> {item.product.name}</span>
                 </button>
               </li>
             ))}
@@ -84,19 +85,19 @@ const Cart: React.FC = () => {
 
           <aside className={`${card} h-fit space-y-4 p-6`}>
             <div className="flex justify-between text-lg">
-              <span>Subtotal</span>
+              <span>{t('Subtotal')}</span>
               <span className="font-bold">{formatPrice(subtotal)}</span>
             </div>
-            <p className="text-sm text-slate-700">Discounts and the delivery fee for your area are added at checkout.</p>
+            <p className="text-sm text-slate-700">{t('Discounts and the delivery fee for your area are added at checkout.')}</p>
             {problems.length > 0 ? (
-              <p className="text-sm font-medium text-wine">Fix the items marked above to continue.</p>
+              <p className="text-sm font-medium text-wine">{t('Fix the items marked above to continue.')}</p>
             ) : (
               <Link to="/checkout" className={`${primaryButton} w-full`}>
-                Go to checkout
+                {t('Go to checkout')}
               </Link>
             )}
             <Link to="/products" className={`${textLink} block text-center text-sm`}>
-              Keep shopping
+              {t('Keep shopping')}
             </Link>
           </aside>
         </div>

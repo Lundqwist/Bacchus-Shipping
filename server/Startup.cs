@@ -26,7 +26,11 @@ namespace BacchusShipping
 
         public void ConfigureServices(IServiceCollection services)
         {
+            services.AddLocalization();
             services.AddControllers(options => options.Filters.Add<ShopExceptionFilter>())
+                // Validation messages ([Required(ErrorMessage = ...)] etc.) in the request's language.
+                .AddDataAnnotationsLocalization(options =>
+                    options.DataAnnotationLocalizerProvider = (_, _) => new ShopStringLocalizer())
                 .AddJsonOptions(options =>
                 {
                     options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
@@ -76,7 +80,7 @@ namespace BacchusShipping
                 options.OnRejected = async (context, token) =>
                 {
                     await context.HttpContext.Response.WriteAsJsonAsync(
-                        new { message = "Too many attempts. Please wait a minute and try again." }, token);
+                        new { message = Text.T("Too many attempts. Please wait a minute and try again.") }, token);
                 };
                 options.AddPolicy("forms", context => RateLimitPartition.GetFixedWindowLimiter(
                     context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
@@ -114,6 +118,9 @@ namespace BacchusShipping
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
+            // First, so every message below (errors, rate limits, validation) is in the request's language.
+            app.UseMiddleware<LanguageMiddleware>();
+
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
@@ -123,7 +130,7 @@ namespace BacchusShipping
                 app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
                 {
                     context.Response.StatusCode = StatusCodes.Status500InternalServerError;
-                    await context.Response.WriteAsJsonAsync(new { message = "Something went wrong on our side." });
+                    await context.Response.WriteAsJsonAsync(new { message = Text.T("Something went wrong on our side.") });
                 }));
                 // Force HTTPS: redirect plain HTTP and tell browsers to use HTTPS for a year.
                 app.UseHsts();
@@ -160,7 +167,7 @@ namespace BacchusShipping
                 endpoints.MapControllers();
                 endpoints.MapGet("/api", () => Results.Ok(new { name = "Bacchus Shipping API" }));
                 // Unknown API paths answer with JSON, not the React page.
-                endpoints.Map("/api/{**rest}", () => Results.NotFound(new { message = "No such API endpoint." }));
+                endpoints.Map("/api/{**rest}", () => Results.NotFound(new { message = Text.T("No such API endpoint.") }));
 
                 // Every other path gets the React app. Paths the app doesn't know get status 404,
                 // so search engines don't index the "page not found" page as a real page.

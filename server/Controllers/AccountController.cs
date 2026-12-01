@@ -38,7 +38,13 @@ namespace BacchusShipping.Controllers
                 return NotFound();
             }
 
-            return Ok(DemoAccounts.All);
+            return Ok(DemoAccounts.All.Select(a => new DemoAccount
+            {
+                Username = a.Username,
+                Password = a.Password,
+                Role = a.Role,
+                Description = Text.T(a.Description),
+            }));
         }
 
         /// <summary>Public shop settings the client needs (no secrets).</summary>
@@ -51,11 +57,11 @@ namespace BacchusShipping.Controllers
         {
             if (SpamGuard.LooksLikeSpam(request, _clock.GetUtcNow()))
             {
-                return BadRequest(new { message = SpamMessage });
+                return BadRequest(new { message = Text.T(SpamMessage) });
             }
             if (!request.AcceptTerms)
             {
-                return BadRequest(new { message = "Please accept the terms and the privacy policy." });
+                return BadRequest(new { message = Text.T("Please accept the terms and the privacy policy.") });
             }
 
             var today = DateOnly.FromDateTime(_clock.GetLocalNow().DateTime);
@@ -66,11 +72,11 @@ namespace BacchusShipping.Controllers
             }
             if (await _users.UsernameExists(request.Username.Trim()))
             {
-                return Conflict(new { message = "That username is already taken." });
+                return Conflict(new { message = Text.T("That username is already taken.") });
             }
             if (await _users.EmailExists(request.Email.Trim().ToLowerInvariant()))
             {
-                return Conflict(new { message = "There is already an account with that email address." });
+                return Conflict(new { message = Text.T("There is already an account with that email address.") });
             }
 
             var user = await _users.RegisterUser(request);
@@ -84,13 +90,13 @@ namespace BacchusShipping.Controllers
         {
             if (!string.IsNullOrEmpty(request.Website))
             {
-                return BadRequest(new { message = SpamMessage });
+                return BadRequest(new { message = Text.T(SpamMessage) });
             }
 
             var user = await _users.ValidateCredentials(request.Username.Trim(), request.Password);
             if (user == null)
             {
-                return Unauthorized(new { message = "Wrong username or password." });
+                return Unauthorized(new { message = Text.T("Wrong username or password.") });
             }
 
             await SignIn(user);
@@ -133,7 +139,7 @@ namespace BacchusShipping.Controllers
             var email = request.Email.Trim().ToLowerInvariant();
             if (await _users.EmailExists(email, user.Id))
             {
-                return Conflict(new { message = "Another account already uses that email address." });
+                return Conflict(new { message = Text.T("Another account already uses that email address.") });
             }
 
             user.Email = email;

@@ -29,14 +29,14 @@ namespace BacchusShipping.Controllers
             Discount = o.Subtotal + o.DeliveryFee - o.Total,
             o.DeliveryFee,
             o.Total,
-            CampaignName = o.Campaign?.Name,
+            CampaignName = o.Campaign == null ? null : Text.Pick(o.Campaign.Name, o.Campaign.NameSv),
             Address = new
             {
                 o.Address.Street,
                 o.Address.PostalCode,
                 o.Address.City,
                 o.Address.Instructions,
-                Zone = o.Address.DeliveryZone?.Name,
+                Zone = o.Address.DeliveryZone == null ? null : Text.Pick(o.Address.DeliveryZone.Name, o.Address.DeliveryZone.NameSv),
             },
             Items = o.Items.OrderBy(i => i.Id).Select(i => new
             {
@@ -87,7 +87,7 @@ namespace BacchusShipping.Controllers
             var product = await _context.Products.FindAsync(request.ProductId);
             if (product == null || !product.IsActive)
             {
-                return NotFound(new { message = "Product not found." });
+                return NotFound(new { message = Text.T("Product not found.") });
             }
 
             var cartItem = await MyItems.FirstOrDefaultAsync(c => c.ProductId == request.ProductId);
@@ -97,8 +97,8 @@ namespace BacchusShipping.Controllers
                 return Conflict(new
                 {
                     message = product.Stock == 0
-                        ? $"{product.Name} is out of stock."
-                        : $"Only {product.Stock} of {product.Name} in stock.",
+                        ? Text.F("{0} is out of stock.", product.Name)
+                        : Text.F("Only {0} of {1} in stock.", product.Stock, product.Name),
                 });
             }
 
@@ -131,11 +131,11 @@ namespace BacchusShipping.Controllers
             var cartItem = await MyItems.Include(c => c.Product).FirstOrDefaultAsync(c => c.Id == id);
             if (cartItem == null)
             {
-                return NotFound(new { message = "That item is no longer in your cart." });
+                return NotFound(new { message = Text.T("That item is no longer in your cart.") });
             }
             if (cartItem.Product.Stock < request.Quantity)
             {
-                return Conflict(new { message = $"Only {cartItem.Product.Stock} of {cartItem.Product.Name} in stock." });
+                return Conflict(new { message = Text.F("Only {0} of {1} in stock.", cartItem.Product.Stock, cartItem.Product.Name) });
             }
 
             cartItem.Quantity = request.Quantity;
@@ -149,7 +149,7 @@ namespace BacchusShipping.Controllers
             var cartItem = await MyItems.FirstOrDefaultAsync(c => c.Id == id);
             if (cartItem == null)
             {
-                return NotFound(new { message = "That item is no longer in your cart." });
+                return NotFound(new { message = Text.T("That item is no longer in your cart.") });
             }
 
             _context.CartItems.Remove(cartItem);
@@ -181,7 +181,7 @@ namespace BacchusShipping.Controllers
         private async Task<(DeliveryZone Zone, string Error)> ZoneFor(string postalCode)
         {
             var zone = ZoneRules.FindZone(await _context.DeliveryZones.ToListAsync(), postalCode);
-            return zone == null ? (null, "Sorry, we don't deliver to that postal code yet.") : (zone, null);
+            return zone == null ? (null, Text.T("Sorry, we don't deliver to that postal code yet.")) : (zone, null);
         }
 
         private static string FormatPostalCode(string postalCode)
@@ -201,7 +201,7 @@ namespace BacchusShipping.Controllers
             }
             if (await _context.Addresses.CountAsync(a => a.UserId == CurrentUserId) >= 10)
             {
-                return BadRequest(new { message = "You can save up to 10 addresses." });
+                return BadRequest(new { message = Text.T("You can save up to 10 addresses.") });
             }
 
             var address = new Address
@@ -226,7 +226,7 @@ namespace BacchusShipping.Controllers
             var address = await _context.Addresses.FirstOrDefaultAsync(a => a.Id == id && a.UserId == CurrentUserId);
             if (address == null)
             {
-                return NotFound(new { message = "Address not found." });
+                return NotFound(new { message = Text.T("Address not found.") });
             }
             var (zone, error) = await ZoneFor(request.PostalCode);
             if (error != null)
@@ -249,11 +249,11 @@ namespace BacchusShipping.Controllers
             var address = await _context.Addresses.FirstOrDefaultAsync(a => a.Id == id && a.UserId == CurrentUserId);
             if (address == null)
             {
-                return NotFound(new { message = "Address not found." });
+                return NotFound(new { message = Text.T("Address not found.") });
             }
             if (await _context.Orders.AnyAsync(o => o.AddressId == id))
             {
-                return Conflict(new { message = "This address is used by an earlier order, so it is kept for the order history." });
+                return Conflict(new { message = Text.T("This address is used by an earlier order, so it is kept for the order history.") });
             }
 
             _context.Addresses.Remove(address);
@@ -294,7 +294,7 @@ namespace BacchusShipping.Controllers
         {
             if (SpamGuard.LooksLikeSpam(request, _clock.GetUtcNow()))
             {
-                return BadRequest(new { message = "Your order couldn't be sent. Please wait a moment and try again." });
+                return BadRequest(new { message = Text.T("Your order couldn't be sent. Please wait a moment and try again.") });
             }
 
             var order = await _orders.PlaceOrder(CurrentUserId, request, _shop.MinimumAge);
@@ -317,7 +317,7 @@ namespace BacchusShipping.Controllers
         {
             var order = await _context.Orders.WithDetails().FirstOrDefaultAsync(o => o.Id == id && o.UserId == CurrentUserId);
             return order == null
-                ? NotFound(new { message = "Order not found." })
+                ? NotFound(new { message = Text.T("Order not found.") })
                 : Ok(OrderView.From(order, forStaff: false));
         }
 

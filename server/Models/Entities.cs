@@ -37,6 +37,10 @@ namespace BacchusShipping.Models
 
         [Required, StringLength(50)]
         public string Name { get; set; }
+
+        /// <summary>Swedish name; null means the English one is shown.</summary>
+        [StringLength(50)]
+        public string NameSv { get; set; }
     }
 
     public class Product
@@ -53,6 +57,9 @@ namespace BacchusShipping.Models
         [Required]
         public string Description { get; set; }
 
+        /// <summary>Swedish description; null means the English one is shown.</summary>
+        public string DescriptionSv { get; set; }
+
         public decimal Price { get; set; }
 
         [Required]
@@ -67,6 +74,22 @@ namespace BacchusShipping.Models
         public int Stock { get; set; }
 
         public bool IsActive { get; set; } = true;
+
+        /// <summary>Maker or brand; null for the shop's own drinks.</summary>
+        [StringLength(100)]
+        public string Brand { get; set; }
+
+        /// <summary>EAN barcode, for drinks imported from Open Food Facts.</summary>
+        [StringLength(20)]
+        public string Barcode { get; set; }
+
+        /// <summary>Where the data and photo come from (an Open Food Facts product page); shown as a credit.</summary>
+        [StringLength(300)]
+        public string SourceUrl { get; set; }
+
+        /// <summary>Who took the photo (Open Food Facts user name), for the CC BY-SA credit.</summary>
+        [StringLength(100)]
+        public string ImageCredit { get; set; }
     }
 
     public class Campaign
@@ -77,8 +100,14 @@ namespace BacchusShipping.Models
         [Required]
         public string Name { get; set; }
 
+        /// <summary>Swedish name; null means the English one is shown.</summary>
+        public string NameSv { get; set; }
+
         [Required]
         public string Description { get; set; }
+
+        /// <summary>Swedish description; null means the English one is shown.</summary>
+        public string DescriptionSv { get; set; }
 
         /// <summary>Percent off the order subtotal (0–100).</summary>
         public decimal Discount { get; set; }
@@ -112,6 +141,10 @@ namespace BacchusShipping.Models
 
         [Required, StringLength(100)]
         public string Name { get; set; }
+
+        /// <summary>Swedish name; null means the English one is shown.</summary>
+        [StringLength(100)]
+        public string NameSv { get; set; }
 
         /// <summary>Postal codes starting with these digits belong to the zone (longest match wins).</summary>
         [Required, StringLength(10)]

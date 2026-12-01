@@ -1,3 +1,5 @@
+import { getLang, locale, t } from './i18n';
+
 export type Role = 'Customer' | 'Distributor' | 'Driver' | 'Admin';
 export type OrderStatus = 'Placed' | 'Preparing' | 'OutForDelivery' | 'Delivered' | 'Cancelled';
 export type DeliveryStatus = 'Assigned' | 'PickedUp' | 'Delivered' | 'Refused';
@@ -5,6 +7,7 @@ export type DeliveryStatus = 'Assigned' | 'PickedUp' | 'Delivered' | 'Refused';
 export interface Category {
   id: number;
   name: string;
+  nameSv: string | null;
 }
 
 export interface Product {
@@ -13,12 +16,18 @@ export interface Product {
   category?: Category;
   name: string;
   description: string;
+  descriptionSv: string | null;
   price: number;
   imageUrl: string;
   alcoholPercent: number;
   volumeMl: number;
   stock: number;
   isActive: boolean;
+  brand: string | null;
+  barcode: string | null;
+  /** Open Food Facts page the data and photo come from (credited on the product page). */
+  sourceUrl: string | null;
+  imageCredit: string | null;
 }
 
 export interface User {
@@ -49,7 +58,9 @@ export interface CartItem {
 export interface Campaign {
   id: number;
   name: string;
+  nameSv: string | null;
   description: string;
+  descriptionSv: string | null;
   discount: number;
   startDate: string;
   endDate: string;
@@ -58,6 +69,7 @@ export interface Campaign {
 export interface DeliveryZone {
   id: number;
   name: string;
+  nameSv: string | null;
   postalCodePrefix: string;
   deliveryFee: number;
   minOrderAmount: number;
@@ -134,7 +146,8 @@ export interface RegisterData extends SpamFields {
   acceptTerms: boolean;
 }
 
-export type ProductInput = Omit<Product, 'id' | 'category'>;
+/** What staff can edit; barcode, source and photo credit come from the Open Food Facts import. */
+export type ProductInput = Omit<Product, 'id' | 'category' | 'barcode' | 'sourceUrl' | 'imageCredit'>;
 export type CampaignInput = Omit<Campaign, 'id'>;
 export type ZoneInput = Omit<DeliveryZone, 'id'>;
 export type AddressInput = Pick<Address, 'street' | 'postalCode' | 'city' | 'instructions'>;
@@ -155,12 +168,14 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
       credentials: 'same-origin',
       headers: {
         Accept: 'application/json',
+        // The API answers its messages (errors, checkout problems) in this language.
+        'Accept-Language': getLang(),
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError('Could not reach the shop. Check your connection and try again.', 0);
+    throw new ApiError(t('Could not reach the shop. Check your connection and try again.'), 0);
   }
 
   const text = await response.text();
@@ -184,10 +199,10 @@ function errorMessage(data: any, status: number): string {
     const first = Object.values(data.errors as Record<string, string[]>)[0];
     if (first?.length) return first[0];
   }
-  if (status === 401) return 'Please log in first.';
-  if (status === 403) return 'You do not have access to this.';
-  if (status === 429) return 'Too many attempts. Please wait a minute and try again.';
-  return `Something went wrong (HTTP ${status}).`;
+  if (status === 401) return t('Please log in first.');
+  if (status === 403) return t('You do not have access to this.');
+  if (status === 429) return t('Too many attempts. Please wait a minute and try again.');
+  return t('Something went wrong (HTTP {status}).', { status });
 }
 
 const query = (params: Record<string, string | number | boolean | undefined | null>) => {
@@ -283,17 +298,17 @@ const money = new Intl.NumberFormat('sv-SE', { style: 'currency', currency: 'SEK
 export const formatPrice = (value: number) => money.format(value);
 
 export const formatDateTime = (value: string) =>
-  new Date(value).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  new Date(value).toLocaleString(locale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 export const formatDate = (value: string) =>
-  new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  new Date(value).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' });
 
 /** "Mon 1 Dec, 14:00–16:00" for a delivery window start. */
 export const formatSlot = (value: string) => {
   const start = new Date(value);
   const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
-  const day = start.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-  const time = (d: Date) => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const day = start.toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' });
+  const time = (d: Date) => d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
   return `${day}, ${time(start)}–${time(end)}`;
 };
 
@@ -304,3 +319,6 @@ export const statusLabel: Record<OrderStatus, string> = {
   Delivered: 'Delivered',
   Cancelled: 'Cancelled',
 };
+
+/** The status in the current language. */
+export const statusText = (status: OrderStatus) => t(statusLabel[status]);

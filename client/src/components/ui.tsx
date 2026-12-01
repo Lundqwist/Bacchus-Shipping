@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { OrderStatus, Role, SpamFields, statusLabel } from '../api';
+import { OrderStatus, Role, SpamFields, statusText } from '../api';
+import { t } from '../i18n';
 
 // ---------------------------------------------------------------- buttons
 // Each page has one primary (filled) action; everything else uses the secondary or link style.
@@ -99,7 +100,7 @@ const roleStyles: Record<Role, string> = {
 };
 
 export const RoleBadge: React.FC<{ role: Role }> = ({ role }) => (
-  <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${roleStyles[role]}`}>{role}</span>
+  <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${roleStyles[role]}`}>{t(role)}</span>
 );
 
 const statusStyles: Record<OrderStatus, string> = {
@@ -112,7 +113,7 @@ const statusStyles: Record<OrderStatus, string> = {
 
 export const StatusBadge: React.FC<{ status: OrderStatus }> = ({ status }) => (
   <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusStyles[status]}`}>
-    {statusLabel[status]}
+    {statusText(status)}
   </span>
 );
 
@@ -123,7 +124,7 @@ export const OrderProgress: React.FC<{ status: OrderStatus }> = ({ status }) => 
   if (status === 'Cancelled') return <StatusBadge status={status} />;
   const current = steps.indexOf(status);
   return (
-    <ol className="flex flex-wrap items-center gap-2 text-xs sm:text-sm" aria-label="Order progress">
+    <ol className="flex flex-wrap items-center gap-2 text-xs sm:text-sm" aria-label={t('Order progress')}>
       {steps.map((step, i) => (
         <li key={step} className="flex items-center gap-2" aria-current={i === current ? 'step' : undefined}>
           <span
@@ -133,7 +134,7 @@ export const OrderProgress: React.FC<{ status: OrderStatus }> = ({ status }) => 
           >
             {i < current ? '✓' : i + 1}
           </span>
-          <span className={i <= current ? 'font-semibold text-navy' : 'text-slate-700'}>{statusLabel[step]}</span>
+          <span className={i <= current ? 'font-semibold text-navy' : 'text-slate-700'}>{statusText(step)}</span>
           {i < steps.length - 1 && <span aria-hidden="true" className="h-px w-4 bg-slate-400 sm:w-8" />}
         </li>
       ))}
@@ -148,7 +149,7 @@ export const PageHeading: React.FC<{ title: string; children?: React.ReactNode }
   </div>
 );
 
-export const Loading: React.FC<{ what?: string }> = ({ what = 'Loading' }) => (
+export const Loading: React.FC<{ what?: string }> = ({ what = t('Loading') }) => (
   <p className="text-slate-700" role="status">
     {what}…
   </p>

@@ -8,6 +8,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Drinks imported from Open Food Facts by scripts/import-openfoodfacts.py, read by SeedData. -->
+    <EmbeddedResource Include="Data\openfoodfacts-products.json" LogicalName="BacchusShipping.Data.openfoodfacts-products.json" />
+    <Content Remove="Data\openfoodfacts-products.json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.*" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.*">
       <PrivateAssets>all</PrivateAssets>

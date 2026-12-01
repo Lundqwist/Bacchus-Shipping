@@ -31,8 +31,8 @@
   content: '';
   position: absolute;
   inset: 0;
-  /* 0.88 keeps every text colour at WCAG AA even over the darkest part of the picture. */
-  background: rgba(251, 247, 238, 0.88);
+  /* A light veil so the picture shows clearly. */
+  background: rgba(251, 247, 238, 0.35);
 }
 
 /* Landing page hotspots: always invisible; only the label appears when pointed at or focused.

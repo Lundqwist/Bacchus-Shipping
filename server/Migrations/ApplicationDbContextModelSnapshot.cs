@@ -76,6 +76,9 @@ namespace BacchusShipping.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("DescriptionSv")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<decimal>("Discount")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
@@ -85,6 +88,9 @@ namespace BacchusShipping.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NameSv")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("StartDate")
@@ -99,27 +105,33 @@ namespace BacchusShipping.Migrations
                         {
                             Id = 1,
                             Description = "5% off everything during the harvest month.",
+                            DescriptionSv = "5 % rabatt på allt under skördemånaden.",
                             Discount = 5m,
                             EndDate = new DateTime(2026, 10, 31, 23, 59, 59, 0, DateTimeKind.Unspecified),
                             Name = "Autumn Harvest",
+                            NameSv = "Höstskörd",
                             StartDate = new DateTime(2026, 10, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
                             Id = 2,
                             Description = "10% off your whole order, all the way to Christmas Eve.",
+                            DescriptionSv = "10 % rabatt på hela beställningen, ända fram till julafton.",
                             Discount = 10m,
                             EndDate = new DateTime(2026, 12, 24, 23, 59, 59, 0, DateTimeKind.Unspecified),
                             Name = "Christmas Cheer",
+                            NameSv = "Julglädje",
                             StartDate = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
                             Id = 3,
                             Description = "15% off to ring in the new year.",
+                            DescriptionSv = "15 % rabatt när vi ringer in det nya året.",
                             Discount = 15m,
                             EndDate = new DateTime(2027, 1, 1, 23, 59, 59, 0, DateTimeKind.Unspecified),
                             Name = "New Year Bubbles",
+                            NameSv = "Nyårsbubbel",
                             StartDate = new DateTime(2026, 12, 27, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         });
                 });
@@ -167,6 +179,10 @@ namespace BacchusShipping.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<string>("NameSv")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.HasKey("Id");
 
                     b.ToTable("Categories");
@@ -175,27 +191,32 @@ namespace BacchusShipping.Migrations
                         new
                         {
                             Id = 1,
-                            Name = "Beer"
+                            Name = "Beer",
+                            NameSv = "Öl"
                         },
                         new
                         {
                             Id = 2,
-                            Name = "Wine"
+                            Name = "Wine",
+                            NameSv = "Vin"
                         },
                         new
                         {
                             Id = 3,
-                            Name = "Cider"
+                            Name = "Cider",
+                            NameSv = "Cider"
                         },
                         new
                         {
                             Id = 4,
-                            Name = "Spirits"
+                            Name = "Spirits",
+                            NameSv = "Sprit"
                         },
                         new
                         {
                             Id = 5,
-                            Name = "Non-alcoholic"
+                            Name = "Non-alcoholic",
+                            NameSv = "Alkoholfritt"
                         });
                 });
 
@@ -262,6 +283,10 @@ namespace BacchusShipping.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameSv")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<string>("PostalCodePrefix")
                         .IsRequired()
                         .HasMaxLength(10)
@@ -278,6 +303,7 @@ namespace BacchusShipping.Migrations
                             DeliveryFee = 49m,
                             MinOrderAmount = 250m,
                             Name = "Stockholm inner city",
+                            NameSv = "Stockholms innerstad",
                             PostalCodePrefix = "11"
                         },
                         new
@@ -286,6 +312,7 @@ namespace BacchusShipping.Migrations
                             DeliveryFee = 69m,
                             MinOrderAmount = 300m,
                             Name = "Stockholm south",
+                            NameSv = "Stockholm söder",
                             PostalCodePrefix = "12"
                         },
                         new
@@ -294,6 +321,7 @@ namespace BacchusShipping.Migrations
                             DeliveryFee = 79m,
                             MinOrderAmount = 400m,
                             Name = "Solna and Sundbyberg",
+                            NameSv = "Solna och Sundbyberg",
                             PostalCodePrefix = "17"
                         },
                         new
@@ -302,6 +330,7 @@ namespace BacchusShipping.Migrations
                             DeliveryFee = 89m,
                             MinOrderAmount = 500m,
                             Name = "Uppsala",
+                            NameSv = "Uppsala",
                             PostalCodePrefix = "75"
                         });
                 });
@@ -426,12 +455,27 @@ namespace BacchusShipping.Migrations
                         .HasPrecision(4, 1)
                         .HasColumnType("decimal(4,1)");
 
+                    b.Property<string>("Barcode")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Brand")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int>("CategoryId")
                         .HasColumnType("int");
 
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DescriptionSv")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ImageCredit")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("ImageUrl")
                         .IsRequired()
@@ -448,6 +492,10 @@ namespace BacchusShipping.Migrations
                     b.Property<decimal>("Price")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("SourceUrl")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
 
                     b.Property<int>("Stock")
                         .IsConcurrencyToken()
@@ -469,8 +517,9 @@ namespace BacchusShipping.Migrations
                             AlcoholPercent = 5.2m,
                             CategoryId = 1,
                             Description = "A bright, hoppy pale ale with notes of citrus and biscuit malt. Brewed for long evenings by the fire.",
+                            DescriptionSv = "En klar och humlig pale ale med toner av citrus och kexig malt. Bryggd för långa kvällar vid brasan.",
                             ImageUrl = "/images/products/lantern-lane-pale-ale.svg",
-                            IsActive = true,
+                            IsActive = false,
                             Name = "Lantern Lane Pale Ale",
                             Price = 29m,
                             Stock = 120,
@@ -482,8 +531,9 @@ namespace BacchusShipping.Migrations
                             AlcoholPercent = 6.0m,
                             CategoryId = 1,
                             Description = "Dark and smooth, with roasted coffee, cocoa and a hint of smoke.",
+                            DescriptionSv = "Mörk och mjuk, med rostat kaffe, kakao och en aning rök.",
                             ImageUrl = "/images/products/cobblestone-porter.svg",
-                            IsActive = true,
+                            IsActive = false,
                             Name = "Cobblestone Porter",
                             Price = 39m,
                             Stock = 80,
@@ -495,8 +545,9 @@ namespace BacchusShipping.Migrations
                             AlcoholPercent = 7.5m,
                             CategoryId = 1,
                             Description = "A warming seasonal ale spiced with cinnamon, orange peel and a touch of honey.",
+                            DescriptionSv = "En värmande säsongsöl kryddad med kanel, apelsinskal och en touch av honung.",
                             ImageUrl = "/images/products/snowfall-christmas-ale.svg",
-                            IsActive = true,
+                            IsActive = false,
                             Name = "Snowfall Christmas Ale",
                             Price = 45m,
                             Stock = 60,
@@ -508,8 +559,9 @@ namespace BacchusShipping.Migrations
                             AlcoholPercent = 4.7m,
                             CategoryId = 1,
                             Description = "Crisp, clean and refreshing. The everyday lager for any gathering.",
+                            DescriptionSv = "Frisk, ren och läskande. Vardagslagern för alla tillfällen.",
                             ImageUrl = "/images/products/harbour-lager.svg",
-                            IsActive = true,
+                            IsActive = false,
                             Name = "Harbour Lager",
                             Price = 22m,
                             Stock = 200,
@@ -521,8 +573,9 @@ namespace BacchusShipping.Migrations
                             AlcoholPercent = 5.0m,
                             CategoryId = 1,
                             Description = "Cloudy and soft, with banana and clove from the traditional yeast.",
+                            DescriptionSv = "Grumlig och mjuk, med banan och nejlika från den traditionella jästen.",
                             ImageUrl = "/images/products/old-mill-wheat-beer.svg",
-                            IsActive = true,
+                            IsActive = false,
                             Name = "Old Mill Wheat Beer",
                             Price = 35m,
                             Stock = 90,
@@ -534,8 +587,9 @@ namespace BacchusShipping.Migrations
                             AlcoholPercent = 6.5m,
                             CategoryId = 1,
                             Description = "A hazy IPA bursting with tropical fruit and a gentle bitterness.",
+                            DescriptionSv = "En disig IPA full av tropisk frukt och en mild beska.",
                             ImageUrl = "/images/products/foggy-quay-ipa.svg",
-                            IsActive = true,
+                            IsActive = false,
                             Name = "Foggy Quay IPA",
                             Price = 42m,
                             Stock = 70,
@@ -547,8 +601,9 @@ namespace BacchusShipping.Migrations
                             AlcoholPercent = 13.5m,
                             CategoryId = 2,
                             Description = "A classic red blend of Merlot and Cabernet with blackcurrant, cedar and soft tannins. Goes well with roast beef and hard cheese.",
+                            DescriptionSv = "En klassisk röd blend av Merlot och Cabernet med svarta vinbär, ceder och mjuka tanniner. Passar till rostbiff och hårdost.",
                             ImageUrl = "/images/products/chateau-bellerive-bordeaux.svg",
-                            IsActive = true,
+                            IsActive = false,
                             Name = "Château Bellerive Bordeaux",
                             Price = 159m,
                             Stock = 40,
@@ -560,8 +615,9 @@ namespace BacchusShipping.Migrations
                             AlcoholPercent = 11.5m,
                             CategoryId = 2,
                             Description = "Off-dry white with green apple, lime and a long mineral finish. Goes well with spicy food and fish.",
+                            DescriptionSv = "Halvtorrt vitt vin med grönt äpple, lime och en lång mineralisk eftersmak. Passar till kryddstark mat och fisk.",
                             ImageUrl = "/images/products/riverside-riesling.svg",
-                            IsActive = true,
+                            IsActive = false,
                             Name = "Riverside Riesling",
                             Price = 119m,
                             Stock = 45,
@@ -573,8 +629,9 @@ namespace BacchusShipping.Migrations
                             AlcoholPercent = 11.0m,
                             CategoryId = 2,
                             Description = "Light, fresh bubbles with pear and white flowers. Made for toasts.",
+                            DescriptionSv = "Lätta, friska bubblor med päron och vita blommor. Gjord för att skåla i.",
                             ImageUrl = "/images/products/montebello-prosecco.svg",
-                            IsActive = true,
+                            IsActive = false,
                             Name = "Montebello Prosecco",
                             Price = 129m,
                             Stock = 50,
@@ -586,8 +643,9 @@ namespace BacchusShipping.Migrations
                             AlcoholPercent = 14.0m,
                             CategoryId = 2,
                             Description = "Oak-aged Tempranillo with ripe cherry, vanilla and leather. Goes well with lamb.",
+                            DescriptionSv = "Ekfatslagrad Tempranillo med mogna körsbär, vanilj och läder. Passar till lamm.",
                             ImageUrl = "/images/products/casa-del-sol-rioja-reserva.svg",
-                            IsActive = true,
+                            IsActive = false,
                             Name = "Casa del Sol Rioja Reserva",
                             Price = 179m,
                             Stock = 30,
@@ -599,8 +657,9 @@ namespace BacchusShipping.Migrations
                             AlcoholPercent = 12.5m,
                             CategoryId = 2,
                             Description = "Pale and dry, with strawberry and a hint of herbs. Goes well with salads and seafood.",
+                            DescriptionSv = "Ljus och torr, med jordgubbe och en antydan av örter. Passar till sallader och skaldjur.",
                             ImageUrl = "/images/products/provence-rose.svg",
-                            IsActive = true,
+                            IsActive = false,
                             Name = "Provence Rosé",
                             Price = 139m,
                             Stock = 35,
@@ -612,8 +671,9 @@ namespace BacchusShipping.Migrations
                             AlcoholPercent = 10.0m,
                             CategoryId = 2,
                             Description = "Scandinavian mulled red wine with cardamom, cloves and cinnamon. Serve warm with almonds and raisins.",
+                            DescriptionSv = "Rött vinglögg med kardemumma, nejlika och kanel. Serveras varm med mandel och russin.",
                             ImageUrl = "/images/products/winter-glogg.svg",
-                            IsActive = true,
+                            IsActive = false,
                             Name = "Winter Glögg",
                             Price = 99m,
                             Stock = 60,
@@ -625,8 +685,9 @@ namespace BacchusShipping.Migrations
                             AlcoholPercent = 5.5m,
                             CategoryId = 3,
                             Description = "Pressed from crisp late-harvest apples. Dry, tangy and refreshing.",
+                            DescriptionSv = "Pressad av krispiga, senskördade äpplen. Torr, syrlig och läskande.",
                             ImageUrl = "/images/products/orchard-gate-dry-cider.svg",
-                            IsActive = true,
+                            IsActive = false,
                             Name = "Orchard Gate Dry Cider",
                             Price = 34m,
                             Stock = 80,
@@ -638,8 +699,9 @@ namespace BacchusShipping.Migrations
                             AlcoholPercent = 4.5m,
                             CategoryId = 3,
                             Description = "Juicy pear lifted by floral elderflower. Best served ice cold.",
+                            DescriptionSv = "Saftigt päron lyft av blommig fläder. Godast iskall.",
                             ImageUrl = "/images/products/pear-elderflower-cider.svg",
-                            IsActive = true,
+                            IsActive = false,
                             Name = "Pear and Elderflower Cider",
                             Price = 29m,
                             Stock = 70,
@@ -651,8 +713,9 @@ namespace BacchusShipping.Migrations
                             AlcoholPercent = 4.0m,
                             CategoryId = 3,
                             Description = "Apple cider with blackberry and raspberry. Sweet, fruity and pink.",
+                            DescriptionSv = "Äppelcider med björnbär och hallon. Söt, fruktig och rosa.",
                             ImageUrl = "/images/products/bramble-berry-cider.svg",
-                            IsActive = true,
+                            IsActive = false,
                             Name = "Bramble Berry Cider",
                             Price = 27m,
                             Stock = 0,
@@ -664,8 +727,9 @@ namespace BacchusShipping.Migrations
                             AlcoholPercent = 40.0m,
                             CategoryId = 4,
                             Description = "Twelve years in oak casks give honey, dried fruit and a whisper of peat smoke.",
+                            DescriptionSv = "Tolv år på ekfat ger honung, torkad frukt och en viskning av torvrök.",
                             ImageUrl = "/images/products/highland-ember-12.svg",
-                            IsActive = true,
+                            IsActive = false,
                             Name = "Highland Ember 12 Year Single Malt",
                             Price = 649m,
                             Stock = 15,
@@ -677,8 +741,9 @@ namespace BacchusShipping.Migrations
                             AlcoholPercent = 41.5m,
                             CategoryId = 4,
                             Description = "Juniper-forward with lemon peel and coriander. Perfect with tonic.",
+                            DescriptionSv = "Tydlig enbärston med citronskal och koriander. Perfekt med tonic.",
                             ImageUrl = "/images/products/copper-still-gin.svg",
-                            IsActive = true,
+                            IsActive = false,
                             Name = "Copper Still London Dry Gin",
                             Price = 399m,
                             Stock = 25,
@@ -690,8 +755,9 @@ namespace BacchusShipping.Migrations
                             AlcoholPercent = 40.0m,
                             CategoryId = 4,
                             Description = "Distilled five times from winter wheat for a clean, silky finish.",
+                            DescriptionSv = "Destillerad fem gånger av vintervete för en ren och silkeslen avslutning.",
                             ImageUrl = "/images/products/nordic-frost-vodka.svg",
-                            IsActive = true,
+                            IsActive = false,
                             Name = "Nordic Frost Vodka",
                             Price = 349m,
                             Stock = 30,
@@ -703,8 +769,9 @@ namespace BacchusShipping.Migrations
                             AlcoholPercent = 40.0m,
                             CategoryId = 4,
                             Description = "Rich molasses, toffee and spice from Caribbean barrels.",
+                            DescriptionSv = "Fyllig melass, kola och kryddor från karibiska fat.",
                             ImageUrl = "/images/products/captains-reserve-rum.svg",
-                            IsActive = true,
+                            IsActive = false,
                             Name = "Captain's Reserve Dark Rum",
                             Price = 379m,
                             Stock = 20,
@@ -716,8 +783,9 @@ namespace BacchusShipping.Migrations
                             AlcoholPercent = 40.0m,
                             CategoryId = 4,
                             Description = "Caraway and dill with a festive touch of orange. A must on the Christmas table.",
+                            DescriptionSv = "Kummin och dill med en festlig touch av apelsin. Ett måste på julbordet.",
                             ImageUrl = "/images/products/christmas-aquavit.svg",
-                            IsActive = true,
+                            IsActive = false,
                             Name = "Grandmother's Christmas Aquavit",
                             Price = 299m,
                             Stock = 25,
@@ -729,8 +797,9 @@ namespace BacchusShipping.Migrations
                             AlcoholPercent = 40.0m,
                             CategoryId = 4,
                             Description = "Smooth and mellow, with apricot, vanilla and toasted oak.",
+                            DescriptionSv = "Len och mjuk, med aprikos, vanilj och rostad ek.",
                             ImageUrl = "/images/products/old-bacchus-vsop.svg",
-                            IsActive = true,
+                            IsActive = false,
                             Name = "Old Bacchus VSOP Cognac",
                             Price = 699m,
                             Stock = 10,
@@ -742,8 +811,9 @@ namespace BacchusShipping.Migrations
                             AlcoholPercent = 0.5m,
                             CategoryId = 5,
                             Description = "All the hoppy flavour of our pale ale, without the alcohol.",
+                            DescriptionSv = "All den humliga smaken från vår pale ale, utan alkohol.",
                             ImageUrl = "/images/products/lantern-lane-alcohol-free.svg",
-                            IsActive = true,
+                            IsActive = false,
                             Name = "Lantern Lane Alcohol-Free Pale",
                             Price = 19m,
                             Stock = 100,
@@ -755,8 +825,9 @@ namespace BacchusShipping.Migrations
                             AlcoholPercent = 0.0m,
                             CategoryId = 5,
                             Description = "A dark, malty Christmas soda with hops and spices.",
+                            DescriptionSv = "En mörk och maltig julmust med humle och kryddor.",
                             ImageUrl = "/images/products/winter-spice-soda.svg",
-                            IsActive = true,
+                            IsActive = false,
                             Name = "Winter Spice Soda",
                             Price = 15m,
                             Stock = 150,
@@ -768,8 +839,9 @@ namespace BacchusShipping.Migrations
                             AlcoholPercent = 0.0m,
                             CategoryId = 5,
                             Description = "Crisp quinine tonic, made for gin.",
+                            DescriptionSv = "Frisk tonic med kinin, gjord för gin.",
                             ImageUrl = "/images/products/premium-tonic-water.svg",
-                            IsActive = true,
+                            IsActive = false,
                             Name = "Premium Tonic Water",
                             Price = 12m,
                             Stock = 150,
@@ -781,8 +853,9 @@ namespace BacchusShipping.Migrations
                             AlcoholPercent = 0.0m,
                             CategoryId = 5,
                             Description = "Spicy ginger with lime. A mixer for rum or a drink on its own.",
+                            DescriptionSv = "Het ingefära med lime. Blanda med rom eller drick den som den är.",
                             ImageUrl = "/images/products/fiery-ginger-beer.svg",
-                            IsActive = true,
+                            IsActive = false,
                             Name = "Fiery Ginger Beer",
                             Price = 15m,
                             Stock = 120,
@@ -794,12 +867,1560 @@ namespace BacchusShipping.Migrations
                             AlcoholPercent = 0.0m,
                             CategoryId = 5,
                             Description = "Dealcoholised sparkling wine with green apple and citrus.",
+                            DescriptionSv = "Avalkoholiserat mousserande vin med grönt äpple och citrus.",
                             ImageUrl = "/images/products/alcohol-free-sparkling.svg",
-                            IsActive = true,
+                            IsActive = false,
                             Name = "Alcohol-Free Sparkling White",
                             Price = 79m,
                             Stock = 40,
                             VolumeMl = 750
+                        },
+                        new
+                        {
+                            Id = 6001,
+                            AlcoholPercent = 5.0m,
+                            Barcode = "87120332",
+                            Brand = "Amstel",
+                            CategoryId = 1,
+                            Description = "Lager from Amstel. 5% alcohol, 500 ml can.",
+                            DescriptionSv = "Ljus lager från Amstel. 5 % alkohol, burk på 500 ml.",
+                            ImageCredit = "sebleouf",
+                            ImageUrl = "/images/products/off/87120332.jpg",
+                            IsActive = true,
+                            Name = "Amstel Bier",
+                            Price = 37m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/87120332",
+                            Stock = 121,
+                            VolumeMl = 500
+                        },
+                        new
+                        {
+                            Id = 6002,
+                            AlcoholPercent = 5.9m,
+                            Barcode = "7311100394221",
+                            Brand = "Bron",
+                            CategoryId = 1,
+                            Description = "India pale ale from Bron. 5.9% alcohol, 500 ml bottle.",
+                            DescriptionSv = "India pale ale från Bron. 5,9 % alkohol, flaska på 500 ml. Ingredienser: Vatten, korn malt, humle, jäst.",
+                            ImageCredit = "aquilax",
+                            ImageUrl = "/images/products/off/7311100394221.jpg",
+                            IsActive = true,
+                            Name = "Bron India Pale Ale",
+                            Price = 33m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/7311100394221",
+                            Stock = 150,
+                            VolumeMl = 500
+                        },
+                        new
+                        {
+                            Id = 6003,
+                            AlcoholPercent = 5.5m,
+                            Barcode = "7310070004246",
+                            Brand = "Brooklyn Brewery",
+                            CategoryId = 1,
+                            Description = "India pale ale from Brooklyn Brewery. 5.5% alcohol, 330 ml bottle. Ingredients: Water, malted barley, hops.",
+                            DescriptionSv = "India pale ale från Brooklyn Brewery. 5,5 % alkohol, flaska på 330 ml. Ingredienser: Vatten, kornmalt, humle.",
+                            ImageCredit = "pierredh",
+                            ImageUrl = "/images/products/off/7310070004246.jpg",
+                            IsActive = true,
+                            Name = "Brooklyn Brewery Defender IPA",
+                            Price = 27m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/7310070004246",
+                            Stock = 8,
+                            VolumeMl = 330
+                        },
+                        new
+                        {
+                            Id = 6004,
+                            AlcoholPercent = 3.5m,
+                            Barcode = "7310070002402",
+                            Brand = "Carlsberg",
+                            CategoryId = 1,
+                            Description = "Pilsner from Carlsberg. 3.5% alcohol, 330 ml can.",
+                            DescriptionSv = "Pilsner från Carlsberg. 3,5 % alkohol, burk på 330 ml. Ingredienser: Vatten, kornmalt.",
+                            ImageCredit = "ompopo",
+                            ImageUrl = "/images/products/off/7310070002402.jpg",
+                            IsActive = true,
+                            Name = "Carlsberg Pilsner",
+                            Price = 26m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/7310070002402",
+                            Stock = 102,
+                            VolumeMl = 330
+                        },
+                        new
+                        {
+                            Id = 6005,
+                            AlcoholPercent = 5.6m,
+                            Barcode = "57008325",
+                            Brand = "Carlsberg",
+                            CategoryId = 1,
+                            Description = "Christmas beer from Carlsberg. 5.6% alcohol, 330 ml bottle. Ingredients: Water, barley malt, barley, liquorice and hops.",
+                            DescriptionSv = "Julöl från Carlsberg. 5,6 % alkohol, flaska på 330 ml.",
+                            ImageCredit = "ompopo",
+                            ImageUrl = "/images/products/off/57008325.jpg",
+                            IsActive = true,
+                            Name = "Carlsberg Tuborg julebryg",
+                            Price = 22m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/57008325",
+                            Stock = 99,
+                            VolumeMl = 330
+                        },
+                        new
+                        {
+                            Id = 6006,
+                            AlcoholPercent = 9.0m,
+                            Barcode = "5410908000036",
+                            Brand = "Chimay",
+                            CategoryId = 1,
+                            Description = "Belgian dark ale from Chimay. 9% alcohol, 330 ml bottle.",
+                            DescriptionSv = "Belgisk mörk ale från Chimay. 9 % alkohol, flaska på 330 ml.",
+                            ImageCredit = "lukeh",
+                            ImageUrl = "/images/products/off/5410908000036.jpg",
+                            IsActive = true,
+                            Name = "Chimay Blue",
+                            Price = 25m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/5410908000036",
+                            Stock = 38,
+                            VolumeMl = 330
+                        },
+                        new
+                        {
+                            Id = 6007,
+                            AlcoholPercent = 3.5m,
+                            Barcode = "7310070752116",
+                            CategoryId = 1,
+                            Description = "Porter. 3.5% alcohol, 500 ml bottle.",
+                            DescriptionSv = "Porter. 3,5 % alkohol, flaska på 500 ml. Ingredienser: Vatten, kornmalt, socker, humle, kornmaltextrakt.",
+                            ImageCredit = "sebleouf",
+                            ImageUrl = "/images/products/off/7310070752116.jpg",
+                            IsActive = true,
+                            Name = "D. Carnegie & Co. Porter",
+                            Price = 37m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/7310070752116",
+                            Stock = 8,
+                            VolumeMl = 500
+                        },
+                        new
+                        {
+                            Id = 6008,
+                            AlcoholPercent = 6.4m,
+                            Barcode = "7350015140127",
+                            Brand = "Duckpond Brewing",
+                            CategoryId = 1,
+                            Description = "India pale ale from Duckpond Brewing. 6.4% alcohol, 330 ml can.",
+                            DescriptionSv = "India pale ale från Duckpond Brewing. 6,4 % alkohol, burk på 330 ml. Ingredienser: Malt från korn, vete & havre.",
+                            ImageCredit = "sebleouf",
+                            ImageUrl = "/images/products/off/7350015140127.jpg",
+                            IsActive = true,
+                            Name = "Duckpond Brewing Boogie IPA",
+                            Price = 24m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/7350015140127",
+                            Stock = 116,
+                            VolumeMl = 330
+                        },
+                        new
+                        {
+                            Id = 6009,
+                            AlcoholPercent = 5.0m,
+                            Barcode = "4072700003649",
+                            Brand = "Franziskaner",
+                            CategoryId = 1,
+                            Description = "Wheat beer from Franziskaner, made in Germany. 5% alcohol, 500 ml bottle. Ingredients: Water, wheat malt, barley malt, yeast, hop extract.",
+                            DescriptionSv = "Veteöl från Franziskaner, tillverkad i Tyskland. 5 % alkohol, flaska på 500 ml. Ingredienser: Vatten, vete, korn, jäst, humleextrakt.",
+                            ImageCredit = "aleene",
+                            ImageUrl = "/images/products/off/4072700003649.jpg",
+                            IsActive = true,
+                            Name = "Franziskaner Weissbier",
+                            Price = 35m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/4072700003649",
+                            Stock = 139,
+                            VolumeMl = 500
+                        },
+                        new
+                        {
+                            Id = 6010,
+                            AlcoholPercent = 4.2m,
+                            Barcode = "5000213101223",
+                            Brand = "Guinness",
+                            CategoryId = 1,
+                            Description = "Stout from Guinness. 4.2% alcohol, 500 ml can.",
+                            DescriptionSv = "Stout från Guinness. 4,2 % alkohol, burk på 500 ml.",
+                            ImageCredit = "pootisman",
+                            ImageUrl = "/images/products/off/5000213101223.jpg",
+                            IsActive = true,
+                            Name = "Guinness Draught",
+                            Price = 38m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/5000213101223",
+                            Stock = 95,
+                            VolumeMl = 500
+                        },
+                        new
+                        {
+                            Id = 6011,
+                            AlcoholPercent = 4.9m,
+                            Barcode = "5410228158424",
+                            Brand = "Hoegaarden",
+                            CategoryId = 1,
+                            Description = "Wheat beer from Hoegaarden. 4.9% alcohol, 750 ml bottle. Ingredients: Malted barley , wheat, coriander, orange peel.",
+                            DescriptionSv = "Veteöl från Hoegaarden. 4,9 % alkohol, flaska på 750 ml. Ingredienser: Korn - och vetemalt.",
+                            ImageCredit = "andre",
+                            ImageUrl = "/images/products/off/5410228158424.jpg",
+                            IsActive = true,
+                            Name = "Hoegaarden Blanche",
+                            Price = 50m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/5410228158424",
+                            Stock = 74,
+                            VolumeMl = 750
+                        },
+                        new
+                        {
+                            Id = 6012,
+                            AlcoholPercent = 6.2m,
+                            Barcode = "0723830000100",
+                            Brand = "Lagunitas",
+                            CategoryId = 1,
+                            Description = "India pale ale from Lagunitas. 6.2% alcohol, 355 ml bottle. Ingredients: Barley malt, wheat.",
+                            DescriptionSv = "India pale ale från Lagunitas. 6,2 % alkohol, flaska på 355 ml. Ingredienser: Kornmalt, vete.",
+                            ImageCredit = "pierredh",
+                            ImageUrl = "/images/products/off/0723830000100.jpg",
+                            IsActive = true,
+                            Name = "Lagunitas IPA",
+                            Price = 27m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/0723830000100",
+                            Stock = 28,
+                            VolumeMl = 355
+                        },
+                        new
+                        {
+                            Id = 6013,
+                            AlcoholPercent = 7.5m,
+                            Barcode = "0723830000216",
+                            Brand = "Lagunitas",
+                            CategoryId = 1,
+                            Description = "Beer from Lagunitas. 7.5% alcohol, 355 ml bottle. Ingredients: Beer. Contains: barley malt, wheat.",
+                            DescriptionSv = "Öl från Lagunitas. 7,5 % alkohol, flaska på 355 ml. Ingredienser: Kornmalt, vete.",
+                            ImageCredit = "pierredh",
+                            ImageUrl = "/images/products/off/0723830000216.jpg",
+                            IsActive = true,
+                            Name = "Lagunitas Little Sumpin'",
+                            Price = 29m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/0723830000216",
+                            Stock = 141,
+                            VolumeMl = 355
+                        },
+                        new
+                        {
+                            Id = 6014,
+                            AlcoholPercent = 6.0m,
+                            Barcode = "5410228201144",
+                            Brand = "Leffe",
+                            CategoryId = 1,
+                            Description = "Christmas beer from Leffe. 6% alcohol, 250 ml bottle.",
+                            DescriptionSv = "Julöl från Leffe. 6 % alkohol, flaska på 250 ml.",
+                            ImageCredit = "openfoodfacts-contributors",
+                            ImageUrl = "/images/products/off/5410228201144.jpg",
+                            IsActive = true,
+                            Name = "Leffe Bière de Noël",
+                            Price = 22m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/5410228201144",
+                            Stock = 141,
+                            VolumeMl = 250
+                        },
+                        new
+                        {
+                            Id = 6015,
+                            AlcoholPercent = 6.6m,
+                            Barcode = "5410228102762",
+                            Brand = "Leffe",
+                            CategoryId = 1,
+                            Description = "Lager from Leffe. 6.6% alcohol, 750 ml bottle.",
+                            DescriptionSv = "Ljus lager från Leffe. 6,6 % alkohol, flaska på 750 ml.",
+                            ImageCredit = "tacinte",
+                            ImageUrl = "/images/products/off/5410228102762.jpg",
+                            IsActive = true,
+                            Name = "Leffe Blonde",
+                            Price = 46m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/5410228102762",
+                            Stock = 4,
+                            VolumeMl = 750
+                        },
+                        new
+                        {
+                            Id = 6016,
+                            AlcoholPercent = 4.7m,
+                            Barcode = "4012852101312",
+                            Brand = "Lammsbräu",
+                            CategoryId = 1,
+                            Description = "Lager from Lammsbräu, made in Germany. 4.7% alcohol, 330 ml bottle. Ingredients: Natural mineral water, organic barley malt, organic natural hops.",
+                            DescriptionSv = "Ljus lager från Lammsbräu, tillverkad i Tyskland. 4,7 % alkohol, flaska på 330 ml. Ingredienser: Naturligt mineral vatten, ekologiskt korn malt, ekologiskt humle.",
+                            ImageCredit = "kiliweb",
+                            ImageUrl = "/images/products/off/4012852101312.jpg",
+                            IsActive = true,
+                            Name = "Neumarkter Lammsbräu Organic Lager",
+                            Price = 22m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/4012852101312",
+                            Stock = 104,
+                            VolumeMl = 330
+                        },
+                        new
+                        {
+                            Id = 6017,
+                            AlcoholPercent = 5.3m,
+                            Barcode = "7310401006925",
+                            Brand = "Norrlands Guld",
+                            CategoryId = 1,
+                            Description = "Lager from Norrlands Guld. 5.3% alcohol, 330 ml bottle.",
+                            DescriptionSv = "Ljus lager från Norrlands Guld. 5,3 % alkohol, flaska på 330 ml.",
+                            ImageCredit = "ompopo",
+                            ImageUrl = "/images/products/off/7310401006925.jpg",
+                            IsActive = true,
+                            Name = "Norrlands Guld",
+                            Price = 25m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/7310401006925",
+                            Stock = 75,
+                            VolumeMl = 330
+                        },
+                        new
+                        {
+                            Id = 6018,
+                            AlcoholPercent = 4.9m,
+                            Barcode = "4304493267879",
+                            Brand = "Perlenbacher",
+                            CategoryId = 1,
+                            Description = "Pilsner from Perlenbacher, made in Germany. 4.9% alcohol, 500 ml can.",
+                            DescriptionSv = "Pilsner från Perlenbacher, tillverkad i Tyskland. 4,9 % alkohol, burk på 500 ml.",
+                            ImageCredit = "benbenben",
+                            ImageUrl = "/images/products/off/4304493267879.jpg",
+                            IsActive = true,
+                            Name = "Perlenbacher Pilsner",
+                            Price = 37m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/4304493267879",
+                            Stock = 20,
+                            VolumeMl = 500
+                        },
+                        new
+                        {
+                            Id = 6019,
+                            AlcoholPercent = 4.9m,
+                            Barcode = "7792798007547",
+                            Brand = "Quilmes",
+                            CategoryId = 1,
+                            Description = "Beer from Quilmes, made in Argentina. 4.9% alcohol, 340 ml bottle. Ingredients: Water, barley malt, adjunct, hop, antioxidant (E224).",
+                            DescriptionSv = "Öl från Quilmes, tillverkad i Argentina. 4,9 % alkohol, flaska på 340 ml. Ingredienser: Vatten, kornmalt, huml och jäst.",
+                            ImageCredit = "foodless",
+                            ImageUrl = "/images/products/off/7792798007547.jpg",
+                            IsActive = true,
+                            Name = "Quilmes Cerveza",
+                            Price = 22m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/7792798007547",
+                            Stock = 103,
+                            VolumeMl = 340
+                        },
+                        new
+                        {
+                            Id = 6020,
+                            AlcoholPercent = 6.0m,
+                            Barcode = "7350034019343",
+                            Brand = "Sigtuna",
+                            CategoryId = 1,
+                            Description = "Pale ale from Sigtuna. 6% alcohol, 330 ml bottle.",
+                            DescriptionSv = "Pale ale från Sigtuna. 6 % alkohol, flaska på 330 ml.",
+                            ImageCredit = "panieravide",
+                            ImageUrl = "/images/products/off/7350034019343.jpg",
+                            IsActive = true,
+                            Name = "Sigtuna Winter IPA",
+                            Price = 30m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/7350034019343",
+                            Stock = 146,
+                            VolumeMl = 330
+                        },
+                        new
+                        {
+                            Id = 6021,
+                            AlcoholPercent = 7.5m,
+                            Barcode = "7393714574770",
+                            Brand = "Kopparbergs Bryggeri",
+                            CategoryId = 1,
+                            Description = "Beer from Kopparbergs Bryggeri. 7.5% alcohol, 500 ml bottle.",
+                            DescriptionSv = "Öl från Kopparbergs Bryggeri. 7,5 % alkohol, flaska på 500 ml.",
+                            ImageCredit = "openfoodfacts-contributors",
+                            ImageUrl = "/images/products/off/7393714574770.jpg",
+                            IsActive = true,
+                            Name = "Sofiero Original",
+                            Price = 44m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/7393714574770",
+                            Stock = 29,
+                            VolumeMl = 500
+                        },
+                        new
+                        {
+                            Id = 6022,
+                            AlcoholPercent = 5.4m,
+                            Barcode = "7310401054070",
+                            Brand = "Spendrups",
+                            CategoryId = 1,
+                            Description = "Lager from Spendrups, made in Sweden. 5.4% alcohol, 330 ml bottle. Ingredients: Water, barley malt, hops, yeast.",
+                            DescriptionSv = "Ljus lager från Spendrups, tillverkad i Sverige. 5,4 % alkohol, flaska på 330 ml. Ingredienser: Vatten, kornmalt, humle, jäst.",
+                            ImageCredit = "tirbon",
+                            ImageUrl = "/images/products/off/7310401054070.jpg",
+                            IsActive = true,
+                            Name = "Spendrups Lucky Bait",
+                            Price = 29m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/7310401054070",
+                            Stock = 80,
+                            VolumeMl = 330
+                        },
+                        new
+                        {
+                            Id = 6023,
+                            AlcoholPercent = 13.5m,
+                            Barcode = "0085000017746",
+                            Brand = "Apothic",
+                            CategoryId = 2,
+                            Description = "Red wine from Apothic, made in the United States. 13.5% alcohol, 750 ml bottle. Ingredients: Wine, sulfur dioxide.",
+                            DescriptionSv = "Rött vin från Apothic, tillverkad i USA. 13,5 % alkohol, flaska på 750 ml.",
+                            ImageCredit = "ljuhasz",
+                            ImageUrl = "/images/products/off/0085000017746.jpg",
+                            IsActive = true,
+                            Name = "Apothic Red",
+                            Price = 109m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/0085000017746",
+                            Stock = 8,
+                            VolumeMl = 750
+                        },
+                        new
+                        {
+                            Id = 6024,
+                            AlcoholPercent = 13.0m,
+                            Barcode = "3262151637758",
+                            Brand = "Baron Philippe de Rothschild",
+                            CategoryId = 2,
+                            Description = "Red wine from Baron Philippe de Rothschild, made in France. 13% alcohol, 750 ml bottle.",
+                            DescriptionSv = "Rött vin från Baron Philippe de Rothschild, tillverkad i Frankrike. 13 % alkohol, flaska på 750 ml.",
+                            ImageCredit = "openfoodfacts-contributors",
+                            ImageUrl = "/images/products/off/3262151637758.jpg",
+                            IsActive = true,
+                            Name = "Baron Philippe de Rothschild Mouton Cadet",
+                            Price = 109m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/3262151637758",
+                            Stock = 128,
+                            VolumeMl = 750
+                        },
+                        new
+                        {
+                            Id = 6025,
+                            AlcoholPercent = 10.5m,
+                            Barcode = "8008530008673",
+                            Brand = "Cantine Caviro",
+                            CategoryId = 2,
+                            Description = "White wine from Cantine Caviro, made in Italy. 10.5% alcohol, 1000 ml bottle.",
+                            DescriptionSv = "Vitt vin från Cantine Caviro, tillverkad i Italien. 10,5 % alkohol, flaska på 1000 ml.",
+                            ImageCredit = "damicosta02",
+                            ImageUrl = "/images/products/off/8008530008673.jpg",
+                            IsActive = true,
+                            Name = "Cantine Caviro Vino bianco d'Italia",
+                            Price = 139m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/8008530008673",
+                            Stock = 71,
+                            VolumeMl = 1000
+                        },
+                        new
+                        {
+                            Id = 6026,
+                            AlcoholPercent = 13.5m,
+                            Barcode = "7804320303178",
+                            Brand = "Casillero del Diablo",
+                            CategoryId = 2,
+                            Description = "Red wine from Casillero del Diablo, made in Chile. 13.5% alcohol, 750 ml bottle.",
+                            DescriptionSv = "Rött vin från Casillero del Diablo, tillverkad i Chile. 13,5 % alkohol, flaska på 750 ml.",
+                            ImageCredit = "nutria-chile",
+                            ImageUrl = "/images/products/off/7804320303178.jpg",
+                            IsActive = true,
+                            Name = "Casillero del Diablo Reserva Cabernet Sauvignon",
+                            Price = 119m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/7804320303178",
+                            Stock = 85,
+                            VolumeMl = 750
+                        },
+                        new
+                        {
+                            Id = 6027,
+                            AlcoholPercent = 11.0m,
+                            Barcode = "3438931010411",
+                            Brand = "Charles Volner",
+                            CategoryId = 2,
+                            Description = "Sparkling wine from Charles Volner. 11% alcohol, 750 ml bottle.",
+                            DescriptionSv = "Mousserande vin från Charles Volner. 11 % alkohol, flaska på 750 ml.",
+                            ImageCredit = "miles67off",
+                            ImageUrl = "/images/products/off/3438931010411.jpg",
+                            IsActive = true,
+                            Name = "Charles Volner Blanc de Blancs Brut",
+                            Price = 119m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/3438931010411",
+                            Stock = 53,
+                            VolumeMl = 750
+                        },
+                        new
+                        {
+                            Id = 6028,
+                            AlcoholPercent = 9.2m,
+                            Barcode = "4304493261709",
+                            Brand = "Christkindl",
+                            CategoryId = 2,
+                            Description = "Mulled wine (glögg) from Christkindl, made in Germany. 9.2% alcohol, 1000 ml bottle. Ingredients: Red wine (st sites) (90%), glucose actose syrup natural favouring, clove extract, cinnamon exact orange era and lemon peel extracts.",
+                            DescriptionSv = "Glögg från Christkindl, tillverkad i Tyskland. 9,2 % alkohol, flaska på 1000 ml.",
+                            ImageCredit = "ollebolle",
+                            ImageUrl = "/images/products/off/4304493261709.jpg",
+                            IsActive = true,
+                            Name = "Christkindl Glühwein",
+                            Price = 159m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/4304493261709",
+                            Stock = 114,
+                            VolumeMl = 1000
+                        },
+                        new
+                        {
+                            Id = 6029,
+                            AlcoholPercent = 10.5m,
+                            Barcode = "8001120907974",
+                            Brand = "Coop",
+                            CategoryId = 2,
+                            Description = "White wine from Coop, made in Italy. 10.5% alcohol, 250 ml bottle. Ingredients: White wine, sulphites.",
+                            DescriptionSv = "Vitt vin från Coop, tillverkad i Italien. 10,5 % alkohol, flaska på 250 ml.",
+                            ImageCredit = "kiliweb",
+                            ImageUrl = "/images/products/off/8001120907974.jpg",
+                            IsActive = true,
+                            Name = "Coop Vino Bianco",
+                            Price = 50m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/8001120907974",
+                            Stock = 43,
+                            VolumeMl = 250
+                        },
+                        new
+                        {
+                            Id = 6030,
+                            AlcoholPercent = 14.0m,
+                            Barcode = "3536650501002",
+                            Brand = "E. Guigal",
+                            CategoryId = 2,
+                            Description = "Red wine from E. Guigal, made in France. 14% alcohol, 750 ml bottle.",
+                            DescriptionSv = "Rött vin från E. Guigal, tillverkad i Frankrike. 14 % alkohol, flaska på 750 ml.",
+                            ImageCredit = "openfood-ch-import",
+                            ImageUrl = "/images/products/off/3536650501002.jpg",
+                            IsActive = true,
+                            Name = "E. Guigal Côtes du Rhône",
+                            Price = 109m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/3536650501002",
+                            Stock = 26,
+                            VolumeMl = 750
+                        },
+                        new
+                        {
+                            Id = 6031,
+                            AlcoholPercent = 9.5m,
+                            Barcode = "4061464823075",
+                            Brand = "Hauser",
+                            CategoryId = 2,
+                            Description = "Mulled wine (glögg) from Hauser. 9.5% alcohol, 1000 ml bottle.",
+                            DescriptionSv = "Glögg från Hauser. 9,5 % alkohol, flaska på 1000 ml.",
+                            ImageCredit = "professordoc",
+                            ImageUrl = "/images/products/off/4061464823075.jpg",
+                            IsActive = true,
+                            Name = "Hauser White Glühwein",
+                            Price = 139m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/4061464823075",
+                            Stock = 85,
+                            VolumeMl = 1000
+                        },
+                        new
+                        {
+                            Id = 6032,
+                            AlcoholPercent = 12.0m,
+                            Barcode = "7315121935883",
+                            Brand = "IKEA",
+                            CategoryId = 2,
+                            Description = "Mulled wine (glögg) from IKEA, made in Germany. 12% alcohol, 750 ml bottle.",
+                            DescriptionSv = "Glögg från IKEA, tillverkad i Tyskland. 12 % alkohol, flaska på 750 ml.",
+                            ImageCredit = "kiliweb",
+                            ImageUrl = "/images/products/off/7315121935883.jpg",
+                            IsActive = true,
+                            Name = "IKEA Vintersaga",
+                            Price = 99m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/7315121935883",
+                            Stock = 72,
+                            VolumeMl = 750
+                        },
+                        new
+                        {
+                            Id = 6033,
+                            AlcoholPercent = 7.5m,
+                            Barcode = "3416140120022",
+                            Brand = "Jaillance",
+                            CategoryId = 2,
+                            Description = "Sparkling wine from Jaillance, made in France. 7.5% alcohol, 750 ml bottle.",
+                            DescriptionSv = "Mousserande vin från Jaillance, tillverkad i Frankrike. 7,5 % alkohol, flaska på 750 ml.",
+                            ImageCredit = "sebleouf",
+                            ImageUrl = "/images/products/off/3416140120022.jpg",
+                            IsActive = true,
+                            Name = "Jaillance Clairette de Die Tradition",
+                            Price = 139m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/3416140120022",
+                            Stock = 136,
+                            VolumeMl = 750
+                        },
+                        new
+                        {
+                            Id = 6034,
+                            AlcoholPercent = 12.5m,
+                            Barcode = "3296180005394",
+                            Brand = "La Vieille Ferme",
+                            CategoryId = 2,
+                            Description = "Rosé wine from La Vieille Ferme, made in France. 12.5% alcohol, 750 ml bottle.",
+                            DescriptionSv = "Rosévin från La Vieille Ferme, tillverkad i Frankrike. 12,5 % alkohol, flaska på 750 ml.",
+                            ImageCredit = "rac1975",
+                            ImageUrl = "/images/products/off/3296180005394.jpg",
+                            IsActive = true,
+                            Name = "La Vieille Ferme Rosé",
+                            Price = 109m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/3296180005394",
+                            Stock = 17,
+                            VolumeMl = 750
+                        },
+                        new
+                        {
+                            Id = 6035,
+                            AlcoholPercent = 11.0m,
+                            Barcode = "3175520036338",
+                            Brand = "La Villageoise",
+                            CategoryId = 2,
+                            Description = "White wine from La Villageoise. 11% alcohol, 250 ml bottle.",
+                            DescriptionSv = "Vitt vin från La Villageoise. 11 % alkohol, flaska på 250 ml.",
+                            ImageCredit = "pth",
+                            ImageUrl = "/images/products/off/3175520036338.jpg",
+                            IsActive = true,
+                            Name = "La Villageoise Dry White",
+                            Price = 59m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/3175520036338",
+                            Stock = 73,
+                            VolumeMl = 250
+                        },
+                        new
+                        {
+                            Id = 6036,
+                            AlcoholPercent = 11.0m,
+                            Barcode = "4304493263420",
+                            Brand = "Lidl",
+                            CategoryId = 2,
+                            Description = "White wine from Lidl. 11% alcohol, 750 ml bottle.",
+                            DescriptionSv = "Vitt vin från Lidl. 11 % alkohol, flaska på 750 ml.",
+                            ImageCredit = "hellodarkness",
+                            ImageUrl = "/images/products/off/4304493263420.jpg",
+                            IsActive = true,
+                            Name = "Lidl Pinot Grigio delle Venezie",
+                            Price = 129m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/4304493263420",
+                            Stock = 84,
+                            VolumeMl = 750
+                        },
+                        new
+                        {
+                            Id = 6037,
+                            AlcoholPercent = 12.5m,
+                            Barcode = "3244081500005",
+                            Brand = "Listel",
+                            CategoryId = 2,
+                            Description = "Rosé wine from Listel, made in France. 12.5% alcohol, 750 ml bottle.",
+                            DescriptionSv = "Rosévin från Listel, tillverkad i Frankrike. 12,5 % alkohol, flaska på 750 ml.",
+                            ImageCredit = "jeanbono",
+                            ImageUrl = "/images/products/off/3244081500005.jpg",
+                            IsActive = true,
+                            Name = "Listel",
+                            Price = 99m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/3244081500005",
+                            Stock = 140,
+                            VolumeMl = 750
+                        },
+                        new
+                        {
+                            Id = 6038,
+                            AlcoholPercent = 11.0m,
+                            Barcode = "5601012011500",
+                            Brand = "Mateus",
+                            CategoryId = 2,
+                            Description = "Rosé wine from Mateus, made in Portugal. 11% alcohol, 750 ml bottle.",
+                            DescriptionSv = "Rosévin från Mateus, tillverkad i Portugal. 11 % alkohol, flaska på 750 ml.",
+                            ImageCredit = "foodrepo",
+                            ImageUrl = "/images/products/off/5601012011500.jpg",
+                            IsActive = true,
+                            Name = "Mateus Rosé Original",
+                            Price = 99m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/5601012011500",
+                            Stock = 4,
+                            VolumeMl = 750
+                        },
+                        new
+                        {
+                            Id = 6039,
+                            AlcoholPercent = 12.5m,
+                            Barcode = "3185370729960",
+                            Brand = "Moët & Chandon",
+                            CategoryId = 2,
+                            Description = "Champagne from Moët & Chandon. 12.5% alcohol, 750 ml bottle.",
+                            DescriptionSv = "Champagne från Moët & Chandon. 12,5 % alkohol, flaska på 750 ml.",
+                            ImageCredit = "prepperapp",
+                            ImageUrl = "/images/products/off/3185370729960.jpg",
+                            IsActive = true,
+                            Name = "Moët & Chandon Impérial Brut",
+                            Price = 349m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/3185370729960",
+                            Stock = 73,
+                            VolumeMl = 750
+                        },
+                        new
+                        {
+                            Id = 6040,
+                            AlcoholPercent = 12.0m,
+                            Barcode = "3282946015837",
+                            Brand = "Nicolas Feuillatte",
+                            CategoryId = 2,
+                            Description = "Champagne from Nicolas Feuillatte, made in France. 12% alcohol, 750 ml bottle.",
+                            DescriptionSv = "Champagne från Nicolas Feuillatte, tillverkad i Frankrike. 12 % alkohol, flaska på 750 ml.",
+                            ImageCredit = "agamitsudo",
+                            ImageUrl = "/images/products/off/3282946015837.jpg",
+                            IsActive = true,
+                            Name = "Nicolas Feuillatte",
+                            Price = 289m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/3282946015837",
+                            Stock = 145,
+                            VolumeMl = 750
+                        },
+                        new
+                        {
+                            Id = 6041,
+                            AlcoholPercent = 18.0m,
+                            Barcode = "3147699118368",
+                            Brand = "Porto Cruz",
+                            CategoryId = 2,
+                            Description = "White port from Porto Cruz. 18% alcohol, 750 ml bottle.",
+                            DescriptionSv = "Vit portvin från Porto Cruz. 18 % alkohol, flaska på 750 ml.",
+                            ImageCredit = "sebleouf",
+                            ImageUrl = "/images/products/off/3147699118368.jpg",
+                            IsActive = true,
+                            Name = "Porto Cruz White Port",
+                            Price = 89m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/3147699118368",
+                            Stock = 150,
+                            VolumeMl = 750
+                        },
+                        new
+                        {
+                            Id = 6042,
+                            AlcoholPercent = 13.5m,
+                            Barcode = "84155993",
+                            Brand = "Torres",
+                            CategoryId = 2,
+                            Description = "Red wine from Torres. 13.5% alcohol, 250 ml bottle.",
+                            DescriptionSv = "Rött vin från Torres. 13,5 % alkohol, flaska på 250 ml.",
+                            ImageCredit = "flaeder",
+                            ImageUrl = "/images/products/off/84155993.jpg",
+                            IsActive = true,
+                            Name = "Torres Coronas Tempranillo",
+                            Price = 59m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/84155993",
+                            Stock = 127,
+                            VolumeMl = 250
+                        },
+                        new
+                        {
+                            Id = 6043,
+                            AlcoholPercent = 4.5m,
+                            Barcode = "5937518666686",
+                            Brand = "Briska",
+                            CategoryId = 3,
+                            Description = "Cider from Briska. 4.5% alcohol, 330 ml bottle.",
+                            DescriptionSv = "Cider från Briska. 4,5 % alkohol, flaska på 330 ml.",
+                            ImageCredit = "smoothie-app",
+                            ImageUrl = "/images/products/off/5937518666686.jpg",
+                            IsActive = true,
+                            Name = "Briska Fläder",
+                            Price = 25m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/5937518666686",
+                            Stock = 89,
+                            VolumeMl = 330
+                        },
+                        new
+                        {
+                            Id = 6044,
+                            AlcoholPercent = 4.5m,
+                            Barcode = "5411718910973",
+                            Brand = "Bulmers",
+                            CategoryId = 3,
+                            Description = "Cider from Bulmers. 4.5% alcohol, 500 ml bottle. Ingredients: Apple juice (from concentrate), water, sugar, coloring: plain caramel, acid: malic acid, antioxidant: potassium metabisulphite.",
+                            DescriptionSv = "Cider från Bulmers. 4,5 % alkohol, flaska på 500 ml.",
+                            ImageCredit = "prepperapp",
+                            ImageUrl = "/images/products/off/5411718910973.jpg",
+                            IsActive = true,
+                            Name = "Bulmers Cider Original",
+                            Price = 32m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/5411718910973",
+                            Stock = 76,
+                            VolumeMl = 500
+                        },
+                        new
+                        {
+                            Id = 6045,
+                            AlcoholPercent = 4.5m,
+                            Barcode = "3560071246778",
+                            Brand = "Carrefour Bio",
+                            CategoryId = 3,
+                            Description = "Cider from Carrefour Bio, made in France. 4.5% alcohol, 750 ml bottle.",
+                            DescriptionSv = "Cider från Carrefour Bio, tillverkad i Frankrike. 4,5 % alkohol, flaska på 750 ml.",
+                            ImageCredit = "org-carrefour",
+                            ImageUrl = "/images/products/off/3560071246778.jpg",
+                            IsActive = true,
+                            Name = "Carrefour Bio Organic Brut Cider",
+                            Price = 43m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/3560071246778",
+                            Stock = 136,
+                            VolumeMl = 750
+                        },
+                        new
+                        {
+                            Id = 6046,
+                            AlcoholPercent = 4.5m,
+                            Barcode = "5035766050100",
+                            Brand = "Inch's",
+                            CategoryId = 3,
+                            Description = "Cider from Inch's, made in the United Kingdom. 4.5% alcohol, 440 ml can. Ingredients: Water, apple juice (from concentrate), sugar, acid: malic acid, antioxidant: sodium metabisulphite.",
+                            DescriptionSv = "Cider från Inch's, tillverkad i Storbritannien. 4,5 % alkohol, burk på 440 ml.",
+                            ImageCredit = "raturina",
+                            ImageUrl = "/images/products/off/5035766050100.jpg",
+                            IsActive = true,
+                            Name = "Inch's Medium Apple Cider",
+                            Price = 24m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/5035766050100",
+                            Stock = 115,
+                            VolumeMl = 440
+                        },
+                        new
+                        {
+                            Id = 6047,
+                            AlcoholPercent = 7.0m,
+                            Barcode = "7314720669557",
+                            Brand = "Kiviks Musteri",
+                            CategoryId = 3,
+                            Description = "Cider from Kiviks Musteri. 7% alcohol, 275 ml bottle. Ingredients: Appelvin (SULFIT), appellmust, kolsyrat vatten.",
+                            DescriptionSv = "Cider från Kiviks Musteri. 7 % alkohol, flaska på 275 ml. Ingredienser: Äppelvin (SULFIT), äppelmust, kolsyrat vatten. Innehåller 79% äpple.",
+                            ImageCredit = "panieravide",
+                            ImageUrl = "/images/products/off/7314720669557.jpg",
+                            IsActive = true,
+                            Name = "Kiviks Musteri Skånsk Torr Äppelcider",
+                            Price = 25m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/7314720669557",
+                            Stock = 111,
+                            VolumeMl = 275
+                        },
+                        new
+                        {
+                            Id = 6048,
+                            AlcoholPercent = 7.0m,
+                            Barcode = "7314720183138",
+                            Brand = "Klassiker",
+                            CategoryId = 3,
+                            Description = "Cider from Klassiker. 7% alcohol, 330 ml bottle. Ingredients: Päron - och äpplevin, kolsyrat vatten, Socker, arom, syra: E296, surhetsreglerande medel E331, konserveringsmedel: E202 och E220, fargämne E150b och E163.",
+                            DescriptionSv = "Cider från Klassiker. 7 % alkohol, flaska på 330 ml. Ingredienser: Päron - och äpplevin, kolsyrat vatten, socker, arom, syra: E296, surhetsreglerande medel E331, konserveringsmedel: E202 och E220.",
+                            ImageCredit = "panieravide",
+                            ImageUrl = "/images/products/off/7314720183138.jpg",
+                            IsActive = true,
+                            Name = "Klassiker Peach Cider",
+                            Price = 28m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/7314720183138",
+                            Stock = 35,
+                            VolumeMl = 330
+                        },
+                        new
+                        {
+                            Id = 6049,
+                            AlcoholPercent = 4.5m,
+                            Barcode = "7393714507020",
+                            Brand = "Kopparberg",
+                            CategoryId = 3,
+                            Description = "Cider from Kopparberg, made in Sweden. 4.5% alcohol, 330 ml bottle.",
+                            DescriptionSv = "Cider från Kopparberg, tillverkad i Sverige. 4,5 % alkohol, flaska på 330 ml.",
+                            ImageCredit = "thaialagata",
+                            ImageUrl = "/images/products/off/7393714507020.jpg",
+                            IsActive = true,
+                            Name = "Kopparberg Strawberry & Lime",
+                            Price = 22m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/7393714507020",
+                            Stock = 4,
+                            VolumeMl = 330
+                        },
+                        new
+                        {
+                            Id = 6050,
+                            AlcoholPercent = 7.0m,
+                            Barcode = "7311100403008",
+                            Brand = "Rekorderlig",
+                            CategoryId = 3,
+                            Description = "Cider from Rekorderlig. 7% alcohol, 500 ml bottle. Ingredients: Pear and apple wines, carbonated water, sugar, flavours, acid: citric acid, acidity regulator: sodium citrate, colours: caramel colouring, anthocyanins, preservatives: potassium sorbate, sulphur dioxide.",
+                            DescriptionSv = "Cider från Rekorderlig. 7 % alkohol, flaska på 500 ml. Ingredienser: Päron-och äpplevin, kolsyrat vatten, socker, aromämnen, syra: citronsyra, surhetsreglerande medel: natriumcitrat, färgämnen: sockerkulör, antocyanin, konserveringsmedel: kaliumsorbat, svaveldioxid.",
+                            ImageCredit = "panieravide",
+                            ImageUrl = "/images/products/off/7311100403008.jpg",
+                            IsActive = true,
+                            Name = "Rekorderlig Skogsbär",
+                            Price = 44m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/7311100403008",
+                            Stock = 132,
+                            VolumeMl = 500
+                        },
+                        new
+                        {
+                            Id = 6051,
+                            AlcoholPercent = 4.5m,
+                            Barcode = "3800069004448",
+                            Brand = "Somersby",
+                            CategoryId = 3,
+                            Description = "Cider from Somersby. 4.5% alcohol, 330 ml bottle.",
+                            DescriptionSv = "Cider från Somersby. 4,5 % alkohol, flaska på 330 ml.",
+                            ImageCredit = "hellodarkness",
+                            ImageUrl = "/images/products/off/3800069004448.jpg",
+                            IsActive = true,
+                            Name = "Somersby Mango & Lime Cider",
+                            Price = 29m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/3800069004448",
+                            Stock = 80,
+                            VolumeMl = 330
+                        },
+                        new
+                        {
+                            Id = 6052,
+                            AlcoholPercent = 2.5m,
+                            Barcode = "3182280091828",
+                            Brand = "Écusson",
+                            CategoryId = 3,
+                            Description = "Cider from Écusson, made in France. 2.5% alcohol, 750 ml bottle.",
+                            DescriptionSv = "Cider från Écusson, tillverkad i Frankrike. 2,5 % alkohol, flaska på 750 ml.",
+                            ImageCredit = "kiliweb",
+                            ImageUrl = "/images/products/off/3182280091828.jpg",
+                            IsActive = true,
+                            Name = "Écusson Organic Cider",
+                            Price = 35m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/3182280091828",
+                            Stock = 120,
+                            VolumeMl = 750
+                        },
+                        new
+                        {
+                            Id = 6053,
+                            AlcoholPercent = 40.0m,
+                            Barcode = "5700359304921",
+                            Brand = "Aalborg",
+                            CategoryId = 4,
+                            Description = "Aquavit from Aalborg, made in Denmark. 40% alcohol, 1000 ml bottle.",
+                            DescriptionSv = "Akvavit från Aalborg, tillverkad i Danmark. 40 % alkohol, flaska på 1000 ml.",
+                            ImageCredit = "ompopo",
+                            ImageUrl = "/images/products/off/5700359304921.jpg",
+                            IsActive = true,
+                            Name = "Aalborg Jubileums Akevitt",
+                            Price = 669m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/5700359304921",
+                            Stock = 133,
+                            VolumeMl = 1000
+                        },
+                        new
+                        {
+                            Id = 6054,
+                            AlcoholPercent = 40.0m,
+                            Barcode = "7312040017683",
+                            Brand = "Absolut",
+                            CategoryId = 4,
+                            Description = "Vodka from Absolut, made in Sweden. 40% alcohol, 700 ml bottle. Ingredients: Water, Swedish Vodka (grain distillate).",
+                            DescriptionSv = "Vodka från Absolut, tillverkad i Sverige. 40 % alkohol, flaska på 700 ml.",
+                            ImageCredit = "prepperapp",
+                            ImageUrl = "/images/products/off/7312040017683.jpg",
+                            IsActive = true,
+                            Name = "Absolut Vodka",
+                            Price = 459m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/7312040017683",
+                            Stock = 137,
+                            VolumeMl = 700
+                        },
+                        new
+                        {
+                            Id = 6055,
+                            AlcoholPercent = 41.5m,
+                            Barcode = "7048350000724",
+                            Brand = "Arcus",
+                            CategoryId = 4,
+                            Description = "Aquavit from Arcus. 41.5% alcohol, 350 ml bottle.",
+                            DescriptionSv = "Akvavit från Arcus. 41,5 % alkohol, flaska på 350 ml.",
+                            ImageCredit = "kiliweb",
+                            ImageUrl = "/images/products/off/7048350000724.jpg",
+                            IsActive = true,
+                            Name = "Arcus Aquavit",
+                            Price = 259m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/7048350000724",
+                            Stock = 105,
+                            VolumeMl = 350
+                        },
+                        new
+                        {
+                            Id = 6056,
+                            AlcoholPercent = 17.0m,
+                            Barcode = "5011013100118",
+                            Brand = "Baileys",
+                            CategoryId = 4,
+                            Description = "Liqueur from Baileys. 17% alcohol, 1000 ml bottle. Ingredients: Fresh Dairy Cream, Sugar, Alcohol, Maltodextrin, Milk Products, Cocoa extracts and flavours, Irish Whiskey, Colouring: 150b, Emulsifier: E471, Acidity regulator: E331.",
+                            DescriptionSv = "Likör från Baileys. 17 % alkohol, flaska på 1000 ml.",
+                            ImageCredit = "prepperapp",
+                            ImageUrl = "/images/products/off/5011013100118.jpg",
+                            IsActive = true,
+                            Name = "Baileys Original Irish Cream",
+                            Price = 349m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/5011013100118",
+                            Stock = 82,
+                            VolumeMl = 1000
+                        },
+                        new
+                        {
+                            Id = 6057,
+                            AlcoholPercent = 40.0m,
+                            Barcode = "5010106111956",
+                            Brand = "Ballantine's",
+                            CategoryId = 4,
+                            Description = "Scotch whisky from Ballantine's. 40% alcohol, 1000 ml bottle.",
+                            DescriptionSv = "Skotsk whisky från Ballantine's. 40 % alkohol, flaska på 1000 ml.",
+                            ImageCredit = "littlequeen",
+                            ImageUrl = "/images/products/off/5010106111956.jpg",
+                            IsActive = true,
+                            Name = "Ballantine's Finest",
+                            Price = 699m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/5010106111956",
+                            Stock = 125,
+                            VolumeMl = 1000
+                        },
+                        new
+                        {
+                            Id = 6058,
+                            AlcoholPercent = 40.0m,
+                            Barcode = "3012990026301",
+                            Brand = "Bardinet",
+                            CategoryId = 4,
+                            Description = "Rum from Bardinet. 40% alcohol, 1000 ml bottle. Ingredients: Rum.",
+                            DescriptionSv = "Rom från Bardinet. 40 % alkohol, flaska på 1000 ml.",
+                            ImageCredit = "teolemon",
+                            ImageUrl = "/images/products/off/3012990026301.jpg",
+                            IsActive = true,
+                            Name = "Bardinet Rhum Negrita",
+                            Price = 469m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/3012990026301",
+                            Stock = 37,
+                            VolumeMl = 1000
+                        },
+                        new
+                        {
+                            Id = 6059,
+                            AlcoholPercent = 40.0m,
+                            Barcode = "5010677714006",
+                            Brand = "Bombay Sapphire",
+                            CategoryId = 4,
+                            Description = "Gin from Bombay Sapphire. 40% alcohol, 700 ml bottle. Ingredients: Almonds from spain, angelica (root) from saxony, lemon peel from spain, coriander (seeds) from morocco, liquorice from china, cassia bark from indo-china, juniper berries from italy, cubeb berries from java, orris (iris root) from italy, grains of paradise from west africa.",
+                            DescriptionSv = "Gin från Bombay Sapphire. 40 % alkohol, flaska på 700 ml.",
+                            ImageCredit = "openfoodfacts-contributors",
+                            ImageUrl = "/images/products/off/5010677714006.jpg",
+                            IsActive = true,
+                            Name = "Bombay Sapphire London Dry Gin",
+                            Price = 429m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/5010677714006",
+                            Stock = 79,
+                            VolumeMl = 700
+                        },
+                        new
+                        {
+                            Id = 6060,
+                            AlcoholPercent = 35.0m,
+                            Barcode = "5000281031033",
+                            Brand = "Captain Morgan",
+                            CategoryId = 4,
+                            Description = "Rum from Captain Morgan. 35% alcohol, 700 ml bottle.",
+                            DescriptionSv = "Rom från Captain Morgan. 35 % alkohol, flaska på 700 ml.",
+                            ImageCredit = "teolemon",
+                            ImageUrl = "/images/products/off/5000281031033.jpg",
+                            IsActive = true,
+                            Name = "Captain Morgan Spiced Gold",
+                            Price = 349m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/5000281031033",
+                            Stock = 51,
+                            VolumeMl = 700
+                        },
+                        new
+                        {
+                            Id = 6061,
+                            AlcoholPercent = 40.0m,
+                            Barcode = "4809015157480",
+                            Brand = "Don Papa",
+                            CategoryId = 4,
+                            Description = "Rum from Don Papa. 40% alcohol, 700 ml bottle.",
+                            DescriptionSv = "Rom från Don Papa. 40 % alkohol, flaska på 700 ml.",
+                            ImageCredit = "prepperapp",
+                            ImageUrl = "/images/products/off/4809015157480.jpg",
+                            IsActive = true,
+                            Name = "Don Papa Baroko Rum",
+                            Price = 389m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/4809015157480",
+                            Stock = 37,
+                            VolumeMl = 700
+                        },
+                        new
+                        {
+                            Id = 6062,
+                            AlcoholPercent = 37.5m,
+                            Barcode = "5000289925440",
+                            Brand = "Gordon's",
+                            CategoryId = 4,
+                            Description = "Gin from Gordon's. 37.5% alcohol, 700 ml bottle.",
+                            DescriptionSv = "Gin från Gordon's. 37,5 % alkohol, flaska på 700 ml.",
+                            ImageCredit = "prepperapp",
+                            ImageUrl = "/images/products/off/5000289925440.jpg",
+                            IsActive = true,
+                            Name = "Gordon's London Dry Gin",
+                            Price = 379m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/5000289925440",
+                            Stock = 138,
+                            VolumeMl = 700
+                        },
+                        new
+                        {
+                            Id = 6063,
+                            AlcoholPercent = 35.0m,
+                            Barcode = "5099873001370",
+                            Brand = "Jack Daniel's",
+                            CategoryId = 4,
+                            Description = "Whisky from Jack Daniel's. 35% alcohol, 700 ml bottle. Ingredients: Whiskey, liqueur, honey.",
+                            DescriptionSv = "Whisky från Jack Daniel's. 35 % alkohol, flaska på 700 ml.",
+                            ImageCredit = "foodless",
+                            ImageUrl = "/images/products/off/5099873001370.jpg",
+                            IsActive = true,
+                            Name = "Jack Daniel's Original Recipe Tennessee Honey",
+                            Price = 419m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/5099873001370",
+                            Stock = 85,
+                            VolumeMl = 700
+                        },
+                        new
+                        {
+                            Id = 6064,
+                            AlcoholPercent = 40.0m,
+                            Barcode = "5099873089798",
+                            Brand = "Jack Daniel's",
+                            CategoryId = 4,
+                            Description = "Whisky from Jack Daniel's. 40% alcohol, 700 ml bottle.",
+                            DescriptionSv = "Whisky från Jack Daniel's. 40 % alkohol, flaska på 700 ml.",
+                            ImageCredit = "spajzy",
+                            ImageUrl = "/images/products/off/5099873089798.jpg",
+                            IsActive = true,
+                            Name = "Jack Daniel's Whiskey",
+                            Price = 329m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/5099873089798",
+                            Stock = 149,
+                            VolumeMl = 700
+                        },
+                        new
+                        {
+                            Id = 6065,
+                            AlcoholPercent = 40.0m,
+                            Barcode = "3099873045864",
+                            Brand = "Jack Daniel's",
+                            CategoryId = 4,
+                            Description = "Whisky from Jack Daniel's. 40% alcohol, 700 ml bottle. Ingredients: Tennessee whiskey.",
+                            DescriptionSv = "Whisky från Jack Daniel's. 40 % alkohol, flaska på 700 ml.",
+                            ImageCredit = "jbieber",
+                            ImageUrl = "/images/products/off/3099873045864.jpg",
+                            IsActive = true,
+                            Name = "Jack Daniel's Whisky Old N°7",
+                            Price = 419m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/3099873045864",
+                            Stock = 83,
+                            VolumeMl = 700
+                        },
+                        new
+                        {
+                            Id = 6066,
+                            AlcoholPercent = 40.0m,
+                            Barcode = "5000267014203",
+                            Brand = "Johnnie Walker",
+                            CategoryId = 4,
+                            Description = "Scotch whisky from Johnnie Walker, made in the United Kingdom. 40% alcohol, 700 ml bottle.",
+                            DescriptionSv = "Skotsk whisky från Johnnie Walker, tillverkad i Storbritannien. 40 % alkohol, flaska på 700 ml.",
+                            ImageCredit = "maugb89",
+                            ImageUrl = "/images/products/off/5000267014203.jpg",
+                            IsActive = true,
+                            Name = "Johnnie Walker Red Scotch whisky",
+                            Price = 469m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/5000267014203",
+                            Stock = 38,
+                            VolumeMl = 700
+                        },
+                        new
+                        {
+                            Id = 6067,
+                            AlcoholPercent = 40.0m,
+                            Barcode = "5010327105215",
+                            Brand = "Monkey Shoulder",
+                            CategoryId = 4,
+                            Description = "Scotch whisky from Monkey Shoulder, made in the United Kingdom. 40% alcohol, 700 ml bottle.",
+                            DescriptionSv = "Skotsk whisky från Monkey Shoulder, tillverkad i Storbritannien. 40 % alkohol, flaska på 700 ml.",
+                            ImageCredit = "openfoodfacts-contributors",
+                            ImageUrl = "/images/products/off/5010327105215.jpg",
+                            IsActive = true,
+                            Name = "Monkey Shoulder",
+                            Price = 449m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/5010327105215",
+                            Stock = 31,
+                            VolumeMl = 700
+                        },
+                        new
+                        {
+                            Id = 6068,
+                            AlcoholPercent = 37.5m,
+                            Barcode = "3147690061007",
+                            Brand = "Poliakov",
+                            CategoryId = 4,
+                            Description = "Vodka from Poliakov. 37.5% alcohol, 700 ml bottle. Ingredients: Vodka.",
+                            DescriptionSv = "Vodka från Poliakov. 37,5 % alkohol, flaska på 700 ml.",
+                            ImageCredit = "miles67off",
+                            ImageUrl = "/images/products/off/3147690061007.jpg",
+                            IsActive = true,
+                            Name = "Poliakov",
+                            Price = 419m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/3147690061007",
+                            Stock = 85,
+                            VolumeMl = 700
+                        },
+                        new
+                        {
+                            Id = 6069,
+                            AlcoholPercent = 40.0m,
+                            Barcode = "3250510102115",
+                            Brand = "Prince Hubert de Polignac",
+                            CategoryId = 4,
+                            Description = "Cognac from Prince Hubert de Polignac. 40% alcohol, 700 ml bottle.",
+                            DescriptionSv = "Konjak från Prince Hubert de Polignac. 40 % alkohol, flaska på 700 ml.",
+                            ImageCredit = "openfoodfacts-contributors",
+                            ImageUrl = "/images/products/off/3250510102115.jpg",
+                            IsActive = true,
+                            Name = "Prince Hubert de Polignac Cognac VS",
+                            Price = 749m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/3250510102115",
+                            Stock = 101,
+                            VolumeMl = 700
+                        },
+                        new
+                        {
+                            Id = 6070,
+                            AlcoholPercent = 40.0m,
+                            Barcode = "3024482270109",
+                            Brand = "Rémy Martin",
+                            CategoryId = 4,
+                            Description = "Cognac from Rémy Martin. 40% alcohol, 700 ml bottle.",
+                            DescriptionSv = "Konjak från Rémy Martin. 40 % alkohol, flaska på 700 ml.",
+                            ImageCredit = "kiliweb",
+                            ImageUrl = "/images/products/off/3024482270109.jpg",
+                            IsActive = true,
+                            Name = "Rémy Martin VSOP Fine Champagne Cognac",
+                            Price = 679m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/3024482270109",
+                            Stock = 124,
+                            VolumeMl = 700
+                        },
+                        new
+                        {
+                            Id = 6071,
+                            AlcoholPercent = 37.5m,
+                            Barcode = "5410316442930",
+                            Brand = "Smirnoff",
+                            CategoryId = 4,
+                            Description = "Vodka from Smirnoff. 37.5% alcohol, 1000 ml bottle.",
+                            DescriptionSv = "Vodka från Smirnoff. 37,5 % alkohol, flaska på 1000 ml.",
+                            ImageCredit = "prepperapp",
+                            ImageUrl = "/images/products/off/5410316442930.jpg",
+                            IsActive = true,
+                            Name = "Smirnoff Vodka",
+                            Price = 539m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/5410316442930",
+                            Stock = 146,
+                            VolumeMl = 1000
+                        },
+                        new
+                        {
+                            Id = 6072,
+                            AlcoholPercent = 15.0m,
+                            Barcode = "3047100055421",
+                            Brand = "Pernod",
+                            CategoryId = 4,
+                            Description = "Liqueur from Pernod. 15% alcohol, 1000 ml bottle.",
+                            DescriptionSv = "Likör från Pernod. 15 % alkohol, flaska på 1000 ml.",
+                            ImageCredit = "littlequeen",
+                            ImageUrl = "/images/products/off/3047100055421.jpg",
+                            IsActive = true,
+                            Name = "Suze",
+                            Price = 309m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/3047100055421",
+                            Stock = 93,
+                            VolumeMl = 1000
+                        },
+                        new
+                        {
+                            Id = 6073,
+                            AlcoholPercent = 43.1m,
+                            Barcode = "5000281015248",
+                            Brand = "Tanqueray",
+                            CategoryId = 4,
+                            Description = "Gin from Tanqueray, made in the United Kingdom. 43.1% alcohol, 700 ml bottle. Ingredients: Gin.",
+                            DescriptionSv = "Gin från Tanqueray, tillverkad i Storbritannien. 43,1 % alkohol, flaska på 700 ml.",
+                            ImageCredit = "tenlight",
+                            ImageUrl = "/images/products/off/5000281015248.jpg",
+                            IsActive = true,
+                            Name = "Tanqueray Gin",
+                            Price = 379m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/5000281015248",
+                            Stock = 52,
+                            VolumeMl = 700
+                        },
+                        new
+                        {
+                            Id = 6074,
+                            AlcoholPercent = 0.0m,
+                            Barcode = "8008440214065",
+                            Brand = "Birra Peroni",
+                            CategoryId = 5,
+                            Description = "Alcohol-free beer from Birra Peroni, made in Italy. Alcohol-free, 330 ml bottle. Ingredients: Water, barley malt, maize, hops, natural flavours.",
+                            DescriptionSv = "Alkoholfri öl från Birra Peroni, tillverkad i Italien. Alkoholfri, flaska på 330 ml. Ingredienser: Vand, bygmalt, italiensk majs gryn, humle, naturlige smaker.",
+                            ImageCredit = "municorn-calorie-counter-app",
+                            ImageUrl = "/images/products/off/8008440214065.jpg",
+                            IsActive = true,
+                            Name = "Birra Peroni Non-Alcoholic",
+                            Price = 16m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/8008440214065",
+                            Stock = 136,
+                            VolumeMl = 330
+                        },
+                        new
+                        {
+                            Id = 6075,
+                            AlcoholPercent = 0.5m,
+                            Barcode = "3148592010650",
+                            Brand = "Bonne Nouvelle",
+                            CategoryId = 5,
+                            Description = "Rosé wine from Bonne Nouvelle. Alcohol-free, 750 ml bottle.",
+                            DescriptionSv = "Rosévin från Bonne Nouvelle. Alkoholfri, flaska på 750 ml.",
+                            ImageCredit = "kiliweb",
+                            ImageUrl = "/images/products/off/3148592010650.jpg",
+                            IsActive = true,
+                            Name = "Bonne Nouvelle Rosé",
+                            Price = 69m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/3148592010650",
+                            Stock = 141,
+                            VolumeMl = 750
+                        },
+                        new
+                        {
+                            Id = 6076,
+                            AlcoholPercent = 0.0m,
+                            Barcode = "7310401034799",
+                            Brand = "Brutal Brewing",
+                            CategoryId = 5,
+                            Description = "Alcohol-free beer from Brutal Brewing. Alcohol-free, 330 ml bottle. Ingredients: Water, barley malt and hops.",
+                            DescriptionSv = "Alkoholfri öl från Brutal Brewing. Alkoholfri, flaska på 330 ml.",
+                            ImageCredit = "kiliweb",
+                            ImageUrl = "/images/products/off/7310401034799.jpg",
+                            IsActive = true,
+                            Name = "Brutal Brewing A Ship Full of IPA",
+                            Price = 15m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/7310401034799",
+                            Stock = 131,
+                            VolumeMl = 330
+                        },
+                        new
+                        {
+                            Id = 6077,
+                            AlcoholPercent = 0.5m,
+                            Barcode = "7310070007476",
+                            Brand = "Carlsberg",
+                            CategoryId = 5,
+                            Description = "Alcohol-free beer from Carlsberg. Alcohol-free, 330 ml bottle.",
+                            DescriptionSv = "Alkoholfri öl från Carlsberg. Alkoholfri, flaska på 330 ml. Ingredienser: Vatten, kornmalt sologiskt producerat. carlsberg sverige konsumentservice: er, humle naturlig humlearom, kornmaltextrakt 20 mer om innehållet: näringsväi lsbergsverige se brycct.",
+                            ImageCredit = "macrofactor",
+                            ImageUrl = "/images/products/off/7310070007476.jpg",
+                            IsActive = true,
+                            Name = "Carlsberg Alcohol Free Organic Pilsner",
+                            Price = 18m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/7310070007476",
+                            Stock = 146,
+                            VolumeMl = 330
+                        },
+                        new
+                        {
+                            Id = 6078,
+                            AlcoholPercent = 0.0m,
+                            Barcode = "7310070006011",
+                            Brand = "Carlsberg",
+                            CategoryId = 5,
+                            Description = "Alcohol-free beer from Carlsberg. Alcohol-free, 330 ml bottle.",
+                            DescriptionSv = "Alkoholfri öl från Carlsberg. Alkoholfri, flaska på 330 ml. Ingredienser: Vatten, kornmalt, humle, naturliga aromer, humleolja.",
+                            ImageCredit = "watermelonapplepie",
+                            ImageUrl = "/images/products/off/7310070006011.jpg",
+                            IsActive = true,
+                            Name = "Carlsberg Hoppy Lager (alcohol free)",
+                            Price = 18m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/7310070006011",
+                            Stock = 116,
+                            VolumeMl = 330
+                        },
+                        new
+                        {
+                            Id = 6079,
+                            AlcoholPercent = 0.0m,
+                            Barcode = "40534695",
+                            Brand = "Clausthaler",
+                            CategoryId = 5,
+                            Description = "Alcohol-free beer from Clausthaler. Alcohol-free, 330 ml bottle.",
+                            DescriptionSv = "Alkoholfri öl från Clausthaler. Alkoholfri, flaska på 330 ml.",
+                            ImageCredit = "aquilax",
+                            ImageUrl = "/images/products/off/40534695.jpg",
+                            IsActive = true,
+                            Name = "Clausthaler Classic Premium Non-Alcoholic",
+                            Price = 13m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/40534695",
+                            Stock = 40,
+                            VolumeMl = 330
+                        },
+                        new
+                        {
+                            Id = 6080,
+                            AlcoholPercent = 0.0m,
+                            Barcode = "5410228291879",
+                            Brand = "Corona",
+                            CategoryId = 5,
+                            Description = "Alcohol-free beer from Corona. Alcohol-free, 330 ml bottle.",
+                            DescriptionSv = "Alkoholfri öl från Corona. Alkoholfri, flaska på 330 ml.",
+                            ImageCredit = "municorn-calorie-counter-app",
+                            ImageUrl = "/images/products/off/5410228291879.jpg",
+                            IsActive = true,
+                            Name = "Corona Cero",
+                            Price = 20m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/5410228291879",
+                            Stock = 42,
+                            VolumeMl = 330
+                        },
+                        new
+                        {
+                            Id = 6081,
+                            AlcoholPercent = 0.0m,
+                            Barcode = "8410036808914",
+                            Brand = "Freixenet",
+                            CategoryId = 5,
+                            Description = "Alcohol-free wine from Freixenet. Alcohol-free, 750 ml bottle.",
+                            DescriptionSv = "Alkoholfritt vin från Freixenet. Alkoholfri, flaska på 750 ml.",
+                            ImageCredit = "kiliweb",
+                            ImageUrl = "/images/products/off/8410036808914.jpg",
+                            IsActive = true,
+                            Name = "Freixenet Sans Alcool Selected Sparkling",
+                            Price = 99m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/8410036808914",
+                            Stock = 4,
+                            VolumeMl = 750
+                        },
+                        new
+                        {
+                            Id = 6082,
+                            AlcoholPercent = 0.0m,
+                            Barcode = "3500610146886",
+                            Brand = "JP Chenet",
+                            CategoryId = 5,
+                            Description = "Alcohol-free wine from JP Chenet, made in France. Alcohol-free, 750 ml bottle. Ingredients: Grapes,Concentrated Grape Must / Rectified Concentrated Must,SULFITES,Tartaric acid,rectified concentrated grape must,preservatives (potassium sorbate,SULPHITES,dimethyl dicarbonate).",
+                            DescriptionSv = "Alkoholfritt vin från JP Chenet, tillverkad i Frankrike. Alkoholfri, flaska på 750 ml.",
+                            ImageCredit = "kiliweb",
+                            ImageUrl = "/images/products/off/3500610146886.jpg",
+                            IsActive = true,
+                            Name = "JP Chenet Cabernet-Syrah",
+                            Price = 89m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/3500610146886",
+                            Stock = 123,
+                            VolumeMl = 750
+                        },
+                        new
+                        {
+                            Id = 6083,
+                            AlcoholPercent = 0.0m,
+                            Barcode = "5708636220391",
+                            Brand = "Naturfrisk",
+                            CategoryId = 5,
+                            Description = "Ginger beer from Naturfrisk. Alcohol-free, 275 ml bottle.",
+                            DescriptionSv = "Ginger beer från Naturfrisk. Alkoholfri, flaska på 275 ml. Ingredienser: Vatten, socker.",
+                            ImageCredit = "municorn-calorie-counter-app",
+                            ImageUrl = "/images/products/off/5708636220391.jpg",
+                            IsActive = true,
+                            Name = "Naturfrisk Ginger Beer Bio",
+                            Price = 13m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/5708636220391",
+                            Stock = 145,
+                            VolumeMl = 275
+                        },
+                        new
+                        {
+                            Id = 6084,
+                            AlcoholPercent = 0.0m,
+                            Barcode = "3124480186850",
+                            Brand = "Schweppes",
+                            CategoryId = 5,
+                            Description = "Tonic water from Schweppes. Alcohol-free, 330 ml can. Ingredients: Carbonated water, sugar, acidifier: citric acid, natural aromas, aroma: quinine, sweeteners: acesulfame k and sucralose.",
+                            DescriptionSv = "Tonic från Schweppes. Alkoholfri, burk på 330 ml.",
+                            ImageCredit = "foodless",
+                            ImageUrl = "/images/products/off/3124480186850.jpg",
+                            IsActive = true,
+                            Name = "Schweppes Indian Tonic",
+                            Price = 14m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/3124480186850",
+                            Stock = 51,
+                            VolumeMl = 330
+                        },
+                        new
+                        {
+                            Id = 6085,
+                            AlcoholPercent = 0.0m,
+                            Barcode = "5449000280206",
+                            Brand = "Schweppes",
+                            CategoryId = 5,
+                            Description = "Tonic water from Schweppes. Alcohol-free, 900 ml bottle.",
+                            DescriptionSv = "Tonic från Schweppes. Alkoholfri, flaska på 900 ml.",
+                            ImageCredit = "foodiq",
+                            ImageUrl = "/images/products/off/5449000280206.jpg",
+                            IsActive = true,
+                            Name = "Schweppes Tonic Water",
+                            Price = 42m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/5449000280206",
+                            Stock = 36,
+                            VolumeMl = 900
+                        },
+                        new
+                        {
+                            Id = 6086,
+                            AlcoholPercent = 0.0m,
+                            Barcode = "5010134916431",
+                            Brand = "Stone's",
+                            CategoryId = 5,
+                            Description = "Ginger beer from Stone's. Alcohol-free, 330 ml bottle.",
+                            DescriptionSv = "Ginger beer från Stone's. Alkoholfri, flaska på 330 ml. Ingredienser: Kolsyrat vatten, socker, syra (E330), smakämnen, ingefärsextrakt, färgämne (E150d)(sulfiter), konserveringsmedel (E202, E211, E242), skumbildande medel.",
+                            ImageCredit = "sebleouf",
+                            ImageUrl = "/images/products/off/5010134916431.jpg",
+                            IsActive = true,
+                            Name = "Stone's Ginger Joe",
+                            Price = 14m,
+                            SourceUrl = "https://world.openfoodfacts.org/product/5010134916431",
+                            Stock = 147,
+                            VolumeMl = 330
                         });
                 });
 

@@ -16,14 +16,48 @@ The landing page is the shop front picture and nothing else (every other page ha
 
 On tall phone screens the three ways in are also shown as buttons under the picture.
 
+## English and Swedish
+
+The **Svenska / English** button in the top bar (top-right corner on the landing page) switches the whole site. The choice
+is saved in the browser; the first visit follows the browser's language.
+
+- **Page text:** the English text in the code is the key, `client/src/sv.ts` holds the Swedish (`t('Only {n} left', { n })`
+  in `client/src/i18n.tsx`). The privacy policy and terms are written out in full in both languages.
+- **API messages** (errors, validation, checkout problems): the client sends `Accept-Language`; the server's Swedish is in
+  `server/Services/SwedishText.cs`.
+- **Shop data:** categories, product descriptions, campaigns and delivery zones have Swedish columns (`NameSv`,
+  `DescriptionSv`); staff fill them in next to the English ones. Empty means the English text is shown. Product names are
+  brand names and are the same in both languages.
+
+## Where the drinks come from
+
+The catalogue is real drinks sold in Sweden, imported once from [Open Food Facts](https://world.openfoodfacts.org), an
+open product database. Systembolaget has no open product API any more, and Vinmonopolet's open API only gives
+product numbers and names.
+
+- **Import:** `python scripts/import-openfoodfacts.py` (needs Pillow) searches Open Food Facts per kind of drink,
+  keeps products with a name, front photo, volume and alcohol percentage, and writes
+  `server/Data/openfoodfacts-products.json` and the photos in `client/public/images/products/off/<barcode>.jpg`
+  (fitted onto a 300×400 card, ~15 KB each). Raw downloads are cached in `scripts/.openfoodfacts-cache` (not in git);
+  `--refresh` fetches again. The site never calls Open Food Facts while it runs.
+- **Database:** the JSON is embedded in the API, and `SeedData.ImportedProducts` adds it with the migrations
+  (ids 6001 and up). After a new import, add a migration (`dotnet ef migrations add <Name>`) so the changes reach the
+  database. The made-up drinks of the first version (ids 1001–5005) are still in the database, hidden, because old
+  orders point at them; staff can show them again.
+- **Real:** name, brand, barcode, volume, alcohol, ingredients (in the description) and photo.
+  **Made up:** price (a demo price in SEK from category, volume and alcohol, see `demo_price` in the script) and stock.
+- **Licences:** data under ODbL, photos under CC BY-SA. Every imported product's page credits Open Food Facts and
+  the photographer and links to the product's page there; keep that credit.
+
 ## Tech
 
 - **API** (`server/`): C#, ASP.NET Core Web API on .NET 10, Entity Framework Core 10 code-first migrations, SQL Server Express.
   Cookie authentication with ASP.NET Core's `PasswordHasher` (no ASP.NET Identity), role-based `[Authorize]`, rate limiting,
   response compression, security headers.
 - **Client** (`client/`): React 18, TypeScript, React Router 6, Tailwind CSS 3, Create React App.
-- **Tests** (`tests/`): xUnit, EF Core InMemory: 44 tests for age checks, order totals, discounts, delivery zones and fees,
-  time slots, stock, spam checks and the whole order → delivery flow.
+- **Tests** (`tests/`): xUnit, EF Core InMemory: 51 tests for age checks, order totals, discounts, delivery zones and fees,
+  time slots, stock, spam checks, the whole order → delivery flow and the imported drinks (complete, credited, alcohol
+  matching the category, every photo present).
 - `docs/schema.dbml`: database diagram for dbdiagram.io. `docs/BacchusShipping.postman_collection.json`: every endpoint.
 
 ## Running it
@@ -94,7 +128,7 @@ To try it locally: `scripts\publish.ps1 -ClientOnly`, then `dotnet run --launch-
 | 8 | Favicon | `favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, `logo192/512.png`, `manifest.webmanifest` |
 | 9 | Sitemap and robots.txt | Served by the API from the live catalogue: `/sitemap.xml`, `/robots.txt` (`SeoController`) |
 | 10 | Alt text on every image | Products: "Bottle of …, 750 ml, 13.5% alcohol"; landing picture described in full; decorative images use `alt=""` |
-| 11 | Compress images | `design/make-assets.py`: landing picture → 115 KB WebP (53 KB for phones), interior background → 40 KB (16 KB for phones), with JPEG fallbacks; products are ~1 KB SVGs; Brotli/gzip for text |
+| 11 | Compress images | `design/make-assets.py`: landing picture → 115 KB WebP (53 KB for phones), interior background → 40 KB (16 KB for phones), with JPEG fallbacks; product photos are ~15 KB JPEGs on a 300×400 card (made-up drinks: ~1 KB SVGs); Brotli/gzip for text |
 | 12 | Check load speed | Landing ≈ 215 KB on desktop, 150 KB on phones; other pages add the 40 KB background once; main script 70 KB gzipped, staff/admin pages loaded on demand; hashed files cached for a year |
 | 13 | Fix color contrast | Navy/gold/cream palette; every public and signed-in page checked for WCAG AA (4.5:1, 3:1 for large text) with no failures. The background picture sits under an 88% cream veil, worked out so every text colour passes even over its darkest spot |
 | 14 | Test on mobile | Checked at 375×812: no sideways scrolling, menu button, filters fold away, landing switches to the whole picture + buttons |
@@ -114,4 +148,6 @@ tests/                  xUnit tests
 design/                 Original picture and the script that makes all site images
 docs/                   DBML diagram and Postman collection
 scripts/publish.ps1     Production build
+scripts/import-openfoodfacts.py   One-time import of the real drinks (see above)
+server/Data/            The imported drinks as JSON (embedded in the API)
 ```

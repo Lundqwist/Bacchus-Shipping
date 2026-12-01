@@ -1,3 +1,4 @@
+using BacchusShipping.Services;
 using BacchusShipping.Models;
 
 namespace BacchusShipping.Tests;
@@ -172,5 +173,30 @@ public class SpamGuardTests
     {
         Assert.True(SpamGuard.LooksLikeSpam(new LoginRequest { FormStartedAt = 0 }, Now));
         Assert.True(SpamGuard.LooksLikeSpam(Form("", TimeSpan.FromMinutes(-5)), Now));
+    }
+}
+
+public class LanguageTests
+{
+    private static readonly DateOnly Today = new(2026, 12, 1);
+
+    [Fact]
+    public void Messages_are_English_unless_the_request_asks_for_Swedish() =>
+        Assert.Equal("You must be at least 20 years old to shop with us.", AgeRules.Validate(new DateOnly(2010, 1, 1), Today, 20));
+
+    [Fact]
+    public void Swedish_requests_get_Swedish_messages_and_Swedish_database_texts()
+    {
+        Text.Swedish = true;
+        try
+        {
+            Assert.Equal("Du måste ha fyllt 20 år för att handla hos oss.", AgeRules.Validate(new DateOnly(2010, 1, 1), Today, 20));
+            Assert.Equal("Vin", Text.Pick("Wine", "Vin"));
+            Assert.Equal("Uppsala", Text.Pick("Uppsala", null)); // no Swedish text: the English one
+        }
+        finally
+        {
+            Text.Swedish = false;
+        }
     }
 }

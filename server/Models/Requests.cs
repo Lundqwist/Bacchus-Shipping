@@ -107,6 +107,14 @@ namespace BacchusShipping.Models
         [Required, StringLength(4000, MinimumLength = 10)]
         public string Description { get; set; }
 
+        /// <summary>Optional; empty means the English description is shown in Swedish too.</summary>
+        [StringLength(4000)]
+        public string DescriptionSv { get; set; }
+
+        /// <summary>Optional maker or brand.</summary>
+        [StringLength(100)]
+        public string Brand { get; set; }
+
         [Range(0.01, 100000)]
         public decimal Price { get; set; }
 
@@ -137,8 +145,14 @@ namespace BacchusShipping.Models
         [Required, StringLength(100, MinimumLength = 2)]
         public string Name { get; set; }
 
+        [StringLength(100)]
+        public string NameSv { get; set; }
+
         [Required, StringLength(500, MinimumLength = 5)]
         public string Description { get; set; }
+
+        [StringLength(500)]
+        public string DescriptionSv { get; set; }
 
         [Range(0.5, 90, ErrorMessage = "Discount must be between 0.5 and 90 percent.")]
         public decimal Discount { get; set; }
@@ -152,6 +166,9 @@ namespace BacchusShipping.Models
     {
         [Required, StringLength(100, MinimumLength = 2)]
         public string Name { get; set; }
+
+        [StringLength(100)]
+        public string NameSv { get; set; }
 
         [Required, RegularExpression(@"^\d{1,5}$", ErrorMessage = "Prefix must be 1–5 digits.")]
         public string PostalCodePrefix { get; set; }

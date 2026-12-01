@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using BacchusShipping.Models;
+using BacchusShipping.Services;
 
 namespace BacchusShipping
 {
@@ -53,15 +54,15 @@ namespace BacchusShipping
         {
             if (dateOfBirth > today)
             {
-                return "Date of birth can't be in the future.";
+                return Text.T("Date of birth can't be in the future.");
             }
             if (AgeOn(dateOfBirth, today) > 120)
             {
-                return "Please check your date of birth.";
+                return Text.T("Please check your date of birth.");
             }
             if (!IsOldEnough(dateOfBirth, today, minimumAge))
             {
-                return $"You must be at least {minimumAge} years old to shop with us.";
+                return Text.F("You must be at least {0} years old to shop with us.", minimumAge);
             }
             return null;
         }

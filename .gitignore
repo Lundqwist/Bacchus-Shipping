@@ -27,3 +27,6 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Raw downloads from scripts/import-openfoodfacts.py
+scripts/.openfoodfacts-cache/
