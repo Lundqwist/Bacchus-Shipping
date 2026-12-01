@@ -167,3 +167,9 @@ scripts/publish.ps1     Production build
 scripts/import-openfoodfacts.py   One-time import of the real drinks (see above)
 server/Data/            The imported drinks as JSON (embedded in the API)
 ```
+
+## License
+
+The code is under the [MIT License](LICENSE). The imported drinks data and product photos are not ours: they come from
+Open Food Facts and keep their own licences (data under ODbL, photos under CC BY-SA, see
+[Where the drinks come from](#where-the-drinks-come-from)).
