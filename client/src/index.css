@@ -36,9 +36,9 @@
 }
 
 /* The bright panel under all page content, so text stays easy to read over the picture.
-   Nearly opaque cream; the blur softens whatever little of the picture shows through. */
+   Semi-transparent cream; the blur softens whatever little of the picture shows through. */
 .content-panel {
-  background: rgba(251, 247, 238, 0.94);
+  background: rgba(251, 247, 238, 0.6);
   border-radius: 1rem;
   box-shadow: 0 10px 30px rgba(12, 20, 40, 0.25);
   -webkit-backdrop-filter: blur(6px);
