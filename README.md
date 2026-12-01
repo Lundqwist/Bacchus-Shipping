@@ -6,7 +6,8 @@ window, with the customer's age checked three times (age gate, date of birth at 
 Group project (full-stack web application) by Bjarne Lundqwist (backend, Scrum Master) and John Young (frontend, testing).
 Built from our ECommerceWebsite template (ASP.NET Core Web API + React + SQL Server).
 
-The landing page is the shop front picture and nothing else (every other page has the shop interior as its background):
+The landing page is the shop front picture and nothing else. Every other page has the shop interior as its background,
+with the page content on a see-through cream panel (60%, blurred behind) so the text never sits directly on the picture.
 
 | Click on | Goes to |
 |---|---|
@@ -15,6 +16,21 @@ The landing page is the shop front picture and nothing else (every other page ha
 | The **Christmas tree** | the current campaigns |
 
 On tall phone screens the three ways in are also shown as buttons under the picture.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Landing page: the shop front picture](docs/screenshots/landing.jpg) | ![Shop home page](docs/screenshots/shop.jpg) |
+| **Landing page:** click the door, the delivery carts or the tree | **Shop:** offers, categories and featured drinks |
+| ![All drinks with filters](docs/screenshots/drinks.jpg) | ![A product page](docs/screenshots/product.jpg) |
+| **Drinks:** categories, search, price and alcohol filters | **Product:** real photo and facts from Open Food Facts |
+| ![Current and coming offers](docs/screenshots/offers.jpg) | ![Staff room with incoming orders](docs/screenshots/staff.jpg) |
+| **Offers:** current and upcoming campaigns | **Staff room:** prepare orders and keep stock (distributor) |
+| ![The shop in Swedish](docs/screenshots/shop-swedish.jpg) | ![Phone views](docs/screenshots/phone-landing.jpg) ![](docs/screenshots/phone-drinks.jpg) |
+| **Svenska:** the whole site switches language | **Phone:** landing buttons and the drinks list |
+
+Screenshots in `docs/screenshots/` (1280×800 and 390×844), taken against the development database with the demo data.
 
 ## English and Swedish
 
@@ -130,7 +146,7 @@ To try it locally: `scripts\publish.ps1 -ClientOnly`, then `dotnet run --launch-
 | 10 | Alt text on every image | Products: "Bottle of …, 750 ml, 13.5% alcohol"; landing picture described in full; decorative images use `alt=""` |
 | 11 | Compress images | `design/make-assets.py`: landing picture → 115 KB WebP (53 KB for phones), interior background → 40 KB (16 KB for phones), with JPEG fallbacks; product photos are ~15 KB JPEGs on a 300×400 card (made-up drinks: ~1 KB SVGs); Brotli/gzip for text |
 | 12 | Check load speed | Landing ≈ 215 KB on desktop, 150 KB on phones; other pages add the 40 KB background once; main script 70 KB gzipped, staff/admin pages loaded on demand; hashed files cached for a year |
-| 13 | Fix color contrast | Navy/gold/cream palette; every public and signed-in page checked for WCAG AA (4.5:1, 3:1 for large text) with no failures. The background picture sits under an 88% cream veil, worked out so every text colour passes even over its darkest spot |
+| 13 | Fix color contrast | Navy/gold/cream palette; every public and signed-in page checked for WCAG AA (4.5:1, 3:1 for large text). The background picture sits under a 35% cream veil and the content on a 60% cream panel; over the panel's darkest spot navy headings (7.9:1), slate-700 body text (5.1:1) and wine red (5.0:1) pass, but slate-600 small text (3.8:1), gold-dark (2.4:1) and green-700 (2.5:1) do not yet. Text inside the white cards and boxes is unaffected |
 | 14 | Test on mobile | Checked at 375×812: no sideways scrolling, menu button, filters fold away, landing switches to the whole picture + buttons |
 | 15 | Custom 404 page | `NotFound.tsx`; the server answers unknown paths with HTTP 404 (and JSON 404 under `/api`) |
 | 16 | Fix broken links | All sitemap pages, icons, social image and product images checked: 68 links, none broken |
@@ -146,7 +162,7 @@ client/                 React app (pages in src/pages, shared UI in src/componen
 server/                 ASP.NET Core API (Controllers, Models, Services, Migrations)
 tests/                  xUnit tests
 design/                 Original picture and the script that makes all site images
-docs/                   DBML diagram and Postman collection
+docs/                   DBML diagram, Postman collection and README screenshots
 scripts/publish.ps1     Production build
 scripts/import-openfoodfacts.py   One-time import of the real drinks (see above)
 server/Data/            The imported drinks as JSON (embedded in the API)
