@@ -1,0 +1,108 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { api, CartItem, formatPrice } from '../api';
+import { productAlt } from '../components/ProductCard';
+import { card, EmptyState, ErrorBox, Loading, PageHeading, primaryButton, textLink } from '../components/ui';
+import { usePageMeta } from '../site';
+
+const Cart: React.FC = () => {
+  usePageMeta({ title: 'Your cart', description: 'Your Bacchus Shipping shopping cart.', noindex: true });
+  const [items, setItems] = useState<CartItem[] | null>(null);
+  const [error, setError] = useState('');
+
+  const load = useCallback(() => {
+    api
+      .getCart()
+      .then(setItems)
+      .catch((e: Error) => setError(e.message));
+  }, []);
+
+  useEffect(load, [load]);
+
+  const run = async (action: () => Promise<void>) => {
+    setError('');
+    try {
+      await action();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+    load();
+  };
+
+  if (!items) return error ? <ErrorBox message={error} /> : <Loading what="Loading your cart" />;
+
+  const subtotal = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+  const problems = items.filter((i) => i.product.stock < i.quantity || !i.product.isActive);
+
+  return (
+    <div>
+      <PageHeading title="Your cart" />
+      <div className="mb-4">
+        <ErrorBox message={error} />
+      </div>
+      {items.length === 0 ? (
+        <EmptyState text="Your cart is empty." linkText="Browse all drinks" to="/products" />
+      ) : (
+        <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
+          <ul className={`${card} divide-y divide-cream-dark`}>
+            {items.map((item) => (
+              <li key={item.id} className="flex flex-wrap items-center gap-4 p-4">
+                <img src={item.product.imageUrl} alt={productAlt(item.product)} width={60} height={80} className="h-20 w-15 rounded bg-cream-dark object-cover" />
+                <div className="min-w-[10rem] flex-1">
+                  <Link to={`/products/${item.productId}`} className="font-serif font-bold text-navy hover:underline">
+                    {item.product.name}
+                  </Link>
+                  <p className="text-sm text-slate-700">{formatPrice(item.product.price)} each</p>
+                  {item.product.stock < item.quantity && (
+                    <p className="text-sm font-medium text-wine">
+                      {item.product.stock === 0 ? 'Out of stock: please remove it.' : `Only ${item.product.stock} left.`}
+                    </p>
+                  )}
+                </div>
+                <label className="sr-only" htmlFor={`qty-${item.id}`}>
+                  Quantity of {item.product.name}
+                </label>
+                <select
+                  id={`qty-${item.id}`}
+                  value={item.quantity}
+                  onChange={(e) => run(() => api.updateCartItem(item.id, Number(e.target.value)))}
+                  className="rounded-md border border-slate-400 bg-white px-2 py-1"
+                >
+                  {Array.from({ length: Math.max(Math.min(item.product.stock, 24), item.quantity) }, (_, i) => i + 1).map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+                <span className="w-24 text-right font-semibold">{formatPrice(item.product.price * item.quantity)}</span>
+                <button onClick={() => run(() => api.removeCartItem(item.id))} className="text-sm text-wine underline hover:no-underline">
+                  Remove<span className="sr-only"> {item.product.name}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+
+          <aside className={`${card} h-fit space-y-4 p-6`}>
+            <div className="flex justify-between text-lg">
+              <span>Subtotal</span>
+              <span className="font-bold">{formatPrice(subtotal)}</span>
+            </div>
+            <p className="text-sm text-slate-700">Discounts and the delivery fee for your area are added at checkout.</p>
+            {problems.length > 0 ? (
+              <p className="text-sm font-medium text-wine">Fix the items marked above to continue.</p>
+            ) : (
+              <Link to="/checkout" className={`${primaryButton} w-full`}>
+                Go to checkout
+              </Link>
+            )}
+            <Link to="/products" className={`${textLink} block text-center text-sm`}>
+              Keep shopping
+            </Link>
+          </aside>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default Cart;

@@ -1,0 +1,110 @@
+// Bacchus Shipping: paste into https://dbdiagram.io/
+// Same as the planning document, plus Deliveries.Notes (why a delivery was refused)
+// and PageViews (cookieless page-view counts for analytics).
+Table Users {
+  Id int [pk, increment]
+  Username nvarchar(50) [unique, not null]
+  Email nvarchar(256) [not null]
+  PasswordHash nvarchar(max) [not null]
+  Role nvarchar(20) [not null, note: 'Customer, Distributor, Driver, Admin']
+  DateOfBirth date [not null]
+  Phone nvarchar(30)
+  CreatedAt datetime2 [not null]
+}
+
+Table Categories {
+  Id int [pk, increment]
+  Name nvarchar(50) [not null]
+}
+
+Table Products {
+  Id int [pk, increment]
+  CategoryId int [not null, ref: > Categories.Id]
+  Name nvarchar(200) [not null]
+  Description nvarchar(max) [not null]
+  Price decimal(18,2) [not null]
+  ImageUrl nvarchar(max) [not null]
+  AlcoholPercent decimal(4,1) [not null]
+  VolumeMl int [not null]
+  Stock int [not null, note: 'concurrency token']
+  IsActive bit [not null]
+}
+
+Table Campaigns {
+  Id int [pk, increment]
+  Name nvarchar(max) [not null]
+  Description nvarchar(max) [not null]
+  Discount decimal(18,2) [not null, note: 'percent off the subtotal']
+  StartDate datetime2 [not null]
+  EndDate datetime2 [not null]
+}
+
+Table CartItems {
+  Id int [pk, increment]
+  UserId int [not null, ref: > Users.Id]
+  ProductId int [not null, ref: > Products.Id]
+  Quantity int [not null]
+  Price decimal(18,2) [not null]
+}
+
+Table DeliveryZones {
+  Id int [pk, increment]
+  Name nvarchar(100) [not null]
+  PostalCodePrefix nvarchar(10) [not null]
+  DeliveryFee decimal(18,2) [not null]
+  MinOrderAmount decimal(18,2) [not null]
+}
+
+Table Addresses {
+  Id int [pk, increment]
+  UserId int [not null, ref: > Users.Id]
+  DeliveryZoneId int [not null, ref: > DeliveryZones.Id]
+  Street nvarchar(200) [not null]
+  PostalCode nvarchar(10) [not null]
+  City nvarchar(100) [not null]
+  Instructions nvarchar(500)
+}
+
+Table Orders {
+  Id int [pk, increment]
+  UserId int [not null, ref: > Users.Id]
+  AddressId int [not null, ref: > Addresses.Id]
+  CampaignId int [null, ref: > Campaigns.Id]
+  OrderDate datetime2 [not null]
+  RequestedDeliveryTime datetime2 [not null]
+  Status nvarchar(20) [not null, note: 'Placed, Preparing, OutForDelivery, Delivered, Cancelled']
+  Subtotal decimal(18,2) [not null]
+  DeliveryFee decimal(18,2) [not null]
+  Total decimal(18,2) [not null]
+}
+
+Table OrderItems {
+  Id int [pk, increment]
+  OrderId int [not null, ref: > Orders.Id]
+  ProductId int [not null, ref: > Products.Id]
+  Quantity int [not null]
+  UnitPrice decimal(18,2) [not null]
+}
+
+Table Deliveries {
+  Id int [pk, increment]
+  OrderId int [unique, not null, ref: - Orders.Id]
+  DriverId int [ref: > Users.Id]
+  Status nvarchar(20) [not null, note: 'Assigned, PickedUp, Delivered, Refused']
+  PickedUpAt datetime2
+  DeliveredAt datetime2
+  IdChecked bit [not null]
+  Notes nvarchar(500) [note: 'added: refusal reason']
+}
+
+Table PageViews {
+  Id int [pk, increment]
+  Day date [not null]
+  Path nvarchar(200) [not null]
+  Views int [not null]
+
+  indexes {
+    (Day, Path) [unique]
+  }
+  Note: 'added: cookieless analytics, no personal data'
+}

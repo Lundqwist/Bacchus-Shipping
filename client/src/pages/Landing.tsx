@@ -1,0 +1,157 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { SITE_NAME, useMediaQuery, usePageMeta } from '../site';
+
+// Hotspots in the picture's own pixels (1376 x 768), so they scale with it.
+interface Hotspot {
+  id: string;
+  to: string;
+  label: string;
+  hint: string;
+  points: string[];
+  tip: { x: number; y: number };
+}
+
+const HOTSPOTS: Hotspot[] = [
+  {
+    id: 'door',
+    to: '/shop',
+    label: 'Enter the shop',
+    hint: 'Step through the door to browse wines, beers and spirits as a customer',
+    points: ['614,258 706,252 708,590 612,594'],
+    tip: { x: 660, y: 625 },
+  },
+  {
+    id: 'cart',
+    to: '/staff',
+    label: 'Staff entrance',
+    hint: 'The delivery carts: sign in as a distributor to manage products, stock and orders',
+    points: [
+      '0,392 196,390 206,470 196,604 140,612 60,640 0,640',
+      '346,346 478,344 496,420 556,436 562,622 470,624 400,600 346,560',
+    ],
+    tip: { x: 420, y: 320 },
+  },
+  {
+    id: 'tree',
+    to: '/campaigns',
+    label: 'Christmas offers',
+    hint: 'The Christmas tree: see the campaigns running now',
+    points: ['1040,232 1086,300 1122,382 1152,470 1186,560 1196,650 1160,712 1100,744 1000,736 940,690 930,610 950,520 976,420 1006,320'],
+    tip: { x: 1064, y: 206 },
+  },
+];
+
+/** The shop front picture is the whole page: the door, the carts and the tree are links. */
+const Landing: React.FC = () => {
+  usePageMeta({
+    title: SITE_NAME,
+    description:
+      'Wines, beers, ciders and spirits delivered to your door in a two-hour window. Step inside the Bacchus Shipping shop.',
+  });
+  const navigate = useNavigate();
+  const portrait = useMediaQuery('(max-aspect-ratio: 5/4)');
+  const [active, setActive] = useState<string | null>(null);
+  // Landscape screens: fill the window (crop the edges). Portrait phones: show the whole picture.
+  const fit = portrait ? 'xMidYMid meet' : 'xMidYMid slice';
+
+  const go = (e: React.MouseEvent | React.KeyboardEvent, to: string) => {
+    e.preventDefault();
+    navigate(to);
+  };
+
+  return (
+    <main
+      className={`landing relative flex w-full flex-col overflow-hidden bg-navy-dark ${
+        portrait ? 'min-h-[100svh] justify-center gap-6' : 'h-[100svh]'
+      }`}
+    >
+      <h1 className="sr-only">Bacchus Shipping: wines, beers and spirits delivered to your door</h1>
+      {portrait && (
+        <p aria-hidden="true" className="px-4 text-center font-serif text-3xl font-bold text-gold">
+          Bacchus Shipping
+        </p>
+      )}
+      <div className={portrait ? 'relative aspect-[1376/768] w-full shrink-0' : 'relative min-h-0 flex-1'}>
+        <picture>
+          <source type="image/webp" srcSet="/images/storefront-800.webp 800w, /images/storefront-1376.webp 1376w" sizes="100vw" />
+          <img
+            src="/images/storefront-1376.jpg"
+            srcSet="/images/storefront-800.jpg 800w, /images/storefront-1376.jpg 1376w"
+            sizes="100vw"
+            width={1376}
+            height={768}
+            {...{ fetchpriority: 'high' }}
+            decoding="async"
+            alt="A Victorian street on a snowy evening. The Bacchus Shipping shop sells wines, beers and spirits; a man unloads crates from a horse-drawn cart on the left, and a decorated Christmas tree stands by the window."
+            className={`absolute inset-0 h-full w-full ${portrait ? 'object-contain' : 'object-cover'}`}
+          />
+        </picture>
+
+        <svg
+          className="absolute inset-0 h-full w-full"
+          viewBox="0 0 1376 768"
+          preserveAspectRatio={fit}
+          role="group"
+          aria-label="Shop front"
+        >
+          <defs>
+            <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="6" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          {HOTSPOTS.map((spot) => (
+            <a
+              key={spot.id}
+              href={spot.to}
+              className={`hotspot ${active === spot.id ? 'is-active' : ''}`}
+              aria-label={`${spot.label}: ${spot.hint}`}
+              onClick={(e) => go(e, spot.to)}
+              onMouseEnter={() => setActive(spot.id)}
+              onMouseLeave={() => setActive(null)}
+              onFocus={() => setActive(spot.id)}
+              onBlur={() => setActive(null)}
+            >
+              <title>{spot.label}</title>
+              {spot.points.map((points) => (
+                <polygon key={points} points={points} />
+              ))}
+            </a>
+          ))}
+          {HOTSPOTS.filter((spot) => spot.id === active).map((spot) => (
+            <g key={spot.id} className="pointer-events-none" aria-hidden="true">
+              <rect x={spot.tip.x - 120} y={spot.tip.y - 26} width="240" height="44" rx="10" fill="#14213d" stroke="#d4af37" strokeWidth="2" opacity="0.95" />
+              <text x={spot.tip.x} y={spot.tip.y + 4} textAnchor="middle" fill="#e9cf75" fontFamily="Georgia, serif" fontSize="24" fontWeight="bold">
+                {spot.label}
+              </text>
+            </g>
+          ))}
+        </svg>
+      </div>
+
+      {/* On tall phone screens the picture is small, so the three ways in are also written out. */}
+      {portrait && (
+        <nav aria-label="Ways in" className="flex shrink-0 flex-col gap-2 px-4 pb-8">
+          {HOTSPOTS.map((spot) => (
+            <a
+              key={spot.id}
+              href={spot.to}
+              onClick={(e) => go(e, spot.to)}
+              className={`rounded-md px-4 py-3 text-center font-semibold ${
+                spot.id === 'door' ? 'bg-gold text-navy' : 'border border-gold/60 text-cream'
+              }`}
+            >
+              {spot.id === 'door' ? 'Enter the shop' : spot.id === 'cart' ? 'Staff entrance (distributors)' : 'Christmas offers'}
+            </a>
+          ))}
+        </nav>
+      )}
+    </main>
+  );
+};
+
+export default Landing;

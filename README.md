@@ -1,0 +1,117 @@
+# Bacchus Shipping
+
+An online drinks shop with home delivery: wine, beer, cider, spirits and alcohol-free drinks, delivered in a two-hour
+window, with the customer's age checked three times (age gate, date of birth at registration, ID check by the driver).
+
+Group project (full-stack web application) by Bjarne Lundqwist (backend, Scrum Master) and John Young (frontend, testing).
+Built from our ECommerceWebsite template (ASP.NET Core Web API + React + SQL Server).
+
+The landing page is the shop front picture and nothing else:
+
+| Click on | Goes to |
+|---|---|
+| The **door** | the shop, as a customer (after the age question) |
+| The **delivery carts** on the left | the staff room, for distributors (staff sign-in) |
+| The **Christmas tree** | the current campaigns |
+
+On tall phone screens the three ways in are also shown as buttons under the picture.
+
+## Tech
+
+- **API** (`server/`): C#, ASP.NET Core Web API on .NET 10, Entity Framework Core 10 code-first migrations, SQL Server Express.
+  Cookie authentication with ASP.NET Core's `PasswordHasher` (no ASP.NET Identity), role-based `[Authorize]`, rate limiting,
+  response compression, security headers.
+- **Client** (`client/`): React 18, TypeScript, React Router 6, Tailwind CSS 3, Create React App.
+- **Tests** (`tests/`): xUnit, EF Core InMemory: 44 tests for age checks, order totals, discounts, delivery zones and fees,
+  time slots, stock, spam checks and the whole order → delivery flow.
+- `docs/schema.dbml`: database diagram for dbdiagram.io. `docs/BacchusShipping.postman_collection.json`: every endpoint.
+
+## Running it
+
+Needs the .NET 10 SDK, Node.js 20+ and SQL Server Express (`.\SQLEXPRESS`, Windows sign-in).
+
+```powershell
+cd server
+dotnet run              # http://localhost:5110 – creates/updates the BacchusShipping database and the demo accounts
+```
+
+```powershell
+cd client
+npm ci
+npm start               # http://localhost:3110 – forwards /api, /sitemap.xml and /robots.txt to the API
+```
+
+```powershell
+dotnet test             # from the repository root
+```
+
+Demo accounts (Development only; the login page shows one-click links):
+
+| Username | Password | Role |
+|---|---|---|
+| `admin` | `admin123` | Admin |
+| `distributor` | `distributor123` | Distributor (shop staff) |
+| `driver` | `driver123` | Driver |
+| `user` | `user123` | Customer, with a Stockholm address |
+
+### Production build
+
+`scripts\publish.ps1` builds the client into `server\wwwroot` and publishes the API to `publish\`, so one server serves
+both from one origin. Set `ConnectionStrings__DefaultConnection` and `Shop__BaseUrl` (the public https address) as
+environment variables, and `REACT_APP_SITE_URL` in `client\.env.production` before building. Run the database
+migrations with `dotnet ef database update` (Production does not migrate automatically or create demo accounts).
+To try it locally: `scripts\publish.ps1 -ClientOnly`, then `dotnet run --launch-profile production-like` in `server`
+(https://localhost:5111).
+
+## Business rules
+
+- **Age:** minimum age 20 (`Shop:MinimumAge` in `appsettings.json`). Checked at the age gate, at registration (date of
+  birth), at checkout (the customer confirms, and the account's age is checked again), and by the driver, who can only
+  mark an order delivered after ticking "ID checked". Otherwise the driver refuses the delivery, the order is cancelled
+  and the stock goes back on the shelf.
+- **Order flow:** Placed → Preparing (staff) → handed to a driver → Out for delivery (driver picked it up) → Delivered.
+  Customers can cancel until the shop starts preparing.
+- **Prices:** always taken from the product table at checkout, never from the client. Campaign `Discount` is a
+  percentage of the subtotal; overlapping campaigns don't stack, the biggest applies.
+- **Delivery zones:** a postal code belongs to the zone with the longest matching prefix. Each zone has a fee and a
+  minimum order (before discounts).
+- **Delivery windows:** two hours, starting 10, 12, 14, 16 or 18, at least 90 minutes ahead, up to three days ahead.
+- **Stock:** checked when adding to the cart and again at checkout; `Products.Stock` is a concurrency token, so two
+  customers can't both buy the last bottle.
+- **Payment:** pay the driver on delivery. Stripe test mode is the stretch goal and is not built yet.
+
+## Launch checklist
+
+| # | Item | Where / how |
+|---|---|---|
+| 1 | Privacy policy page | `/privacy` (`client/src/pages/Privacy.tsx`): data, legal basis, cookies, retention, rights |
+| 2 | Terms page | `/terms`: age, ID checks, delivery, prices, cancelling and returns |
+| 3 | API keys off the front end | The client has no keys or third-party scripts; secrets only in server config/environment. `client/.env` says why nothing secret may go there |
+| 4 | Force HTTPS | Outside Development: `UseHttpsRedirection` (308) + HSTS for a year; the auth cookie is `Secure` and `HttpOnly` |
+| 5 | Cookie banner | Only strictly necessary storage is used (sign-in cookie, age answer), so no consent is needed; a one-time notice says so (`CookieNotice.tsx`) |
+| 6 | Meta title and description on every page | `usePageMeta` in `client/src/site.ts` sets title, description, canonical, robots and social tags per page; private pages are `noindex` |
+| 7 | Social preview image | `client/public/og-image.jpg` (1200×630) + Open Graph/Twitter tags in `index.html` |
+| 8 | Favicon | `favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, `logo192/512.png`, `manifest.webmanifest` |
+| 9 | Sitemap and robots.txt | Served by the API from the live catalogue: `/sitemap.xml`, `/robots.txt` (`SeoController`) |
+| 10 | Alt text on every image | Products: "Bottle of …, 750 ml, 13.5% alcohol"; landing picture described in full; decorative images use `alt=""` |
+| 11 | Compress images | `design/make-assets.py`: landing 298 KB JPEG → 124 KB WebP (55 KB for phones) with JPEG fallback; products are ~1 KB SVGs; Brotli/gzip for text |
+| 12 | Check load speed | First visit ≈ 225 KB on desktop, 155 KB on phones; main script 70 KB gzipped, staff/admin pages loaded on demand; hashed files cached for a year |
+| 13 | Fix color contrast | Navy/gold/cream palette; every public and signed-in page checked for WCAG AA (4.5:1, 3:1 for large text) with no failures |
+| 14 | Test on mobile | Checked at 375×812: no sideways scrolling, menu button, filters fold away, landing switches to the whole picture + buttons |
+| 15 | Custom 404 page | `NotFound.tsx`; the server answers unknown paths with HTTP 404 (and JSON 404 under `/api`) |
+| 16 | Fix broken links | All sitemap pages, icons, social image and product images checked: 68 links, none broken |
+| 17 | Form validation | Every form validates in the browser (messages linked to the fields) and again on the server (data annotations + business rules) |
+| 18 | Spam protection on forms | Hidden honeypot field + minimum fill time on register and checkout, honeypot on login, rate limiting per IP (10 form posts a minute) |
+| 19 | Analytics | Cookieless, first-party page-view counts (no IPs, no ids, respects Do Not Track/GPC); shown with orders and revenue in Admin → Analytics |
+| 20 | One clear call to action per page | Each page has one filled button (e.g. "Browse all drinks", "Go to checkout", "Place order"); other actions are links or outlined buttons |
+
+## Project structure
+
+```
+client/                 React app (pages in src/pages, shared UI in src/components)
+server/                 ASP.NET Core API (Controllers, Models, Services, Migrations)
+tests/                  xUnit tests
+design/                 Original picture and the script that makes all site images
+docs/                   DBML diagram and Postman collection
+scripts/publish.ps1     Production build
+```

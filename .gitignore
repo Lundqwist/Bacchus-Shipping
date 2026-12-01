@@ -1,0 +1,29 @@
+# .NET
+bin/
+obj/
+.vs/
+*.user
+*.suo
+TestResults/
+
+# Built client copied into the API, and published output
+server/wwwroot/
+publish/
+
+# Node
+node_modules/
+client/build/
+npm-debug.log*
+
+# Local secrets (never commit). client/.env holds no secrets and is committed.
+.env.local
+.env.*.local
+appsettings.*.local.json
+secrets.json
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

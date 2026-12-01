@@ -1,0 +1,52 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-cream text-slate-900 antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid #d4af37;
+    outline-offset: 2px;
+  }
+}
+
+/* Landing page hotspots: invisible until pointed at or focused, with a gentle hint on first load. */
+.landing .hotspot {
+  cursor: pointer;
+  outline: none;
+}
+.landing .hotspot polygon {
+  fill: rgba(212, 175, 55, 0);
+  stroke: rgba(233, 207, 117, 0);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  transition: fill 0.2s ease, stroke 0.2s ease;
+  animation: hotspot-hint 2.4s ease-in-out 1s 2;
+}
+.landing .hotspot.is-active polygon,
+.landing .hotspot:hover polygon,
+.landing .hotspot:focus-visible polygon {
+  fill: rgba(212, 175, 55, 0.16);
+  stroke: rgba(233, 207, 117, 0.95);
+  filter: url(#glow);
+}
+@keyframes hotspot-hint {
+  0%,
+  100% {
+    stroke: rgba(233, 207, 117, 0);
+  }
+  50% {
+    stroke: rgba(233, 207, 117, 0.75);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing .hotspot polygon {
+    animation: none;
+    transition: none;
+  }
+}

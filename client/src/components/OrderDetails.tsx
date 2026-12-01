@@ -1,0 +1,58 @@
+import React from 'react';
+import { formatDateTime, formatPrice, formatSlot, Order } from '../api';
+import { OrderProgress } from './ui';
+
+/** Items, totals, address and delivery progress of one order. */
+const OrderDetails: React.FC<{ order: Order; showProgress?: boolean }> = ({ order, showProgress = true }) => (
+  <div className="space-y-4">
+    {showProgress && <OrderProgress status={order.status} />}
+    <div className="grid gap-4 text-sm sm:grid-cols-2">
+      <div>
+        <p className="font-semibold text-navy">Delivery</p>
+        <p>{formatSlot(order.requestedDeliveryTime)}</p>
+        <p>
+          {order.address.street}, {order.address.postalCode} {order.address.city}
+        </p>
+        {order.address.instructions && <p className="text-slate-700">“{order.address.instructions}”</p>}
+        {order.delivery?.driverName && <p className="mt-1 text-slate-700">Driver: {order.delivery.driverName}</p>}
+        {order.delivery?.deliveredAt && <p className="text-slate-700">Delivered {formatDateTime(order.delivery.deliveredAt)}, ID checked</p>}
+        {order.delivery?.status === 'Refused' && (
+          <p className="text-wine">Delivery refused{order.delivery.notes ? `: ${order.delivery.notes}` : ''}</p>
+        )}
+      </div>
+      <dl className="space-y-0.5 sm:text-right">
+        <div className="flex justify-between sm:block">
+          <dt className="inline">Subtotal </dt>
+          <dd className="inline">{formatPrice(order.subtotal)}</dd>
+        </div>
+        {order.discount > 0 && (
+          <div className="flex justify-between text-green-800 sm:block">
+            <dt className="inline">{order.campaignName ?? 'Discount'} </dt>
+            <dd className="inline">−{formatPrice(order.discount)}</dd>
+          </div>
+        )}
+        <div className="flex justify-between sm:block">
+          <dt className="inline">Delivery </dt>
+          <dd className="inline">{formatPrice(order.deliveryFee)}</dd>
+        </div>
+        <div className="flex justify-between font-bold sm:block">
+          <dt className="inline">Total </dt>
+          <dd className="inline">{formatPrice(order.total)}</dd>
+        </div>
+      </dl>
+    </div>
+    <ul className="divide-y divide-cream-dark text-sm">
+      {order.items.map((item) => (
+        <li key={item.productId} className="flex items-center gap-3 py-2">
+          <img src={item.imageUrl} alt="" width={30} height={40} className="h-10 w-[30px] rounded object-cover" />
+          <span className="flex-1">
+            {item.quantity} × {item.name}
+          </span>
+          <span>{formatPrice(item.unitPrice * item.quantity)}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+);
+
+export default OrderDetails;
