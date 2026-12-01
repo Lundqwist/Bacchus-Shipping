@@ -129,9 +129,12 @@ const Layout: React.FC = () => {
         )}
       </header>
 
-      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
-        <Outlet />
-      </main>
+      {/* The content sits on a bright panel so text is never directly on the shop picture. */}
+      <div className="w-full flex-1 px-2 py-4 sm:px-4 sm:py-8">
+        <main id="main" className="content-panel mx-auto w-full max-w-6xl px-4 py-8 sm:px-8">
+          <Outlet />
+        </main>
+      </div>
 
       <footer className="bg-navy-dark text-cream">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm sm:flex-row sm:items-center sm:justify-between">

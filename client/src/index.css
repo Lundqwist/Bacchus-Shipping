@@ -35,6 +35,16 @@
   background: rgba(251, 247, 238, 0.35);
 }
 
+/* The bright panel under all page content, so text stays easy to read over the picture.
+   Nearly opaque cream; the blur softens whatever little of the picture shows through. */
+.content-panel {
+  background: rgba(251, 247, 238, 0.94);
+  border-radius: 1rem;
+  box-shadow: 0 10px 30px rgba(12, 20, 40, 0.25);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
 /* Landing page hotspots: always invisible; only the label appears when pointed at or focused.
    The fill is transparent rather than none so the shape still catches clicks. */
 .landing .hotspot {
