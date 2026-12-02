@@ -9,8 +9,13 @@ namespace BacchusShipping.Services
     /// They are only created, and only offered on the login page, when the app runs
     /// in the Development environment. Never enable this on a public server.
     /// </summary>
+    /// <remarks>
+    /// "static" means the class is never created with "new"; you use it directly, e.g. DemoAccounts.All.
+    /// </remarks>
     public static class DemoAccounts
     {
+        /// <summary>One demo account for each role in the shop.</summary>
+        // IReadOnlyList: a list that other code can read but not change.
         public static readonly IReadOnlyList<DemoAccount> All = new[]
         {
             new DemoAccount { Username = "admin", Password = "admin123", Role = Roles.Admin,
@@ -24,8 +29,10 @@ namespace BacchusShipping.Services
         };
 
         /// <summary>Creates the demo accounts, or resets their password and role if they were changed.</summary>
+        /// <remarks>Called from Program.Main when the app starts in Development.</remarks>
         public static async Task SeedAsync(IServiceProvider services)
         {
+            // Make a scope so we get our own database connection, which is cleaned up at the end ("using var").
             using var scope = services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>();
@@ -35,9 +42,11 @@ namespace BacchusShipping.Services
                 var user = await db.Users.FirstOrDefaultAsync(u => u.Username == demo.Username);
                 if (user == null)
                 {
+                    // The account does not exist yet: create it.
                     user = new User
                     {
                         Username = demo.Username,
+                        // "$" before a string lets you put values inside {braces}, e.g. "admin@demo.bacchus.test".
                         Email = $"{demo.Username}@demo.bacchus.test",
                         DateOfBirth = new DateOnly(1990, 6, 15),
                         CreatedAt = DateTime.UtcNow,
@@ -50,6 +59,7 @@ namespace BacchusShipping.Services
                     continue; // already correct
                 }
 
+                // New account, or someone changed the role/password: set them back to the demo values.
                 user.Role = demo.Role;
                 user.PasswordHash = hasher.HashPassword(user, demo.Password);
             }

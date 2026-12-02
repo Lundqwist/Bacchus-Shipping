@@ -6,11 +6,14 @@ import { card, EmptyState, ErrorBox, Loading, PageHeading, primaryButton, textLi
 import { t } from '../i18n';
 import { usePageMeta } from '../site';
 
+// The shopping cart page (/cart): change quantities, remove drinks, then go to checkout.
 const Cart: React.FC = () => {
   usePageMeta({ title: t('Your cart'), description: t('Your Bacchus Shipping shopping cart.'), noindex: true });
+  // null = still loading.
   const [items, setItems] = useState<CartItem[] | null>(null);
   const [error, setError] = useState('');
 
+  // Loads the cart from the server. Kept in a function because it is called again after every change.
   const load = useCallback(() => {
     api
       .getCart()
@@ -18,8 +21,10 @@ const Cart: React.FC = () => {
       .catch((e: Error) => setError(e.message));
   }, []);
 
+  // Load once when the page opens.
   useEffect(load, [load]);
 
+  // Runs a change (new quantity, remove), shows any error, then reloads the cart so the page matches the server.
   const run = async (action: () => Promise<void>) => {
     setError('');
     try {
@@ -32,7 +37,9 @@ const Cart: React.FC = () => {
 
   if (!items) return error ? <ErrorBox message={error} /> : <Loading what={t('Loading your cart')} />;
 
+  // reduce adds up price × quantity for every line, starting from 0.
   const subtotal = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+  // Lines that can't be bought as they are (not enough stock, or the product was hidden).
   const problems = items.filter((i) => i.product.stock < i.quantity || !i.product.isActive);
 
   return (
@@ -69,6 +76,7 @@ const Cart: React.FC = () => {
                   onChange={(e) => run(() => api.updateCartItem(item.id, Number(e.target.value)))}
                   className="rounded-md border border-slate-400 bg-white px-2 py-1"
                 >
+                  {/* The choices 1, 2, 3, ... up to the stock (at most 24), but never fewer than the current quantity. */}
                   {Array.from({ length: Math.max(Math.min(item.product.stock, 24), item.quantity) }, (_, i) => i + 1).map((n) => (
                     <option key={n} value={n}>
                       {n}
@@ -83,6 +91,7 @@ const Cart: React.FC = () => {
             ))}
           </ul>
 
+          {/* The summary box next to the list (under it on small screens). */}
           <aside className={`${card} h-fit space-y-4 p-6`}>
             <div className="flex justify-between text-lg">
               <span>{t('Subtotal')}</span>

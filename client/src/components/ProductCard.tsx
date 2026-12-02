@@ -5,6 +5,9 @@ import { useAuth } from '../auth';
 import { locale, pick, t } from '../i18n';
 import { card } from './ui';
 
+// The product "card" in the drink lists, plus small helpers the product page uses too.
+
+/** The image description read by screen readers, e.g. "Gin, 700 ml, 41.5% alcohol". */
 export const productAlt = (p: Product) =>
   p.alcoholPercent > 0
     ? t('{name}, {ml} ml, {abv}% alcohol', { name: p.name, ml: p.volumeMl, abv: abv(p.alcoholPercent) })
@@ -13,8 +16,10 @@ export const productAlt = (p: Product) =>
 /** 13.5 in English, 13,5 in Swedish. */
 export const abv = (value: number) => value.toLocaleString(locale());
 
+/** The product's category name in the current language (empty if the category wasn't loaded). */
 export const categoryName = (p: Product) => (p.category ? pick(p.category.name, p.category.nameSv) : '');
 
+/** "Out of stock" in red, "Only 3 left" in amber (under 10), or "In stock" in green. */
 export const StockNote: React.FC<{ stock: number }> = ({ stock }) =>
   stock === 0 ? (
     <span className="text-sm font-medium text-wine">{t('Out of stock')}</span>
@@ -28,10 +33,12 @@ export const StockNote: React.FC<{ stock: number }> = ({ stock }) =>
 const ProductCard: React.FC<{ product: Product; priority?: boolean }> = ({ product, priority = false }) => {
   const { user } = useAuth();
   const navigate = useNavigate();
+  // What the "Add" button is doing: nothing, sending, just added (shows a tick), or failed.
   const [status, setStatus] = useState<'idle' | 'adding' | 'added' | 'error'>('idle');
   const [error, setError] = useState('');
 
   const addToCart = async () => {
+    // Only logged-in customers have a cart: send others to the login page, then back to this product.
     if (!user) {
       navigate(`/login?next=${encodeURIComponent(`/products/${product.id}`)}`);
       return;
@@ -40,6 +47,7 @@ const ProductCard: React.FC<{ product: Product; priority?: boolean }> = ({ produ
     try {
       await api.addToCart(product.id);
       setStatus('added');
+      // Show "Added ✓" for 1.5 seconds (1500 milliseconds), then go back to "Add".
       setTimeout(() => setStatus('idle'), 1500);
     } catch (e) {
       setError((e as Error).message);
@@ -50,6 +58,8 @@ const ProductCard: React.FC<{ product: Product; priority?: boolean }> = ({ produ
   return (
     <article className={`${card} flex flex-col overflow-hidden transition hover:shadow-md`}>
       <Link to={`/products/${product.id}`} className="group block focus:outline-none focus-visible:ring-4 focus-visible:ring-gold">
+        {/* loading="lazy" waits with downloading the picture until it is about to scroll into view.
+            "priority" cards (the first ones on the page) load straight away. */}
         <img
           src={product.imageUrl}
           alt={productAlt(product)}

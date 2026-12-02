@@ -4,13 +4,21 @@ import SchoolProjectBanner from '../components/SchoolProjectBanner';
 import { LanguageButton, t } from '../i18n';
 import { SITE_NAME, useMediaQuery, usePageMeta } from '../site';
 
+// The landing page (/): the shop front picture fills the screen, and parts of it are clickable.
+
 // Hotspots in the picture's own pixels (1376 x 768), so they scale with it. Labels are translated with t() when shown.
+// A "hotspot" is a clickable area drawn over the picture as an invisible shape.
 interface Hotspot {
   id: string;
+  /** The page to go to when clicked. */
   to: string;
+  /** Short name, shown as a label when the mouse is over it. */
   label: string;
+  /** Longer description for screen readers. */
   hint: string;
+  /** The corners of the shape: "x,y x,y ..." pairs. */
   points: string[];
+  /** Where the label appears. */
   tip: { x: number; y: number };
 }
 
@@ -50,11 +58,15 @@ const Landing: React.FC = () => {
     ),
   });
   const navigate = useNavigate();
+  // True on tall screens (most phones held upright).
   const portrait = useMediaQuery('(max-aspect-ratio: 5/4)');
+  // The id of the hotspot under the mouse (or with keyboard focus), so its label can be shown.
   const [active, setActive] = useState<string | null>(null);
   // Landscape screens: fill the window (crop the edges). Portrait phones: show the whole picture.
   const fit = portrait ? 'xMidYMid meet' : 'xMidYMid slice';
 
+  // The hotspots are real links (<a href>), but we let React Router change the page
+  // instead of the browser loading it again from scratch.
   const go = (e: React.MouseEvent | React.KeyboardEvent, to: string) => {
     e.preventDefault();
     navigate(to);
@@ -69,6 +81,7 @@ const Landing: React.FC = () => {
           portrait ? 'justify-center gap-6' : 'min-h-0'
         }`}
       >
+        {/* "sr-only" hides the heading on screen but keeps it for screen readers and search engines. */}
         <h1 className="sr-only">{t('Bacchus Shipping: wines, beers and spirits delivered to your door')}</h1>
         {/* No navbar on this page, so the language button sits in the corner. */}
         <div className="absolute right-3 top-3 z-10">
@@ -80,6 +93,7 @@ const Landing: React.FC = () => {
           </p>
         )}
         <div className={portrait ? 'relative aspect-[1376/768] w-full shrink-0' : 'relative min-h-0 flex-1'}>
+          {/* srcSet offers two sizes; the browser downloads the one that fits the screen best. */}
           <picture>
             <source type="image/webp" srcSet="/images/storefront-800.webp 800w, /images/storefront-1376.webp 1376w" sizes="100vw" />
             <img
@@ -88,6 +102,7 @@ const Landing: React.FC = () => {
               sizes="100vw"
               width={1376}
               height={768}
+              // fetchpriority: download this big picture first. Written this way because React 18's types don't know it yet.
               {...{ fetchpriority: 'high' }}
               decoding="async"
               alt={t(
@@ -97,6 +112,8 @@ const Landing: React.FC = () => {
             />
           </picture>
   
+          {/* An SVG layer exactly on top of the picture. viewBox uses the picture's own pixel sizes,
+              so the hotspot shapes stay over the right spots whatever the screen size. */}
           <svg
             className="absolute inset-0 h-full w-full"
             viewBox="0 0 1376 768"
@@ -122,6 +139,7 @@ const Landing: React.FC = () => {
                 ))}
               </a>
             ))}
+            {/* The label box for the active hotspot (at most one). */}
             {HOTSPOTS.filter((spot) => spot.id === active).map((spot) => (
               <g key={spot.id} className="pointer-events-none" aria-hidden="true">
                 <rect x={spot.tip.x - 120} y={spot.tip.y - 26} width="240" height="44" rx="10" fill="#14213d" stroke="#d4af37" strokeWidth="2" opacity="0.95" />

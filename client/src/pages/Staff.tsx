@@ -5,6 +5,11 @@ import { card, ErrorBox, Field, inputClass, PageHeading, primaryButton, secondar
 import { pick, t } from '../i18n';
 import { usePageMeta } from '../site';
 
+// The staff room (/staff) for distributors and admins. Two tabs:
+//  - Incoming orders: start preparing an order, then hand it to a driver.
+//  - Products and stock: add and edit products, change stock right in the table.
+
+// The starting values of the "new product" form.
 const emptyProduct: ProductInput = {
   categoryId: 1,
   name: '',
@@ -21,11 +26,13 @@ const emptyProduct: ProductInput = {
 
 type ProductErrors = Partial<Record<keyof ProductInput, string>>;
 
+/** Checks the product form; returns an error message per field (empty object = all fine). Same rules as the server. */
 function validateProduct(p: ProductInput): ProductErrors {
   const e: ProductErrors = {};
   if (p.name.trim().length < 2) e.name = t('At least 2 characters.');
   if (p.description.trim().length < 10) e.description = t('At least 10 characters.');
   if ((p.descriptionSv ?? '').trim() && (p.descriptionSv ?? '').trim().length < 10) e.descriptionSv = t('At least 10 characters.');
+  // "!(x > 0)" rather than "x <= 0" also catches NaN (an empty or broken number box).
   if (!(p.price > 0)) e.price = t('Enter a price above 0.');
   if (p.alcoholPercent < 0 || p.alcoholPercent > 99.9) e.alcoholPercent = t('0–99.9 %.');
   if (!(p.volumeMl >= 1 && p.volumeMl <= 10000)) e.volumeMl = t('1–10 000 ml.');
@@ -34,6 +41,7 @@ function validateProduct(p: ProductInput): ProductErrors {
   return e;
 }
 
+/** The form for adding a product (no "product" given) or editing one. */
 const ProductEditor: React.FC<{
   categories: Category[];
   product?: Product;
@@ -45,6 +53,8 @@ const ProductEditor: React.FC<{
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
+  // Updates one field. Number fields (numeric = true) are turned from text into numbers,
+  // checkboxes give true/false.
   const set = (key: keyof ProductInput, numeric = false) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const target = e.target as HTMLInputElement;
     const value = target.type === 'checkbox' ? target.checked : numeric ? Number(target.value) : target.value;
@@ -59,6 +69,7 @@ const ProductEditor: React.FC<{
     setSaving(true);
     setError('');
     try {
+      // Editing an existing product, or adding a new one?
       if (product) await api.updateProduct(product.id, form);
       else await api.createProduct(form);
       onDone(product ? t('{name} is saved.', { name: form.name }) : t('{name} is added.', { name: form.name }));
@@ -132,16 +143,21 @@ const ProductEditor: React.FC<{
   );
 };
 
+/** The stock number in the products table: type a new number, and it is saved when you leave the box or press Enter. */
 const StockCell: React.FC<{ product: Product; onSaved: () => void; onError: (m: string) => void }> = ({ product, onSaved, onError }) => {
+  // What is in the box (text, because the user may be half-way through typing).
   const [value, setValue] = useState(String(product.stock));
+  // If the stock changes from outside (the list was reloaded), show the new number.
   useEffect(() => setValue(String(product.stock)), [product.stock]);
   const save = async () => {
     const stock = Number(value);
     if (!Number.isInteger(stock) || stock < 0) {
       onError(t('Stock must be a whole number, 0 or more.'));
+      // Put the old number back.
       setValue(String(product.stock));
       return;
     }
+    // Unchanged: nothing to save.
     if (stock === product.stock) return;
     try {
       await api.setStock(product.id, stock);
@@ -159,20 +175,25 @@ const StockCell: React.FC<{ product: Product; onSaved: () => void; onError: (m: 
       value={value}
       onChange={(e) => setValue(e.target.value)}
       onBlur={save}
+      // Enter takes the focus away from the box, which triggers onBlur and so saves.
       onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
     />
   );
 };
 
+/** The "Products and stock" tab: a table of every product, hidden ones included. */
 const ProductsTab: React.FC = () => {
   const { user } = useAuth();
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
+  // The product being edited, 'new' for a new one, or null to show the table.
   const [editing, setEditing] = useState<Product | 'new' | null>(null);
+  // The text in the "Find a product" box.
   const [filter, setFilter] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
+  // all: true = include hidden products (only allowed for staff).
   const load = useCallback(() => {
     api.getProducts({ all: true, sort: 'name' }).then(setProducts).catch((e: Error) => setError(e.message));
   }, []);
@@ -192,6 +213,7 @@ const ProductsTab: React.FC = () => {
     }
   };
 
+  // While editing, show only the form instead of the table.
   if (editing) {
     return (
       <ProductEditor
@@ -207,7 +229,9 @@ const ProductsTab: React.FC = () => {
     );
   }
 
+  // The products whose name contains the filter text (upper/lower case ignored).
   const shown = products.filter((p) => p.name.toLowerCase().includes(filter.toLowerCase()));
+  // How many visible products are running low, for the warning above the table.
   const lowStock = products.filter((p) => p.isActive && p.stock < 10).length;
 
   return (
@@ -254,6 +278,7 @@ const ProductsTab: React.FC = () => {
                   <button className={textLink} onClick={() => setEditing(p)}>
                     {t('Edit')}<span className="sr-only"> {p.name}</span>
                   </button>
+                  {/* Only admins may delete products (the server checks this too). */}
                   {user?.role === 'Admin' && (
                     <button className="ml-4 text-wine underline" onClick={() => remove(p)}>
                       {t('Delete')}<span className="sr-only"> {p.name}</span>
@@ -269,9 +294,11 @@ const ProductsTab: React.FC = () => {
   );
 };
 
+/** The "Incoming orders" tab: open orders, soonest delivery first, refreshed every 30 seconds. */
 const OrdersTab: React.FC = () => {
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [drivers, setDrivers] = useState<{ id: number; username: string }[]>([]);
+  // The driver picked in each order's list, by order id: { 12: 3 } means order 12 → driver 3.
   const [chosen, setChosen] = useState<Record<number, number>>({});
   const [error, setError] = useState('');
 
@@ -321,6 +348,7 @@ const OrdersTab: React.FC = () => {
                 </li>
               ))}
             </ul>
+            {/* The buttons depend on the order's status: Placed → "Start preparing"; Preparing → pick a driver. */}
             <div className="mt-3 flex flex-wrap items-center gap-3">
               {o.status === 'Placed' && (
                 <button className={secondaryButton} onClick={() => run(() => api.prepareOrder(o.id))}>
@@ -364,14 +392,17 @@ const OrdersTab: React.FC = () => {
   );
 };
 
+/** The page itself: a heading and two tabs. */
 const Staff: React.FC = () => {
   usePageMeta({ title: t('Staff: orders and stock'), description: t('Bacchus Shipping staff pages.'), noindex: true });
+  // Which tab is open.
   const [tab, setTab] = useState<'orders' | 'products'>('orders');
   const tabClass = (t: string) =>
     `rounded-t-md px-4 py-2 font-medium ${tab === t ? 'bg-white text-navy shadow-sm' : 'text-slate-700 hover:text-navy'}`;
   return (
     <div>
       <PageHeading title={t('Staff room')}>{t('Prepare incoming orders, hand them to drivers, and keep the shelves stocked.')}</PageHeading>
+      {/* role="tablist"/"tab"/"tabpanel" tell screen readers these buttons work as tabs. */}
       <div role="tablist" className="mb-4 flex gap-2 border-b border-cream-dark">
         <button role="tab" aria-selected={tab === 'orders'} className={tabClass('orders')} onClick={() => setTab('orders')}>
           {t('Incoming orders')}

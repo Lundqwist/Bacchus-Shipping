@@ -4,15 +4,24 @@ import { card, dangerButton, ErrorBox, inputClass, Loading, PageHeading, primary
 import { t } from '../i18n';
 import { useMinimumAge, usePageMeta } from '../site';
 
+// The driver's page (/driver): their deliveries, with buttons for each step.
+
+/**
+ * One delivery, with the buttons for the step it is at:
+ * Assigned → "Picked up"; Picked up → tick the ID check, then "Mark delivered" (or "Refuse delivery").
+ * onChanged is called after every change, so the page can reload the list.
+ */
 const DeliveryCard: React.FC<{ order: Order; onChanged: () => void }> = ({ order, onChanged }) => {
   const minimumAge = useMinimumAge();
+  // Every order on this page has a delivery, so "!" tells TypeScript it isn't null.
   const delivery = order.delivery!;
-  const [idChecked, setIdChecked] = useState(false);
-  const [refusing, setRefusing] = useState(false);
+  const [idChecked, setIdChecked] = useState(false); // the ID-check box
+  const [refusing, setRefusing] = useState(false);   // is the "why refused?" form open?
   const [reason, setReason] = useState('');
   const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false);           // waiting for the server
 
+  // Runs one API call, then tells the page to reload (or shows the error).
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
     setError('');
@@ -52,6 +61,7 @@ const DeliveryCard: React.FC<{ order: Order; onChanged: () => void }> = ({ order
         {order.customer?.phone && (
           <>
             {' · '}
+            {/* A "tel:" link starts a phone call on phones. The spaces are removed from the number first. */}
             <a className="underline" href={`tel:${order.customer.phone.replace(/\s/g, '')}`}>
               {order.customer.phone}
             </a>
@@ -83,6 +93,7 @@ const DeliveryCard: React.FC<{ order: Order; onChanged: () => void }> = ({ order
               </span>
             </label>
             <div className="flex flex-wrap gap-3">
+              {/* "Mark delivered" stays disabled until the ID box is ticked. */}
               <button disabled={busy || !idChecked} className={primaryButton} onClick={() => run(() => api.deliver(delivery.id, idChecked))}>
                 {t('Mark delivered')}
               </button>
@@ -115,6 +126,7 @@ const DeliveryCard: React.FC<{ order: Order; onChanged: () => void }> = ({ order
   );
 };
 
+/** The page itself: open deliveries as cards, and a short list of finished ones. */
 const Driver: React.FC = () => {
   usePageMeta({ title: t('My deliveries'), description: t('Deliveries assigned to you.'), noindex: true });
   const [data, setData] = useState<{ open: Order[]; done: Order[] } | null>(null);
@@ -123,6 +135,7 @@ const Driver: React.FC = () => {
   const load = useCallback(() => {
     api.myDeliveries().then(setData).catch((e: Error) => setError(e.message));
   }, []);
+  // Load now and every 30 seconds, so new deliveries show up by themselves.
   useEffect(() => {
     load();
     const timer = window.setInterval(load, 30000);

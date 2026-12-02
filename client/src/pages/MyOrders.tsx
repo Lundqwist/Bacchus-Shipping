@@ -6,11 +6,13 @@ import { card, dangerButton, EmptyState, ErrorBox, Loading, PageHeading, seconda
 import { t } from '../i18n';
 import { usePageMeta } from '../site';
 
+// The customer's order history (/orders), with live status, "order again" and "cancel".
 const MyOrders: React.FC = () => {
   usePageMeta({ title: t('My orders'), description: t('Your Bacchus Shipping orders and their delivery status.'), noindex: true });
   const navigate = useNavigate();
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [error, setError] = useState('');
+  // A success message, e.g. "Order #12 is cancelled."
   const [message, setMessage] = useState('');
 
   const load = useCallback(() => {
@@ -23,10 +25,13 @@ const MyOrders: React.FC = () => {
   // Live status: refresh every 30 seconds while the page is open.
   useEffect(() => {
     load();
+    // setInterval runs "load" again every 30 000 milliseconds (30 seconds).
     const timer = window.setInterval(load, 30000);
+    // Clean-up when leaving the page: stop the timer.
     return () => window.clearInterval(timer);
   }, [load]);
 
+  // Cancel an order, after an "Are you sure?" pop-up (window.confirm returns true for OK).
   const cancel = async (order: Order) => {
     if (!window.confirm(t('Cancel order #{id}?', { id: order.id }))) return;
     setError('');
@@ -39,6 +44,7 @@ const MyOrders: React.FC = () => {
     }
   };
 
+  // Put the order's drinks back in the cart and go there. Tell the user about any that are gone.
   const reorder = async (order: Order) => {
     setError('');
     try {
@@ -83,6 +89,7 @@ const MyOrders: React.FC = () => {
                 <button onClick={() => reorder(order)} className={secondaryButton}>
                   {t('Order again')}
                 </button>
+                {/* Cancelling is only possible before the shop starts preparing the order. */}
                 {order.status === 'Placed' && (
                   <button onClick={() => cancel(order)} className={dangerButton}>
                     {t('Cancel order')}

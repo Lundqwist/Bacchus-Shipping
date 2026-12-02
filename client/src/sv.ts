@@ -2,7 +2,11 @@
  * Swedish for every English text the client shows, keyed by the English (see i18n.tsx).
  * Keep the {placeholders} unchanged. Product names are brand names and stay as they are;
  * product descriptions, categories, offers and zones have their own Swedish columns in the database.
+ *
+ * Each line is written as 'English text': 'Swedish text'. To translate a new text, add a line here
+ * with exactly the same English text as in the code.
  */
+// Record<string, string> = an object that maps texts to texts (like a dictionary).
 const sv: Record<string, string> = {
   // ------------------------------------------------------------ site-wide
   'Home': 'Hem',

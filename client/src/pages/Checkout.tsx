@@ -6,21 +6,24 @@ import { card, ErrorBox, Loading, PageHeading, primaryButton, textLink, useSpamF
 import { pick, t } from '../i18n';
 import { useMinimumAge, usePageMeta } from '../site';
 
+// The checkout page (/checkout), in three steps: 1. address, 2. delivery time, 3. confirm age.
+// A summary box shows the price from the server's "quote", which is fetched again when the address changes.
 const Checkout: React.FC = () => {
   usePageMeta({ title: t('Checkout'), description: t('Choose your delivery address and time.'), noindex: true });
   const minimumAge = useMinimumAge();
   const navigate = useNavigate();
   const { spam, honeypotField } = useSpamFields();
-  const [addresses, setAddresses] = useState<Address[] | null>(null);
-  const [addressId, setAddressId] = useState<number | undefined>();
-  const [adding, setAdding] = useState(false);
-  const [quote, setQuote] = useState<Quote | null>(null);
-  const [slot, setSlot] = useState('');
-  const [confirmAge, setConfirmAge] = useState(false);
+  const [addresses, setAddresses] = useState<Address[] | null>(null); // the customer's saved addresses
+  const [addressId, setAddressId] = useState<number | undefined>();   // the chosen one
+  const [adding, setAdding] = useState(false);                        // is the "new address" form open?
+  const [quote, setQuote] = useState<Quote | null>(null);             // prices, time slots and problems
+  const [slot, setSlot] = useState('');                               // the chosen delivery time
+  const [confirmAge, setConfirmAge] = useState(false);                // the age checkbox
   const [errors, setErrors] = useState<{ address?: string; slot?: string; age?: string }>({});
   const [error, setError] = useState('');
-  const [placing, setPlacing] = useState(false);
+  const [placing, setPlacing] = useState(false);                      // waiting for "place order"
 
+  // Load the addresses once. Pick the first one, or open the "new address" form if there are none.
   useEffect(() => {
     api
       .getAddresses()
@@ -32,11 +35,15 @@ const Checkout: React.FC = () => {
       .catch((e: Error) => setError(e.message));
   }, []);
 
+  // Ask the server what the order costs with the chosen address.
+  // [addressId] in useCallback makes a new loadQuote whenever the address changes,
+  // and the useEffect below then runs it again.
   const loadQuote = useCallback(() => {
     api
       .getQuote(addressId)
       .then((q) => {
         setQuote(q);
+        // Keep the chosen time only if it is still on offer.
         setSlot((current) => (q.timeSlots.includes(current) ? current : ''));
       })
       .catch((e: Error) => setError(e.message));
@@ -44,6 +51,7 @@ const Checkout: React.FC = () => {
 
   useEffect(loadQuote, [loadQuote]);
 
+  // "Place order": check the three steps, then send the order. The server checks everything again.
   const place = async (e: React.FormEvent) => {
     e.preventDefault();
     const found: typeof errors = {};
@@ -56,17 +64,21 @@ const Checkout: React.FC = () => {
     setError('');
     setPlacing(true);
     try {
+      // "addressId!" tells TypeScript it isn't undefined here (we checked above).
       const order = await api.placeOrder(addressId!, slot, confirmAge, spam());
+      // replace: the Back button won't return to the checkout of an order that is already placed.
       navigate(`/orders/${order.id}/confirmation`, { replace: true });
     } catch (err) {
       setError((err as Error).message);
       setPlacing(false);
+      // Something changed (stock, time slots): fetch fresh prices and problems.
       loadQuote();
     }
   };
 
   if (!addresses || !quote) return error ? <ErrorBox message={error} /> : <Loading what={t('Loading checkout')} />;
 
+  // Problems from the server (empty cart, stock, minimum order) block the "Place order" button.
   const blocking = quote.problems.length > 0;
 
   return (
@@ -75,8 +87,10 @@ const Checkout: React.FC = () => {
       <form onSubmit={place} noValidate className="grid gap-8 lg:grid-cols-[1fr_22rem]">
         {honeypotField}
         <div className="space-y-8">
+          {/* Step 1. A <fieldset> groups related inputs; its <legend> is the group's title. */}
           <fieldset className={`${card} p-6`}>
             <legend className="px-1 font-serif text-xl font-bold text-navy">{t('1. Delivery address')}</legend>
+            {/* One radio button per saved address; only one can be chosen. */}
             {addresses.length > 0 && (
               <div className="mt-2 space-y-2">
                 {addresses.map((a) => (
@@ -102,12 +116,14 @@ const Checkout: React.FC = () => {
                 <AddressForm
                   primary={false}
                   onSaved={(saved) => {
+                    // Add the new address to the list and choose it.
                     if (saved) {
                       setAddresses((list) => [...(list ?? []), saved]);
                       setAddressId(saved.id);
                     }
                     setAdding(false);
                   }}
+                  // No Cancel button when there are no addresses yet: one is needed.
                   onCancel={addresses.length ? () => setAdding(false) : undefined}
                 />
               </div>
@@ -118,6 +134,7 @@ const Checkout: React.FC = () => {
             )}
           </fieldset>
 
+          {/* Step 2: the delivery windows the server offers. */}
           <fieldset className={`${card} p-6`}>
             <legend className="px-1 font-serif text-xl font-bold text-navy">{t('2. Delivery time')}</legend>
             <p className="text-sm text-slate-700">{t('Two-hour windows, ordered at least 90 minutes ahead.')}</p>
@@ -132,6 +149,7 @@ const Checkout: React.FC = () => {
             {errors.slot && <p className="mt-2 text-sm text-red-700">{errors.slot}</p>}
           </fieldset>
 
+          {/* Step 3: payment information and the age checkbox. */}
           <fieldset className={`${card} p-6`}>
             <legend className="px-1 font-serif text-xl font-bold text-navy">{t('3. Payment and age')}</legend>
             <p className="text-slate-800">
@@ -152,6 +170,7 @@ const Checkout: React.FC = () => {
           </fieldset>
         </div>
 
+        {/* The summary. "lg:sticky" keeps it in view while scrolling on large screens. */}
         <aside className={`${card} h-fit space-y-3 p-6 lg:sticky lg:top-4`} aria-label={t('Order summary')}>
           <h2 className="font-serif text-xl font-bold text-navy">{t('Summary')}</h2>
           <dl className="space-y-1">

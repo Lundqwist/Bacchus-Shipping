@@ -4,6 +4,10 @@ namespace BacchusShipping.Services
     /// Swedish for every message the API sends, keyed by the English text used in the code (see <see cref="Text"/>).
     /// Keep the {0} placeholders. A message missing here is sent in English.
     /// </summary>
+    /// <remarks>
+    /// A dictionary is a lookup table: you give it a key (here the English text) and get the value (the Swedish text).
+    /// Each line below is written as <c>["English"] = "Swedish"</c>.
+    /// </remarks>
     public static class SwedishText
     {
         public static readonly IReadOnlyDictionary<string, string> Messages = new Dictionary<string, string>

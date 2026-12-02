@@ -30,12 +30,17 @@ from pathlib import Path
 
 from PIL import Image
 
+# Folders and files. __file__ is this script; .parent.parent is the repository root.
+# The "/" operator on Path objects joins folder names: ROOT / "scripts" = <root>/scripts.
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "scripts" / ".openfoodfacts-cache"
 OUT_JSON = ROOT / "server" / "Data" / "openfoodfacts-products.json"
 OUT_IMAGES = ROOT / "client" / "public" / "images" / "products" / "off"
+# Open Food Facts asks programs to say who they are in the User-Agent header.
 USER_AGENT = "BacchusShippingSchoolProject/1.0 (school project; one-time import)"
+# The background colour of the photo cards (red, green, blue), the site's cream colour.
 CREAM = (251, 247, 238)
+# The first product id; the made-up drinks of the first version use ids below this.
 FIRST_ID = 6001
 
 # Shop category id -> searches (Open Food Facts category tag, how many to keep).
@@ -150,6 +155,7 @@ OVERRIDES = {
     "7310401034799": {"name": "Brutal Brewing A Ship Full of IPA"},
 }
 
+# The fields we ask the product API for (asking only for what we need keeps the answers small).
 PRODUCT_FIELDS = ",".join([
     "code", "product_name", "product_name_en", "product_name_sv", "brands", "quantity", "product_quantity",
     "product_quantity_unit", "categories_tags", "countries_tags", "origins_tags", "manufacturing_places_tags",
@@ -161,6 +167,8 @@ PRODUCT_FIELDS = ",".join([
 # --- fetching ---------------------------------------------------------------------------------------------------
 
 def http_json(url, pause):
+    """Downloads a URL and reads it as JSON. Waits `pause` seconds afterwards, to be polite to the server.
+    Tries up to 6 times, waiting longer each time, before giving up."""
     for attempt in range(6):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
@@ -176,6 +184,8 @@ def http_json(url, pause):
 
 
 def cached(name, fetch, refresh):
+    """Returns the saved copy from the cache folder if there is one; otherwise calls fetch() and saves its result.
+    This way the script can be run again without downloading everything again (unless --refresh is given)."""
     path = CACHE / name
     if path.exists() and not refresh:
         return json.loads(path.read_text(encoding="utf-8"))
@@ -187,16 +197,20 @@ def cached(name, fetch, refresh):
 def search(tag, refresh):
     """Barcodes for a category: sold in Sweden first, then the most scanned anywhere."""
     codes = []
+    # Two searches: (cache file name, search query) for Sweden only, then for the whole world.
     for name, q in ((f"search-{tag.replace(':', '_')}.json", f'categories:"{tag}" AND countries:"en:sweden"'),
                     (f"search-world-{tag.replace(':', '_')}.json", f'categories:"{tag}"')):
         url = "https://search.openfoodfacts.org/search?" + urllib.parse.urlencode(
             {"q": q, "page_size": 100, "fields": "code", "sort_by": "-unique_scans_n"})
+        # "lambda: ..." is a tiny function, so the download only happens if the cache doesn't have it.
         data = cached(name, lambda: http_json(url, 2), refresh)
+        # A "list comprehension": the barcode of every hit that isn't in the list yet.
         codes += [h["code"] for h in data.get("hits", []) if h["code"] not in codes]
     return codes
 
 
 def product(code, refresh):
+    """One product's details by barcode, or None if Open Food Facts doesn't have it."""
     url = f"https://world.openfoodfacts.org/api/v2/product/{code}.json?fields={PRODUCT_FIELDS}"
     data = cached(f"product-{code}.json", lambda: http_json(url, 1.5), refresh)
     return data.get("product") if data.get("status") == 1 else None
@@ -205,6 +219,8 @@ def product(code, refresh):
 # --- cleaning -----------------------------------------------------------------------------------------------------
 
 def volume_ml(p):
+    """The volume in ml, from the quantity fields (e.g. 33 cl -> 330), or None if missing or unlikely."""
+    # First try the tidy number + unit fields...
     qty, unit = p.get("product_quantity"), (p.get("product_quantity_unit") or "").lower()
     try:
         qty = float(qty)
@@ -213,15 +229,18 @@ def volume_ml(p):
     if qty and unit in ("ml", "cl", "l", ""):
         ml = qty * {"ml": 1, "cl": 10, "l": 1000, "": 1}[unit]
     else:
+        # ...otherwise look for something like "33 cl" or "0,75 l" in the free-text quantity.
         m = re.search(r"(\d+(?:[.,]\d+)?)\s*(ml|cl|l)\b", (p.get("quantity") or "").lower())
         if not m:
             return None
         ml = float(m.group(1).replace(",", ".")) * {"ml": 1, "cl": 10, "l": 1000}[m.group(2)]
     ml = round(ml)
+    # Only normal drink sizes; anything else is probably a typing mistake in the data.
     return ml if 150 <= ml <= 1500 else None
 
 
 def abv(p):
+    """The alcohol percentage ("alcohol by volume"), from the first field that has a believable value, or None."""
     for value in (p.get("alcohol_value"), (p.get("nutriments") or {}).get("alcohol_100g"),
                   (p.get("nutriments") or {}).get("alcohol")):
         try:
@@ -234,17 +253,20 @@ def abv(p):
 
 
 def clean_brand(p):
+    """The first brand in the comma-separated brands list, or None."""
     brands = [b.strip() for b in (p.get("brands") or "").split(",") if b.strip()]
     return calm_capitals(brands[0]) if brands else None
 
 
 def tidy(text):
+    """Turns HTML codes like &amp; into characters, squeezes spaces, removes "_" marks and capitalises the first letter."""
     text = re.sub(r"\s+", " ", html.unescape(text or "").replace("_", "")).strip()
     return text[:1].upper() + text[1:] if text else ""
 
 
 def calm_capitals(text):
     """'SIGTUNA Winter IPA' -> 'Sigtuna Winter IPA': long all-capital words become capitalised."""
+    # fix() is called for every word the regular expression finds (words may contain "-").
     def fix(m):
         word = m.group(0)
         return "-".join(part.capitalize() for part in word.split("-")) if len(word) > 4 and word.isupper() else word
@@ -258,6 +280,7 @@ def tidy_ingredients(text):
     text = re.split(r"\b(?:energi|energy|näringsvärde|nutrition)|\*", text, flags=re.I)[0].strip(" ,.;:-")
     if not text or re.search(r"kcal|kj\b", text, re.I):
         return ""
+    # Mostly CAPITAL letters? Then write the whole list in lower case.
     letters = [c for c in text if c.isalpha()]
     if letters and sum(c.isupper() for c in letters) / len(letters) > 0.5:
         text = text.lower()
@@ -265,6 +288,7 @@ def tidy_ingredients(text):
 
 
 def display_name(p, brand):
+    """The name to show in the shop, with the brand in front if the name doesn't already include it."""
     name = tidy(p.get("product_name") or p.get("product_name_sv") or p.get("product_name_en"))
     # "Carlsberg pilsner, 3,5%" -> "Carlsberg pilsner"; "Apothic Red -Wine" -> "Apothic Red"
     name = re.sub(r"[,\s]+\d+(?:[.,]\d+)?\s*%.*$", "", name)
@@ -277,6 +301,8 @@ def display_name(p, brand):
 
 
 def kind(p):
+    """The kind of drink as (English, Swedish), e.g. ("Red wine", "Rött vin"), or None if unknown.
+    A few kinds are recognised from the name first, then the KINDS list is checked in order."""
     tags = set(p.get("categories_tags") or [])
     name = (p.get("product_name") or "").lower()
     if "en:beers" in tags and re.search(r"\bn?e?ipa\b|india pale", name):
@@ -292,6 +318,7 @@ def kind(p):
 
 
 def origin(p):
+    """The country it is made in as (English, Swedish), if we know it, else None."""
     for tag in (p.get("origins_tags") or []) + (p.get("manufacturing_places_tags") or []):
         tag = tag if tag.startswith("en:") else "en:" + tag.split(":")[-1]
         if tag in COUNTRIES:
@@ -300,6 +327,7 @@ def origin(p):
 
 
 def container(p, ml):
+    """Can, box or bottle, as (English, Swedish), for the product description."""
     shapes = " ".join(p.get("packaging_shapes_tags") or [])
     if "can" in shapes:
         return "can", "burk"
@@ -314,12 +342,15 @@ def image_info(p):
     selected = (p.get("selected_images") or {}).get("front") or {}
     display = selected.get("display") or {}
     lang = p.get("lang") or "en"
+    # Prefer the photo for the product's own language, then Swedish, then English, then any.
     url = display.get(lang) or display.get("sv") or display.get("en") or next(iter(display.values()), None)
     if url:
+        # Ask for the 400-pixel version of the photo: "front_sv.12.jpg" -> "front_sv.12.400.jpg".
         front = re.sub(r"\.(\d+)\.jpg$", r".\1.400.jpg", url) if ".400." not in url else url
     front = front or p.get("image_front_url")
     if not front:
         return None, None
+    # Find who uploaded the photo: the "front_xx" image points to an image id, which has the uploader's name.
     key = re.search(r"/(front_[a-z]{2})\.", front)
     uploader = None
     images = p.get("images") or {}
@@ -336,10 +367,13 @@ PRICE_FACTOR = {"Champagne": 2.8, "Cognac": 1.6, "Scotch whisky": 1.25, "Sparkli
 def demo_price(category, ml, alcohol, code, kind_en):
     """A believable price in SEK, not a real one: deposit/packaging + litres x (base + tax per % alcohol)."""
     litres = ml / 1000
-    fixed, base, per_percent = {1: (6, 38, 2.6), 2: (25, 105, 0), 3: (6, 40, 2.4), 4: (40, 70, 10.5), 5: (5, 32, 0)}[category]
+    # Per category: (fixed cost per item, price per litre, extra per litre for each % of alcohol).
+    fixed, base, per_percent ={1: (6, 38, 2.6), 2: (25, 105, 0), 3: (6, 40, 2.4), 4: (40, 70, 10.5), 5: (5, 32, 0)}[category]
     if category == 5 and "wine" in kind_en.lower():
         base = 95  # alcohol-free wine
     price = (fixed + litres * (base + per_percent * alcohol)) * PRICE_FACTOR.get(kind_en, 1)
+    # A little variation so similar drinks don't all cost the same. It comes from a hash of the
+    # barcode (not random), so the price is the same every time the script runs.
     jitter = int(hashlib.sha1(code.encode()).hexdigest()[:4], 16) / 0xFFFF  # 0..1, same every run
     price *= 0.85 + 0.45 * jitter
     if price >= 60:
@@ -348,11 +382,14 @@ def demo_price(category, ml, alcohol, code, kind_en):
 
 
 def demo_stock(code):
+    """A made-up stock number from the barcode: usually 12-151, but about 1 in 17 drinks is low or sold out."""
     n = int(hashlib.sha1(("stock" + code).encode()).hexdigest()[:4], 16)
     return [0, 4, 8][n % 3] if n % 17 == 0 else 12 + n % 140
 
 
 def describe(p, category, k, ml, alcohol, brand, ingredients=True):
+    """Writes the product description in English and Swedish from the facts, e.g.
+    "Lager from X, made in Sweden. 5% alcohol, 330 ml can. Ingredients: ..." """
     kind_en, kind_sv = k
     made = origin(p)
     pack_en, pack_sv = container(p, ml)
@@ -375,6 +412,7 @@ def describe(p, category, k, ml, alcohol, brand, ingredients=True):
 
 
 def fit_photo(raw, dest):
+    """Shrinks the photo to fit inside 280x380 and centres it on a 300x400 cream card, saved as a small JPEG."""
     img = Image.open(io.BytesIO(raw)).convert("RGB")
     img.thumbnail((280, 380), Image.LANCZOS)
     card = Image.new("RGB", (300, 400), CREAM)
@@ -383,6 +421,7 @@ def fit_photo(raw, dest):
 
 
 def download(url, refresh):
+    """Downloads a photo (or uses the cached copy) and returns its bytes."""
     path = CACHE / ("img-" + hashlib.sha1(url.encode()).hexdigest() + ".jpg")
     if not path.exists() or refresh:
         req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
@@ -395,14 +434,18 @@ def download(url, refresh):
 # --- main ---------------------------------------------------------------------------------------------------------
 
 def main():
+    """Runs the whole import: search, pick, download photos, write the JSON file."""
+    # Print Swedish letters (å, ä, ö) correctly in the Windows console.
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
+    # Read the command-line options (only --refresh).
     ap = argparse.ArgumentParser()
     ap.add_argument("--refresh", action="store_true")
     args = ap.parse_args()
     CACHE.mkdir(parents=True, exist_ok=True)
     OUT_IMAGES.mkdir(parents=True, exist_ok=True)
 
+    # chosen = the products we keep; the two sets stop the same barcode or name being picked twice.
     chosen, seen_codes, seen_names = [], set(), set()
     for category, searches in PLAN.items():
         for tag, want in searches:
@@ -417,14 +460,18 @@ def main():
                 p = product(code, args.refresh)
                 if not p or p.get("obsolete"):
                     continue
+                # Hand-made corrections for particular products (see OVERRIDES above).
                 fix = OVERRIDES.get(code, {})
                 if fix.get("skip"):
                     continue
                 brand = fix.get("brand") or clean_brand(p)
                 name, ml, alcohol, k = fix.get("name") or display_name(p, brand), volume_ml(p), abv(p), fix.get("kind") or kind(p)
                 tags = set(p.get("categories_tags") or [])
+                # Skip products missing a name, volume or kind, and names we already have.
                 if not name or not ml or not k or name.lower() in seen_names:
                     continue
+                # Make sure the alcohol fits the shop category: alcohol-free drinks in category 5,
+                # real alcohol elsewhere, and at least 15% for spirits ("&" = what two sets have in common).
                 non_alcoholic = bool(tags & {"en:non-alcoholic-beers", "en:non-alcoholic-wines",
                                              "en:non-alcoholic-beverages"}) and not (alcohol and alcohol > 0.5)
                 if category == 5:
@@ -446,6 +493,7 @@ def main():
                 except Exception as e:
                     print(f"    image for {code} failed: {e}", file=sys.stderr)
                     continue
+                # Everything checks out: add the product. The field names match the C# Product class.
                 description, description_sv = describe(p, category, k, ml, alcohol, brand, fix.get("ingredients", True))
                 chosen.append({
                     "categoryId": category,
@@ -467,6 +515,7 @@ def main():
                 kept += 1
                 print(f"    + {name} ({ml} ml, {alcohol}%)")
 
+    # Sort by category, then name, and number them 6001, 6002, ...
     chosen.sort(key=lambda x: (x["categoryId"], x["name"].lower()))
     for i, item in enumerate(chosen):
         item["id"] = FIRST_ID + i
@@ -481,5 +530,6 @@ def main():
     print(f"\n{len(chosen)} products written to {OUT_JSON.relative_to(ROOT)} (per category: {counts})")
 
 
+# Only run main() when the file is started as a script (not when another file imports it).
 if __name__ == "__main__":
     main()

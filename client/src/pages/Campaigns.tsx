@@ -5,14 +5,17 @@ import { card, EmptyState, Loading, PageHeading, primaryButton } from '../compon
 import { pick, t } from '../i18n';
 import { usePageMeta } from '../site';
 
+// The offers page (/campaigns): running and upcoming campaigns.
 const Campaigns: React.FC = () => {
   usePageMeta({
     title: t('Christmas offers and campaigns'),
     description: t('Current Bacchus Shipping campaigns: percentage discounts on your whole drinks order, applied automatically at checkout.'),
   });
+  // null = still loading; an array (maybe empty) = loaded.
   const [campaigns, setCampaigns] = useState<Campaign[] | null>(null);
   const [error, setError] = useState('');
 
+  // Load the campaigns once when the page opens.
   useEffect(() => {
     api
       .getCampaigns()
@@ -20,6 +23,7 @@ const Campaigns: React.FC = () => {
       .catch((e: Error) => setError(e.message));
   }, []);
 
+  // Is the campaign on right now? (Compares times in milliseconds.)
   const now = Date.now();
   const isRunning = (c: Campaign) => new Date(c.startDate).getTime() <= now && now <= new Date(c.endDate).getTime();
 
@@ -29,6 +33,7 @@ const Campaigns: React.FC = () => {
         {t('Discounts come off your whole order automatically at checkout. If two offers overlap you get the bigger one.')}
       </PageHeading>
       {error && <p className="text-red-700">{t('Could not load offers: {error}', { error })}</p>}
+      {/* Three cases: still loading, no campaigns, or the list. */}
       {!campaigns && !error ? (
         <Loading what={t('Loading offers')} />
       ) : campaigns && campaigns.length === 0 ? (

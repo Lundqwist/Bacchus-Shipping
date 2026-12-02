@@ -6,8 +6,14 @@ namespace BacchusShipping.Models
     /// Categories, drinks, campaigns and delivery zones created by the migrations, in English and Swedish.
     /// Product names are brand names, so they are the same in both languages.
     /// </summary>
+    /// <remarks>
+    /// "Seed data" is the starting data a new database is filled with. EF Core puts these rows into the
+    /// migrations (see <see cref="Apply"/>), so running the migrations creates the tables AND fills them.
+    /// The ids are fixed numbers so that EF Core can tell later which rows were added, changed or removed.
+    /// </remarks>
     public static class SeedData
     {
+        // The five kinds of drink. The ids are used by the products below (CategoryId).
         public static readonly Category[] Categories =
         {
             new Category { Id = 1, Name = "Beer", NameSv = "Öl" },
@@ -17,6 +23,8 @@ namespace BacchusShipping.Models
             new Category { Id = 5, Name = "Non-alcoholic", NameSv = "Alkoholfritt" },
         };
 
+        // A short helper that builds one Product, so the long list below stays readable.
+        // "slug" is the image file name without ".svg". The "m" after numbers below (29m) means "decimal".
         private static Product P(int id, int category, string name, string slug, string description, string descriptionSv,
             decimal price, decimal abv, int ml, int stock) => new Product
         {
@@ -35,6 +43,8 @@ namespace BacchusShipping.Models
         };
 
         // The made-up drinks of the first version. Image files are drawn by design/make-assets.py; keep the slugs in step with it.
+        // Ids start with the category number: 1xxx beer, 2xxx wine, 3xxx cider, 4xxx spirits, 5xxx alcohol-free.
+        // The arguments are: id, category, name, image slug, English text, Swedish text, price (SEK), alcohol %, ml, stock.
         public static readonly Product[] Products =
         {
             P(1001, 1, "Lantern Lane Pale Ale", "lantern-lane-pale-ale",
@@ -147,6 +157,7 @@ namespace BacchusShipping.Models
                 79m, 0.0m, 750, 40),
         };
 
+        // Example offers. The dates decide when each one is active.
         public static readonly Campaign[] Campaigns =
         {
             new Campaign { Id = 1, Name = "Autumn Harvest", NameSv = "Höstskörd",
@@ -160,6 +171,8 @@ namespace BacchusShipping.Models
                 Discount = 15m, StartDate = new DateTime(2026, 12, 27), EndDate = new DateTime(2027, 1, 1, 23, 59, 59) },
         };
 
+        // The areas the shop delivers to. A customer's postal code is matched against PostalCodePrefix
+        // (for example "114 35" starts with "11", so it is in the inner city zone).
         public static readonly DeliveryZone[] DeliveryZones =
         {
             new DeliveryZone { Id = 1, Name = "Stockholm inner city", NameSv = "Stockholms innerstad", PostalCodePrefix = "11", DeliveryFee = 49m, MinOrderAmount = 250m },
@@ -175,16 +188,21 @@ namespace BacchusShipping.Models
         /// </summary>
         public static readonly Product[] ImportedProducts = LoadImported();
 
+        /// <summary>Reads the imported drinks from the JSON file that is built into the program.</summary>
         private static Product[] LoadImported()
         {
+            // An "embedded resource" is a file packed inside the compiled program (see BacchusShipping.csproj).
+            // A "stream" lets us read the file's bytes.
             using var stream = typeof(SeedData).Assembly.GetManifestResourceStream("BacchusShipping.Data.openfoodfacts-products.json");
             if (stream == null) return Array.Empty<Product>();
+            // Turn the JSON text into Product objects. Case-insensitive: "name" in JSON fills the Name property.
             var items = System.Text.Json.JsonSerializer.Deserialize<Product[]>(stream,
                 new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
             foreach (var p in items) p.IsActive = true;
             return items;
         }
 
+        /// <summary>Tells EF Core to put all the rows above into the database (called from ApplicationDbContext).</summary>
         public static void Apply(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Category>().HasData(Categories);

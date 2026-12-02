@@ -1,5 +1,9 @@
+<!-- The project file for the API server: which .NET version to use, which files to include,
+     and which NuGet packages (libraries) to download. "Microsoft.NET.Sdk.Web" makes it a web project. -->
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
+  <!-- General settings. ImplicitUsings adds common "using" lines to every file automatically.
+       Nullable is off, so the compiler doesn't warn about values that might be null. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -13,6 +17,7 @@
     <Content Remove="Data\openfoodfacts-products.json" />
   </ItemGroup>
 
+  <!-- Libraries: EF Core for SQL Server, and the design-time tools used by "dotnet ef migrations". -->
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.*" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.*">

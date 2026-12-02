@@ -6,6 +6,11 @@ import CookieNotice from './CookieNotice';
 import SchoolProjectBanner from './SchoolProjectBanner';
 import { RoleBadge } from './ui';
 
+// The frame around every page except the landing page: the top bar with the menu,
+// the background picture, the bright content panel, the footer and the cookie notice.
+
+// The CSS classes for a menu link. NavLink calls this with isActive = true for the page we are on,
+// which then gets a gold background.
 const navClass = ({ isActive }: { isActive: boolean }) =>
   `block rounded-md px-3 py-2 text-sm font-medium ${
     isActive ? 'bg-gold text-navy' : 'text-cream hover:bg-navy-light hover:text-gold-light'
@@ -13,8 +18,10 @@ const navClass = ({ isActive }: { isActive: boolean }) =>
 
 const Layout: React.FC = () => {
   const { user, loading, logout } = useAuth();
+  // navigate('/shop') sends the browser to another page from code.
   const navigate = useNavigate();
   const location = useLocation();
+  // Is the phone menu open?
   const [menuOpen, setMenuOpen] = useState(false);
 
   // Close the phone menu when the page changes.
@@ -27,8 +34,11 @@ const Layout: React.FC = () => {
     navigate('/shop');
   };
 
+  // The menu links, kept in a variable because they are drawn twice: in the wide bar and in the phone menu.
+  // <>...</> is a "fragment": it groups elements without adding an extra element to the page.
   const links = (
     <>
+      {/* "end" means: only active on exactly /shop, not on pages below it. */}
       <NavLink to="/shop" end className={navClass}>
         {t('Home')}
       </NavLink>
@@ -38,6 +48,7 @@ const Layout: React.FC = () => {
       <NavLink to="/campaigns" className={navClass}>
         {t('Offers')}
       </NavLink>
+      {/* Only for logged-in users. */}
       {user && (
         <>
           <NavLink to="/cart" className={navClass}>
@@ -48,6 +59,7 @@ const Layout: React.FC = () => {
           </NavLink>
         </>
       )}
+      {/* Work pages, depending on the user's role. "user?.role" is undefined when nobody is logged in. */}
       {(user?.role === 'Distributor' || user?.role === 'Admin') && (
         <NavLink to="/staff" className={navClass}>
           {t('Staff')}
@@ -66,6 +78,8 @@ const Layout: React.FC = () => {
     </>
   );
 
+  // The right-hand part of the bar: nothing while loading, the user's name and "Log out" when logged in,
+  // or "Log in" and "Register" otherwise. (Two "? :" choices in a row.)
   const account = loading ? null : user ? (
     <>
       <NavLink to="/profile" className={navClass}>
@@ -92,6 +106,7 @@ const Layout: React.FC = () => {
     <div className="flex min-h-screen flex-col text-slate-900">
       {/* The shop interior behind every page, under a light veil (index.css). */}
       <div className="site-backdrop" aria-hidden="true" />
+      {/* A "skip link" for keyboard users: hidden until it gets focus with Tab, then jumps past the menu. */}
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-gold focus:px-3 focus:py-2 focus:text-navy">
         {t('Skip to content')}
       </a>
@@ -102,6 +117,7 @@ const Layout: React.FC = () => {
             <img src="/favicon.svg" alt="" width="32" height="32" />
             Bacchus Shipping
           </Link>
+          {/* "hidden ... lg:flex": hidden on small screens, shown on large (lg) screens. */}
           <div className="hidden flex-1 items-center gap-1 lg:flex">{links}</div>
           <div className="ml-auto hidden items-center gap-1 lg:flex">
             {account}
@@ -109,6 +125,7 @@ const Layout: React.FC = () => {
           </div>
           {/* Phones: the language button stays in the bar, next to the menu button. */}
           <LanguageButton className="ml-auto lg:hidden" />
+          {/* The "hamburger" menu button for phones. aria-expanded tells screen readers whether the menu is open. */}
           <button
             className="ml-2 rounded-md px-3 py-2 text-cream hover:bg-navy-light lg:hidden"
             aria-expanded={menuOpen}
@@ -132,6 +149,7 @@ const Layout: React.FC = () => {
       {/* The content sits on a bright panel so text is never directly on the shop picture. */}
       <div className="w-full flex-1 px-2 py-4 sm:px-4 sm:py-8">
         <main id="main" className="content-panel mx-auto w-full max-w-6xl px-4 py-8 sm:px-8">
+          {/* <Outlet /> is where React Router draws the current page (Home, Cart, ...). */}
           <Outlet />
         </main>
       </div>

@@ -5,12 +5,16 @@ import { t } from '../i18n';
 import { card, RoleBadge } from './ui';
 
 /** One-click logins for the demo accounts. Renders nothing unless the server offers them (Development only). */
+// onLoggedIn is a function from the login page, called with the user after a successful login.
 const DemoLogins: React.FC<{ onLoggedIn: (user: User) => void }> = ({ onLoggedIn }) => {
   const { login } = useAuth();
   const [accounts, setAccounts] = useState<DemoAccount[]>([]);
+  // The username being logged in right now, or null when nothing is happening.
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState('');
 
+  // Ask the server for the demo accounts once. Outside Development it answers 404,
+  // which ends up in catch, so the list stays empty.
   useEffect(() => {
     api
       .getDemoAccounts()
@@ -24,6 +28,7 @@ const DemoLogins: React.FC<{ onLoggedIn: (user: User) => void }> = ({ onLoggedIn
     setError('');
     setBusy(account.username);
     try {
+      // The spam fields are filled in as a person would (empty honeypot, form shown 5 seconds ago).
       onLoggedIn(await login(account.username, account.password, { website: '', formStartedAt: Date.now() - 5000 }));
     } catch (e) {
       setError((e as Error).message);
@@ -37,6 +42,7 @@ const DemoLogins: React.FC<{ onLoggedIn: (user: User) => void }> = ({ onLoggedIn
         {t('Demo accounts (development only)')}
       </h2>
       <ul className="mt-2 space-y-1">
+        {/* map() turns each account into a list item. React needs a unique "key" on each one to keep track of them. */}
         {accounts.map((account) => (
           <li key={account.username}>
             <button

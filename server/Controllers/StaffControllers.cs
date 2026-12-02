@@ -1,3 +1,5 @@
+// The parts of the API for people who work at the shop (staff, drivers, admins),
+// plus page-view counting and the sitemap.xml / robots.txt files for search engines.
 using System.Globalization;
 using System.Text;
 using BacchusShipping.Models;
@@ -11,6 +13,7 @@ using Microsoft.Extensions.Options;
 namespace BacchusShipping.Controllers
 {
     /// <summary>Shop staff (Distributor) and admins: incoming orders and handing them to drivers.</summary>
+    // [Authorize(Roles = Roles.Staff)] on the class applies to every method: only Admin or Distributor users get in.
     [Authorize(Roles = Roles.Staff)]
     [Route("api/[controller]")]
     [ApiController]
@@ -26,6 +29,7 @@ namespace BacchusShipping.Controllers
         }
 
         /// <summary>Orders that still need work (placed, preparing, out for delivery), soonest delivery first.</summary>
+        /// <remarks>GET /api/staff/orders</remarks>
         [HttpGet("orders")]
         public async Task<IActionResult> OpenOrders()
         {
@@ -37,6 +41,7 @@ namespace BacchusShipping.Controllers
             return Ok(orders.Select(o => OrderView.From(o, forStaff: true)));
         }
 
+        /// <summary>Every user with the Driver role (id and name only), for the "hand to driver" list. GET /api/staff/drivers</summary>
         [HttpGet("drivers")]
         public async Task<IActionResult> Drivers() =>
             Ok(await _context.Users.Where(u => u.Role == Roles.Driver)
@@ -44,6 +49,7 @@ namespace BacchusShipping.Controllers
                 .Select(u => new { u.Id, u.Username })
                 .ToListAsync());
 
+        /// <summary>Starts packing an order. POST /api/staff/orders/12/prepare</summary>
         [HttpPost("orders/{id:int}/prepare")]
         public async Task<IActionResult> Prepare(int id)
         {
@@ -51,6 +57,7 @@ namespace BacchusShipping.Controllers
             return NoContent();
         }
 
+        /// <summary>Gives a prepared order to a driver. POST /api/staff/orders/12/assign</summary>
         [HttpPost("orders/{id:int}/assign")]
         public async Task<IActionResult> Assign(int id, AssignDriverRequest request)
         {
@@ -77,14 +84,18 @@ namespace BacchusShipping.Controllers
         private int CurrentUserId => User.GetUserId();
 
         /// <summary>Open deliveries first, then the last 20 finished ones.</summary>
+        /// <remarks>GET /api/driver/deliveries</remarks>
         [HttpGet("deliveries")]
         public async Task<IActionResult> MyDeliveries()
         {
+            // Every order given to this driver.
             var orders = await _context.Orders.WithDetails()
                 .Where(o => o.Delivery.DriverId == CurrentUserId)
                 .OrderBy(o => o.RequestedDeliveryTime)
                 .ToListAsync();
+            // Split them in two: still to do, and finished.
             var open = orders.Where(o => o.Delivery.Status is DeliveryStatus.Assigned or DeliveryStatus.PickedUp);
+            // Except = every order that is not in "open". Take(20) keeps only the 20 most recent.
             var done = orders.Except(open).OrderByDescending(o => o.Delivery.DeliveredAt ?? o.RequestedDeliveryTime).Take(20);
             return Ok(new
             {
@@ -93,6 +104,7 @@ namespace BacchusShipping.Controllers
             });
         }
 
+        /// <summary>The driver has collected the order. POST /api/driver/deliveries/4/pickup</summary>
         [HttpPost("deliveries/{id:int}/pickup")]
         public async Task<IActionResult> PickUp(int id)
         {
@@ -100,6 +112,7 @@ namespace BacchusShipping.Controllers
             return NoContent();
         }
 
+        /// <summary>Handed over after checking ID. POST /api/driver/deliveries/4/deliver</summary>
         [HttpPost("deliveries/{id:int}/deliver")]
         public async Task<IActionResult> Deliver(int id, DeliverRequest request)
         {
@@ -107,6 +120,7 @@ namespace BacchusShipping.Controllers
             return NoContent();
         }
 
+        /// <summary>Not handed over (no ID, under age, ...). POST /api/driver/deliveries/4/refuse</summary>
         [HttpPost("deliveries/{id:int}/refuse")]
         public async Task<IActionResult> Refuse(int id, RefuseRequest request)
         {
@@ -115,6 +129,7 @@ namespace BacchusShipping.Controllers
         }
     }
 
+    /// <summary>Admins only: users and their roles, all orders, and visitor statistics.</summary>
     [Authorize(Roles = Roles.Admin)]
     [Route("api/[controller]")]
     [ApiController]
@@ -131,11 +146,14 @@ namespace BacchusShipping.Controllers
             _clock = clock;
         }
 
+        /// <summary>Every user, sorted by name. GET /api/admin/users</summary>
+        // Select(UserInfo.From) turns each User into a UserInfo (without the password hash).
         [HttpGet("users")]
         public async Task<ActionResult<IEnumerable<UserInfo>>> GetUsers() =>
             (await _context.Users.OrderBy(u => u.Username).ToListAsync()).Select(UserInfo.From).ToList();
 
         /// <summary>Takes effect at the user's next login.</summary>
+        /// <remarks>PUT /api/admin/users/5/role. The role is stored in the login cookie, which is why it only changes at the next login.</remarks>
         [HttpPut("users/{id:int}/role")]
         public async Task<IActionResult> SetRole(int id, SetRoleRequest request)
         {
@@ -144,6 +162,7 @@ namespace BacchusShipping.Controllers
             {
                 return NotFound(new { message = Text.T("User not found.") });
             }
+            // Stop admins from locking themselves out by accident.
             if (user.Id == User.GetUserId() && request.Role != Roles.Admin)
             {
                 return BadRequest(new { message = Text.T("You can't remove your own admin role.") });
@@ -154,6 +173,7 @@ namespace BacchusShipping.Controllers
             return NoContent();
         }
 
+        /// <summary>The newest 200 orders, optionally only those with one status. GET /api/admin/orders?status=Placed</summary>
         [HttpGet("orders")]
         public async Task<IActionResult> GetOrders(string status = null)
         {
@@ -166,6 +186,7 @@ namespace BacchusShipping.Controllers
             return Ok(orders.Select(o => OrderView.From(o, forStaff: true)));
         }
 
+        /// <summary>Changes an order's status by hand. PUT /api/admin/orders/12/status</summary>
         [HttpPut("orders/{id:int}/status")]
         public async Task<IActionResult> SetOrderStatus(int id, SetOrderStatusRequest request)
         {
@@ -174,9 +195,11 @@ namespace BacchusShipping.Controllers
         }
 
         /// <summary>Page views per path for the last 30 days, plus order numbers.</summary>
+        /// <remarks>GET /api/admin/analytics</remarks>
         [HttpGet("analytics")]
         public async Task<IActionResult> Analytics()
         {
+            // The 30 days are today and the 29 days before it.
             var today = DateOnly.FromDateTime(_clock.GetLocalNow().DateTime);
             var from = today.AddDays(-29);
             var views = await _context.PageViews.Where(v => v.Day >= from).ToListAsync();
@@ -187,12 +210,14 @@ namespace BacchusShipping.Controllers
                 from,
                 to = today,
                 totalViews = views.Sum(v => v.Views),
+                // One entry per day: Enumerable.Range(0, 30) gives the numbers 0..29, which become the 30 dates.
                 byDay = Enumerable.Range(0, 30).Select(i => from.AddDays(i)).Select(day => new
                 {
                     day,
                     views = views.Where(v => v.Day == day).Sum(v => v.Views),
                     orders = orders.Count(o => DateOnly.FromDateTime(o.OrderDate) == day),
                 }),
+                // GroupBy puts the rows with the same Path together, so we can add up each page's views.
                 topPages = views.GroupBy(v => v.Path)
                     .Select(g => new { path = g.Key, views = g.Sum(v => v.Views) })
                     .OrderByDescending(p => p.views).Take(15),
@@ -216,6 +241,7 @@ namespace BacchusShipping.Controllers
             _clock = clock;
         }
 
+        /// <summary>Adds one view to today's counter for a page. POST /api/analytics/pageview</summary>
         [EnableRateLimiting("analytics")]
         [HttpPost("pageview")]
         public async Task<IActionResult> PageView(PageViewRequest request)
@@ -229,6 +255,7 @@ namespace BacchusShipping.Controllers
             // Product pages are counted together with their id; anything longer is cut.
             var path = request.Path.Length > 200 ? request.Path[..200] : request.Path;
             var day = DateOnly.FromDateTime(_clock.GetLocalNow().DateTime);
+            // Is there already a counter row for this page today? Then add one; otherwise start a new row at 1.
             var row = await _context.PageViews.FirstOrDefaultAsync(v => v.Day == day && v.Path == path);
             if (row == null)
             {
@@ -252,9 +279,14 @@ namespace BacchusShipping.Controllers
     }
 
     /// <summary>sitemap.xml and robots.txt, built from the live catalogue and the configured site address.</summary>
+    /// <remarks>
+    /// Search engines (like Google) read these two files:
+    /// sitemap.xml lists the pages worth indexing, robots.txt lists the pages they should stay out of.
+    /// </remarks>
     [ApiController]
     public class SeoController : ControllerBase
     {
+        // Pages anyone can see without logging in.
         private static readonly string[] PublicPages =
             { "/", "/shop", "/products", "/campaigns", "/register", "/login", "/privacy", "/terms" };
 
@@ -267,13 +299,18 @@ namespace BacchusShipping.Controllers
             _shop = shop.Value;
         }
 
+        // The site's address without a "/" at the end, so we can add paths like "/shop".
         private string BaseUrl => _shop.BaseUrl.TrimEnd('/');
 
+        /// <summary>The sitemap: every public page and every product page.</summary>
+        // A route starting with "/" ignores the controller's own route, so this answers /sitemap.xml directly.
+        // [ResponseCache(Duration = 3600)]: browsers and caches may keep the answer for an hour.
         [HttpGet("/sitemap.xml")]
         [ResponseCache(Duration = 3600)]
         public async Task<IActionResult> Sitemap()
         {
             var products = await _context.Products.Where(p => p.IsActive).OrderBy(p => p.Id).Select(p => p.Id).ToListAsync();
+            // StringBuilder builds a long text piece by piece, faster than joining many strings with "+".
             var xml = new StringBuilder();
             xml.AppendLine("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
             xml.AppendLine("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">");
@@ -289,6 +326,7 @@ namespace BacchusShipping.Controllers
             return Content(xml.ToString(), "application/xml", Encoding.UTF8);
         }
 
+        /// <summary>robots.txt: allow everything except the API and the private pages.</summary>
         [HttpGet("/robots.txt")]
         [ResponseCache(Duration = 3600)]
         public IActionResult Robots()

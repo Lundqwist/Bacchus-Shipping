@@ -23,9 +23,18 @@ import { card, ErrorBox, Field, PageHeading, primaryButton, secondaryButton, Sta
 import { locale, pick, t } from '../i18n';
 import { usePageMeta } from '../site';
 
+// The admin page (/admin), with five tabs: orders, users and roles, campaigns, delivery zones and analytics.
+// Each tab is its own small component below; the Admin component at the bottom switches between them.
+
 const ROLES: Role[] = ['Customer', 'Distributor', 'Driver', 'Admin'];
+// Every order status, taken from the keys of statusLabel in api.ts.
 const STATUSES = Object.keys(statusLabel) as OrderStatus[];
 
+/**
+ * A small home-made hook: loads data once with the given function and gives back
+ * the data, any error, and a "load" function to fetch again after a change.
+ * <T> is the kind of data, e.g. useLoad<User[]>(api.adminUsers).
+ */
 function useLoad<T>(loader: () => Promise<T>) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState('');
@@ -37,7 +46,9 @@ function useLoad<T>(loader: () => Promise<T>) {
   return { data, error, setError, load };
 }
 
+/** Users and roles: a table of every user, with a list to change each one's role. */
 const UsersTab: React.FC = () => {
+  // "user: me" renames the field: the logged-in admin is called "me" here.
   const { user: me } = useAuth();
   const { data: users, error, setError, load } = useLoad<User[]>(api.adminUsers);
   const [message, setMessage] = useState('');
@@ -77,6 +88,7 @@ const UsersTab: React.FC = () => {
                   <label className="sr-only" htmlFor={`role-${u.id}`}>
                     {t('Role of {name}', { name: u.username })}
                   </label>
+                  {/* An admin can't change their own role (so they can't lock themselves out). */}
                   <select id={`role-${u.id}`} value={u.role} disabled={u.id === me?.id} onChange={(e) => change(u, e.target.value as Role)}
                     className="rounded-md border border-slate-400 px-2 py-1">
                     {ROLES.map((r) => (
@@ -95,17 +107,22 @@ const UsersTab: React.FC = () => {
   );
 };
 
+/** Orders: every order (optionally one status only); click one to see its details, or change its status. */
 const OrdersTab: React.FC = () => {
+  // The status filter; '' = all orders.
   const [status, setStatus] = useState('');
   const [orders, setOrders] = useState<Order[] | null>(null);
+  // The id of the order whose details are open, or null.
   const [open, setOpen] = useState<number | null>(null);
   const [error, setError] = useState('');
 
+  // Load again whenever the status filter changes.
   const load = useCallback(() => {
     api.adminOrders(status || undefined).then(setOrders).catch((e: Error) => setError(e.message));
   }, [status]);
   useEffect(load, [load]);
 
+  // Change an order's status. Cancelling asks "are you sure?" first.
   const change = async (o: Order, next: OrderStatus) => {
     if (next === 'Cancelled' && !window.confirm(t('Cancel order #{id}? Its stock goes back on the shelf.', { id: o.id }))) return;
     setError('');
@@ -168,15 +185,19 @@ const OrdersTab: React.FC = () => {
   );
 };
 
+// A date-time input wants "2026-12-01T10:00": the first 16 characters of the server's date text.
 const toLocalInput = (iso: string) => iso.slice(0, 16);
 
+/** Campaigns: list, add, edit and delete offers (past ones included). */
 const CampaignsTab: React.FC = () => {
   const { data: campaigns, error, setError, load } = useLoad<Campaign[]>(() => api.getCampaigns(true));
+  // The empty "new campaign" form.
   const blank: CampaignInput = { name: '', nameSv: '', description: '', descriptionSv: '', discount: 10, startDate: '', endDate: '' };
   const [editing, setEditing] = useState<Campaign | 'new' | null>(null);
   const [form, setForm] = useState<CampaignInput>(blank);
   const [errors, setErrors] = useState<Partial<Record<keyof CampaignInput, string>>>({});
 
+  // Opens the form, empty for a new campaign or filled in with an existing one.
   const edit = (c: Campaign | 'new') => {
     setEditing(c);
     setErrors({});
@@ -199,6 +220,7 @@ const CampaignsTab: React.FC = () => {
     if (!(form.discount >= 0.5 && form.discount <= 90)) found.discount = t('0.5–90 %.');
     if (!form.startDate) found.startDate = t('Required.');
     if (!form.endDate) found.endDate = t('Required.');
+    // Dates in this format can be compared as text: "2026-12-24..." > "2026-12-01...".
     else if (form.startDate && form.endDate <= form.startDate) found.endDate = t('Must be after the start.');
     setErrors(found);
     if (Object.keys(found).length) return;
@@ -281,6 +303,7 @@ const CampaignsTab: React.FC = () => {
   );
 };
 
+/** Delivery zones: list, add, edit and delete zones. Works like the campaigns tab. */
 const ZonesTab: React.FC = () => {
   const { data: zones, error, setError, load } = useLoad<DeliveryZone[]>(api.getZones);
   const blank: ZoneInput = { name: '', nameSv: '', postalCodePrefix: '', deliveryFee: 49, minOrderAmount: 250 };
@@ -374,10 +397,12 @@ const ZonesTab: React.FC = () => {
   );
 };
 
+/** Analytics: totals, a simple bar chart of page views per day, and the most visited pages. */
 const AnalyticsTab: React.FC = () => {
   const { data, error } = useLoad<Analytics>(api.analytics);
   if (error) return <ErrorBox message={error} />;
   if (!data) return <p className="text-slate-700">{t('Loading')}…</p>;
+  // The busiest day's views; every bar's height is a percentage of this. (At least 1, to avoid dividing by 0.)
   const max = Math.max(1, ...data.byDay.map((d) => d.views));
   return (
     <div className="space-y-6">
@@ -387,6 +412,7 @@ const AnalyticsTab: React.FC = () => {
           to: formatDate(data.to),
         })}
       </p>
+      {/* Three number tiles, built from a list of [label, value] pairs. */}
       <dl className="grid gap-4 sm:grid-cols-3">
         {[
           [t('Page views'), data.totalViews.toLocaleString(locale())],
@@ -403,6 +429,8 @@ const AnalyticsTab: React.FC = () => {
         <h2 id="views-day" className="mb-3 font-semibold text-navy">
           {t('Page views per day')}
         </h2>
+        {/* The bar chart: one <div> per day, its height set as a percentage of the busiest day.
+            Hovering a bar shows its "title" with the numbers. */}
         <div className="flex h-40 items-end gap-1" role="img" aria-label={t('Page views per day; highest {max}.', { max })}>
           {data.byDay.map((d) => (
             <div key={d.day} className="flex-1 rounded-t bg-navy" style={{ height: `${(d.views / max) * 100}%`, minHeight: d.views ? 2 : 0 }}
@@ -430,9 +458,12 @@ const AnalyticsTab: React.FC = () => {
 };
 
 // Tab names are translated with t() when shown.
+// "as const" makes the values fixed, so TypeScript knows the exact tab names.
 const TABS = { orders: 'Orders', users: 'Users and roles', campaigns: 'Campaigns', zones: 'Delivery zones', analytics: 'Analytics' } as const;
+// Tab = 'orders' | 'users' | 'campaigns' | 'zones' | 'analytics' (the keys of TABS).
 type Tab = keyof typeof TABS;
 
+/** The page itself: a row of tab buttons and the open tab under them. */
 const Admin: React.FC = () => {
   usePageMeta({ title: t('Admin'), description: t('Bacchus Shipping administration.'), noindex: true });
   const [tab, setTab] = useState<Tab>('orders');
@@ -447,6 +478,7 @@ const Admin: React.FC = () => {
           </button>
         ))}
       </div>
+      {/* Only the chosen tab is drawn. */}
       <div role="tabpanel">
         {tab === 'orders' && <OrdersTab />}
         {tab === 'users' && <UsersTab />}

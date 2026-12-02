@@ -4,10 +4,14 @@ import { card, primaryButton, textLink } from '../components/ui';
 import { useLanguage } from '../i18n';
 import { useMinimumAge, usePageMeta } from '../site';
 
+// The terms of sale page (/terms): the full text in English and in Swedish.
+
+// Shared CSS classes for the headings and bullet lists below.
 const h2 = 'font-serif text-xl font-bold text-navy';
 const list = 'list-disc space-y-1 pl-6';
 
 // A legal text reads better written whole in each language than pieced together from translated sentences.
+// The minimum age comes from the server, so it is passed in as a prop ({minimumAge} in the text).
 const English: React.FC<{ minimumAge: number }> = ({ minimumAge }) => (
   <>
     <h1 className="font-serif text-3xl font-bold text-navy">Terms of sale</h1>
@@ -123,6 +127,7 @@ const Swedish: React.FC<{ minimumAge: number }> = ({ minimumAge }) => (
   </>
 );
 
+/** The page itself: picks the English or Swedish text. */
 const Terms: React.FC = () => {
   const { lang } = useLanguage();
   usePageMeta(

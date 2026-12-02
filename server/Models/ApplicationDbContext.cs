@@ -3,13 +3,22 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BacchusShipping
 {
+    /// <summary>
+    /// The connection between the C# code and the database, using Entity Framework Core (EF Core).
+    /// Each <see cref="DbSet{T}"/> property below is one table. You read and write rows with normal C#
+    /// (for example <c>_context.Products.Where(p => p.IsActive)</c>), and EF Core writes the SQL for you.
+    /// </summary>
+    /// <remarks>": DbContext" means this class inherits (gets all the features of) EF Core's DbContext class.</remarks>
     public class ApplicationDbContext : DbContext
     {
+        // The options (which database, which connection string) are set in Startup.ConfigureServices.
+        // ": base(options)" passes them on to the DbContext class we inherit from.
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
             : base(options)
         {
         }
 
+        // The tables.
         public DbSet<User> Users { get; set; }
         public DbSet<Category> Categories { get; set; }
         public DbSet<Product> Products { get; set; }
@@ -22,11 +31,16 @@ namespace BacchusShipping
         public DbSet<Delivery> Deliveries { get; set; }
         public DbSet<PageView> PageViews { get; set; }
 
+        /// <summary>
+        /// Extra rules for the tables that the attributes in Entities.cs cannot express.
+        /// EF Core reads this when creating migrations, so a change here needs a new migration.
+        /// </summary>
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
             // Money values: avoid silent truncation of decimals.
+            // HasPrecision(18, 2) = up to 18 digits in total, 2 of them after the decimal point (e.g. 12345.67).
             modelBuilder.Entity<Product>().Property(p => p.Price).HasPrecision(18, 2);
             modelBuilder.Entity<Product>().Property(p => p.AlcoholPercent).HasPrecision(4, 1);
             modelBuilder.Entity<CartItem>().Property(c => c.Price).HasPrecision(18, 2);
@@ -38,10 +52,16 @@ namespace BacchusShipping
             modelBuilder.Entity<Order>().Property(o => o.Total).HasPrecision(18, 2);
             modelBuilder.Entity<OrderItem>().Property(i => i.UnitPrice).HasPrecision(18, 2);
 
+            // Indexes make searching a column fast. "IsUnique" also forbids two rows with the same value
+            // (so two users can never have the same username, and there is one PageView row per day and page).
             modelBuilder.Entity<User>().HasIndex(u => u.Username).IsUnique();
             modelBuilder.Entity<User>().HasIndex(u => u.Email);
             modelBuilder.Entity<PageView>().HasIndex(p => new { p.Day, p.Path }).IsUnique();
 
+            // Relationships between tables, and what happens to linked rows when a row is deleted:
+            //   Cascade  = delete the linked rows too (deleting an order deletes its order lines)
+            //   Restrict = refuse to delete while linked rows exist (a product that is in an order can't be deleted)
+            //   SetNull  = keep the linked rows but clear the link (deleting a campaign keeps its orders)
             // SQL Server refuses two cascade paths from Users to Orders (direct and via Addresses),
             // so orders and deliveries are never deleted by cascading from a user.
             modelBuilder.Entity<Order>().HasOne(o => o.User).WithMany().HasForeignKey(o => o.UserId).OnDelete(DeleteBehavior.Restrict);
@@ -49,6 +69,7 @@ namespace BacchusShipping
             modelBuilder.Entity<Order>().HasOne(o => o.Campaign).WithMany().HasForeignKey(o => o.CampaignId).OnDelete(DeleteBehavior.SetNull);
             modelBuilder.Entity<Order>().HasMany(o => o.Items).WithOne(i => i.Order).HasForeignKey(i => i.OrderId).OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<Order>().HasOne(o => o.Delivery).WithOne(d => d.Order).HasForeignKey<Delivery>(d => d.OrderId).OnDelete(DeleteBehavior.Cascade);
+            // An order has at most one delivery.
             modelBuilder.Entity<Delivery>().HasIndex(d => d.OrderId).IsUnique();
             modelBuilder.Entity<Delivery>().HasOne(d => d.Driver).WithMany().HasForeignKey(d => d.DriverId).OnDelete(DeleteBehavior.Restrict);
             modelBuilder.Entity<OrderItem>().HasOne(i => i.Product).WithMany().HasForeignKey(i => i.ProductId).OnDelete(DeleteBehavior.Restrict);
@@ -58,6 +79,7 @@ namespace BacchusShipping
             modelBuilder.Entity<CartItem>().HasOne(c => c.User).WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<CartItem>().HasOne(c => c.Product).WithMany().HasForeignKey(c => c.ProductId).OnDelete(DeleteBehavior.Cascade);
 
+            // Fill the tables with the starting data (categories, drinks, zones, campaigns). See SeedData.cs.
             SeedData.Apply(modelBuilder);
         }
     }

@@ -1,3 +1,6 @@
+// Tests for OrderService: checkout, cancelling, reordering and the whole delivery flow.
+// Instead of SQL Server they use EF Core's "in-memory database": a pretend database that lives only
+// in memory while the test runs, so the tests are fast and need nothing installed.
 using BacchusShipping.Models;
 using BacchusShipping.Services;
 using Microsoft.EntityFrameworkCore;
@@ -5,10 +8,15 @@ using Microsoft.EntityFrameworkCore;
 namespace BacchusShipping.Tests;
 
 /// <summary>A clock stuck at one moment, in UTC so local time = UTC.</summary>
+/// <remarks>
+/// OrderService asks a TimeProvider for the time. Giving it this fake clock lets the tests choose
+/// "now" (for example a day when a campaign is running). "sealed" = no class can inherit from it.
+/// </remarks>
 internal sealed class FixedClock : TimeProvider
 {
     private readonly DateTimeOffset _now;
     public FixedClock(DateTime now) => _now = new DateTimeOffset(now, TimeSpan.Zero);
+    // "override" replaces the normal behaviour of TimeProvider with our fixed time.
     public override DateTimeOffset GetUtcNow() => _now;
     public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
 }
@@ -26,8 +34,11 @@ public class OrderServiceTests
     private readonly User _driver;
     private readonly Address _address;
 
+    // xUnit creates a new instance of this class for EVERY test, so this constructor runs before each test
+    // and every test starts with its own fresh database.
     public OrderServiceTests()
     {
+        // A new database name (a random Guid) for every test, so tests never see each other's data.
         var options = new DbContextOptionsBuilder<ApplicationDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
             .Options;
@@ -39,10 +50,12 @@ public class OrderServiceTests
         foreach (var madeUp in _db.Products.Where(p => p.Id < 6000)) madeUp.IsActive = true;
         _db.SaveChanges();
 
+        // A customer (born 1995, old enough) and a driver.
         _customer = new User { Username = "anna", Email = "anna@example.test", PasswordHash = "x", Role = Roles.Customer, DateOfBirth = new DateOnly(1995, 5, 5) };
         _driver = new User { Username = "dan", Email = "dan@example.test", PasswordHash = "x", Role = Roles.Driver, DateOfBirth = new DateOnly(1990, 1, 1) };
         _db.Users.AddRange(_customer, _driver);
         _db.SaveChanges();
+        // The customer's address in zone 1 (Stockholm inner city: 49 kr fee, 250 kr minimum).
         _address = new Address { UserId = _customer.Id, DeliveryZoneId = 1, Street = "Lantern Lane 7", PostalCode = "114 35", City = "Stockholm" };
         _db.Addresses.Add(_address);
         _db.SaveChanges();
@@ -50,6 +63,7 @@ public class OrderServiceTests
         _orders = new OrderService(_db, new FixedClock(Now));
     }
 
+    // Helper: puts a product in the test customer's cart.
     private void AddToCart(int productId, int quantity)
     {
         var product = _db.Products.Find(productId)!;
@@ -57,19 +71,27 @@ public class OrderServiceTests
         _db.SaveChanges();
     }
 
+    // Helper: a checkout form with sensible defaults; a test can change the slot or the age box.
+    // "slot ?? Slot" = use the given slot, or the default one if none was given.
     private CheckoutRequest Checkout(DateTime? slot = null, bool confirmAge = true) =>
         new() { AddressId = _address.Id, RequestedDeliveryTime = slot ?? Slot, ConfirmAge = confirmAge };
 
+    // Helper: reads a product's stock straight from the database.
+    // AsNoTracking() makes sure we get the saved value, not a copy EF Core is holding in memory.
     private int Stock(int productId) => _db.Products.AsNoTracking().Single(p => p.Id == productId).Stock;
 
+    // "async Task" tests can use "await" to call OrderService's async methods.
     [Fact]
     public async Task Placing_an_order_saves_totals_takes_stock_and_empties_the_cart()
     {
+        // Arrange: set up the situation.
         AddToCart(2001, 2); // 2 x 159 kr Bordeaux = 318 kr
         var stockBefore = Stock(2001);
 
+        // Act: do the thing being tested.
         var order = await _orders.PlaceOrder(_customer.Id, Checkout(), MinimumAge);
 
+        // Assert: check the result.
         Assert.Equal(318m, order.Subtotal);
         Assert.Equal(49m, order.DeliveryFee);
         Assert.Equal(318m - 31.80m + 49m, order.Total); // 10 % Christmas Cheer
@@ -91,6 +113,7 @@ public class OrderServiceTests
         Assert.Equal(159m, order.Items.Single().UnitPrice);
     }
 
+    // Assert.ThrowsAsync checks that the call throws a ShopException, and gives us the exception to inspect.
     [Fact]
     public async Task Order_below_the_zone_minimum_is_refused()
     {
@@ -119,6 +142,7 @@ public class OrderServiceTests
     [Fact]
     public async Task Under_age_customer_cannot_order()
     {
+        // Born 2007: 19 years old on 1 Dec 2026.
         var teen = new User { Username = "teen", Email = "t@example.test", PasswordHash = "x", DateOfBirth = new DateOnly(2007, 1, 1) };
         _db.Users.Add(teen);
         _db.SaveChanges();
@@ -131,6 +155,7 @@ public class OrderServiceTests
     {
         AddToCart(2001, 2);
         await Assert.ThrowsAsync<ShopException>(() => _orders.PlaceOrder(_customer.Id, Checkout(confirmAge: false), MinimumAge));
+        // 08:30 is not a delivery window (and is too soon anyway).
         await Assert.ThrowsAsync<ShopException>(() => _orders.PlaceOrder(_customer.Id, Checkout(slot: Now.AddMinutes(30)), MinimumAge));
     }
 
@@ -157,6 +182,7 @@ public class OrderServiceTests
         Assert.Equal(OrderStatus.Cancelled, _db.Orders.Find(order.Id)!.Status);
     }
 
+    // Walks an order through every step: placed → preparing → assigned → picked up → delivered.
     [Fact]
     public async Task Full_delivery_flow_requires_an_id_check()
     {
@@ -170,6 +196,7 @@ public class OrderServiceTests
         await _orders.PickUp(_driver.Id, delivery.Id);
         Assert.Equal(OrderStatus.OutForDelivery, _db.Orders.Find(order.Id)!.Status);
 
+        // Without an ID check the order can't be handed over.
         await Assert.ThrowsAsync<ShopException>(() => _orders.Deliver(_driver.Id, delivery.Id, idChecked: false));
         await _orders.Deliver(_driver.Id, delivery.Id, idChecked: true);
 
@@ -202,6 +229,7 @@ public class OrderServiceTests
         await _orders.Prepare(order.Id);
         var delivery = await _orders.AssignDriver(order.Id, _driver.Id);
 
+        // The customer (not the driver) tries to pick it up: "not found".
         var error = await Assert.ThrowsAsync<ShopException>(() => _orders.PickUp(_customer.Id, delivery.Id));
         Assert.Equal(404, error.StatusCode);
     }
@@ -221,6 +249,7 @@ public class OrderServiceTests
     {
         AddToCart(2001, 2);
         var order = await _orders.PlaceOrder(_customer.Id, Checkout(), MinimumAge);
+        // Hide the product after the order was placed.
         var product = _db.Products.Find(2001)!;
         product.IsActive = false;
         _db.SaveChanges();

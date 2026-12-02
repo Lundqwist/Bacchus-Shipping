@@ -6,15 +6,18 @@ import { card, ErrorBox, Field, PageHeading, primaryButton, RoleBadge, SuccessBo
 import { pick, t } from '../i18n';
 import { usePageMeta } from '../site';
 
+// The profile page (/profile): change email and phone, and manage delivery addresses.
 const Profile: React.FC = () => {
   usePageMeta({ title: t('Profile and addresses'), description: t('Your Bacchus Shipping account.'), noindex: true });
   const { user, setUser } = useAuth();
+  // The form starts with the user's current values.
   const [email, setEmail] = useState(user?.email ?? '');
   const [phone, setPhone] = useState(user?.phone ?? '');
   const [errors, setErrors] = useState<{ email?: string; phone?: string }>({});
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [addresses, setAddresses] = useState<Address[]>([]);
+  // Which address form is open: an existing address being changed, 'new' for a new one, or null for none.
   const [editing, setEditing] = useState<Address | 'new' | null>(null);
 
   const loadAddresses = useCallback(() => {
@@ -22,8 +25,10 @@ const Profile: React.FC = () => {
   }, []);
   useEffect(loadAddresses, [loadAddresses]);
 
+  // RequireAuth (in App.tsx) makes sure there is a user; this just keeps TypeScript happy.
   if (!user) return null;
 
+  // Saves email and phone, then updates the shared user so the rest of the app sees the change.
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     const found: typeof errors = {};
@@ -82,6 +87,7 @@ const Profile: React.FC = () => {
         <ul className="mt-4 space-y-3">
           {addresses.map((a) => (
             <li key={a.id} className="rounded-md border border-slate-300 p-3">
+              {/* Show the edit form in place of the address that is being changed. */}
               {editing !== 'new' && editing?.id === a.id ? (
                 <AddressForm initial={a} primary={false} onSaved={() => { setEditing(null); loadAddresses(); }} onCancel={() => setEditing(null)} />
               ) : (

@@ -6,7 +6,9 @@ import { inputClass, Loading, PageHeading } from '../components/ui';
 import { pick, t } from '../i18n';
 import { usePageMeta } from '../site';
 
-// Labels are translated with t() when shown.
+// The drinks list (/products) with category tabs, search, price/alcohol filters and sorting.
+
+// The sort choices. "value" is what the API understands; labels are translated with t() when shown.
 const SORTS = [
   { value: 'name', label: 'Name A–Z' },
   { value: 'price-asc', label: 'Price, low to high' },
@@ -15,19 +17,24 @@ const SORTS = [
   { value: 'abv-desc', label: 'Alcohol, high to low' },
 ];
 
+// Turns text from the address into a number, or undefined if it is empty or not a number.
 const num = (value: string | null) => (value === null || value === '' || isNaN(Number(value)) ? undefined : Number(value));
 
 /** Catalogue. All filters live in the address bar, so a filtered list can be bookmarked or shared. */
+// For example: /products?category=2&maxPrice=200&sort=price-asc
 const Products: React.FC = () => {
+  // params = the filters in the address; setParams changes the address (and so the filters).
   const [params, setParams] = useSearchParams();
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  // What is typed in the search box. It only goes into the address when the search is sent.
   const [search, setSearch] = useState(params.get('q') ?? '');
   // Phones: the filters fold away behind a button so the drinks come first.
   const [showFilters, setShowFilters] = useState(false);
 
+  // The chosen category (if any) and its name in the current language.
   const categoryId = num(params.get('category'));
   const category = categories.find((c) => c.id === categoryId);
   const categoryName = category ? pick(category.name, category.nameSv) : '';
@@ -45,7 +52,10 @@ const Products: React.FC = () => {
     api.getCategories().then(setCategories).catch(() => undefined);
   }, []);
 
+  // Load the drinks whenever the filters in the address change.
   useEffect(() => {
+    // If the filters change again before this answer arrives, "cancelled" becomes true (see the clean-up
+    // at the end) and the old, out-of-date answer is ignored.
     let cancelled = false;
     setLoading(true);
     api
@@ -67,6 +77,7 @@ const Products: React.FC = () => {
     };
   }, [params, categoryId]);
 
+  // Changes one filter in the address (an empty value removes it). replace: don't fill the Back history.
   const update = (key: string, value: string | undefined) => {
     const next = new URLSearchParams(params);
     if (value === undefined || value === '') next.delete(key);
@@ -79,6 +90,7 @@ const Products: React.FC = () => {
     update('q', search.trim());
   };
 
+  // The CSS classes for a category tab: dark when it is the chosen one.
   const tab = (id?: number) =>
     `whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium ${
       categoryId === id ? 'bg-navy text-cream' : 'bg-white text-navy ring-1 ring-navy/20 hover:bg-cream-dark'
@@ -140,6 +152,8 @@ const Products: React.FC = () => {
           </button>
 
           <div id="more-filters" className={`space-y-5 ${showFilters ? '' : 'hidden'} lg:block`}>
+          {/* The number boxes use defaultValue (the browser keeps what is typed) and only update the
+              address when the box loses focus (onBlur), so the list doesn't reload on every key press. */}
           <fieldset>
             <legend className="text-sm font-medium text-slate-800">{t('Price (kr)')}</legend>
             <div className="mt-1 flex items-center gap-2">
@@ -183,6 +197,7 @@ const Products: React.FC = () => {
           </div>
         </aside>
 
+        {/* aria-live: screen readers announce it when the results change. */}
         <section aria-live="polite" aria-busy={loading}>
           {loading ? (
             <Loading what={t('Loading drinks')} />
@@ -197,6 +212,7 @@ const Products: React.FC = () => {
               </p>
               <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
                 {products.map((p, i) => (
+                  // The first three pictures load straight away; the rest wait until they are scrolled to.
                   <ProductCard key={p.id} product={p} priority={i < 3} />
                 ))}
               </div>

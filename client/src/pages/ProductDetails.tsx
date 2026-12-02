@@ -8,16 +8,20 @@ import { pick, t } from '../i18n';
 import { usePageMeta } from '../site';
 import NotFound from './NotFound';
 
+// One drink's own page (/products/12): photo, facts, price and "Add to cart".
 const ProductDetails: React.FC = () => {
   const { id } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [product, setProduct] = useState<Product | null>(null);
+  // True if the server said there is no such product: then the 404 page is shown.
   const [missing, setMissing] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [status, setStatus] = useState<'idle' | 'adding' | 'added'>('idle');
   const [error, setError] = useState('');
 
+  // The page title and search-engine description are built from the product once it has loaded.
+  // The social preview image uses the product photo, but not the old drawn SVG pictures.
   const description = product ? pick(product.description, product.descriptionSv) : '';
   usePageMeta({
     title: product ? product.name : t('Drink'),
@@ -32,6 +36,7 @@ const ProductDetails: React.FC = () => {
     image: product?.imageUrl.endsWith('.svg') ? undefined : product?.imageUrl,
   });
 
+  // Load the product, and again when the address changes to another product (a new id).
   useEffect(() => {
     setProduct(null);
     setMissing(false);
@@ -44,9 +49,11 @@ const ProductDetails: React.FC = () => {
   if (missing) return <NotFound />;
   if (!product) return <Loading what={t('Loading drink')} />;
 
+  // The most that can be chosen in the quantity list.
   const max = Math.min(product.stock, 100);
 
   const add = async () => {
+    // Not logged in: go to the login page first, and come back here afterwards.
     if (!user) {
       navigate(`/login?next=${encodeURIComponent(`/products/${product.id}`)}`);
       return;
@@ -64,6 +71,7 @@ const ProductDetails: React.FC = () => {
 
   return (
     <div>
+      {/* "Breadcrumb" trail: All drinks / Category, to go back up. */}
       <nav aria-label={t('Breadcrumb')} className="mb-4 text-sm text-slate-700">
         <Link to="/products" className={textLink}>
           {t('All drinks')}
@@ -89,6 +97,7 @@ const ProductDetails: React.FC = () => {
             {product.alcoholPercent > 0 ? t('{abv}% alcohol', { abv: abv(product.alcoholPercent) }) : t('Alcohol-free')}
           </p>
           <p className="mt-4 text-3xl font-bold text-navy">{formatPrice(product.price)}</p>
+          {/* Price per litre = price ÷ millilitres × 1000. */}
           <p className="text-sm text-slate-700">
             {t('{price} per litre', { price: formatPrice((product.price / product.volumeMl) * 1000) })}
           </p>
@@ -97,6 +106,7 @@ const ProductDetails: React.FC = () => {
           </p>
           <p className="mt-6 leading-relaxed text-slate-800">{description}</p>
 
+          {/* After adding: links to the cart. Before: the quantity list and the button. */}
           {status === 'added' ? (
             <div className="mt-8 space-y-3">
               <p role="status" className="font-medium text-green-800">
@@ -134,6 +144,7 @@ const ProductDetails: React.FC = () => {
           <p className="mt-6 text-sm text-slate-700">
             {t('Our driver checks ID on delivery. Please drink responsibly.')}
           </p>
+          {/* Credit for imported drinks: the licences require naming Open Food Facts and the photographer. */}
           {product.sourceUrl && (
             <p className="mt-6 border-t border-navy/10 pt-4 text-xs text-slate-700">
               {t('Product facts and photo')}

@@ -4,6 +4,7 @@ import { primaryButton, textLink } from '../components/ui';
 import { t } from '../i18n';
 import { usePageMeta } from '../site';
 
+// The "page not found" (404) page, shown for any address the app doesn't know (see the "*" route in App.tsx).
 const NotFound: React.FC = () => {
   usePageMeta({ title: t('Page not found'), description: t('This page does not exist at Bacchus Shipping.'), noindex: true });
   return (

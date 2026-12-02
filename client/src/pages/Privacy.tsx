@@ -4,10 +4,14 @@ import { card, primaryButton, textLink } from '../components/ui';
 import { useLanguage } from '../i18n';
 import { usePageMeta } from '../site';
 
+// The privacy policy page (/privacy): the full text in English and in Swedish.
+
+// Shared CSS classes for the headings and bullet lists below.
 const h2 = 'font-serif text-xl font-bold text-navy';
 const list = 'list-disc space-y-1 pl-6';
 
 // A legal text reads better written whole in each language than pieced together from translated sentences.
+// So there are two components, English and Swedish, and the page shows the one for the chosen language.
 const English: React.FC = () => (
   <>
     <h1 className="font-serif text-3xl font-bold text-navy">Privacy policy</h1>
@@ -146,6 +150,7 @@ const Swedish: React.FC = () => (
   </>
 );
 
+/** The page itself: picks the English or Swedish text. */
 const Privacy: React.FC = () => {
   const { lang } = useLanguage();
   usePageMeta(

@@ -1,4 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+﻿// EF Core MIGRATION, generated with "dotnet ef migrations add <Name>" (don't edit it by hand).
+// A migration is one step of changes to the database: Up() makes the change (create tables,
+// add columns, insert seed data), Down() undoes it. Program.cs applies all migrations at start-up
+// in Development, so the database always matches the C# classes in the Models folder.
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 

@@ -5,12 +5,17 @@ import { card, ErrorBox, Field, primaryButton, textLink, useSpamFields } from '.
 import { t } from '../i18n';
 import { safeNext, useMinimumAge, usePageMeta } from '../site';
 
+// The "create an account" page (/register).
+
+// One possible error message per form field. Partial<...> means every field is optional.
 type Errors = Partial<Record<'username' | 'email' | 'password' | 'confirm' | 'dateOfBirth' | 'phone' | 'acceptTerms', string>>;
 
 /** Whole years between a yyyy-mm-dd date and today. */
 export function ageFrom(dateOfBirth: string, today = new Date()): number {
+  // "1990-06-15" → [1990, 6, 15]
   const [y, m, d] = dateOfBirth.split('-').map(Number);
   let age = today.getFullYear() - y;
+  // One year less if this year's birthday hasn't come yet. (getMonth() counts from 0, hence the + 1.)
   if (today.getMonth() + 1 < m || (today.getMonth() + 1 === m && today.getDate() < d)) age--;
   return age;
 }
@@ -25,14 +30,18 @@ const Register: React.FC = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const { spam, honeypotField } = useSpamFields();
+  // All the form's fields in one object.
   const [form, setForm] = useState({ username: '', email: '', password: '', confirm: '', dateOfBirth: '', phone: '', acceptTerms: false });
   const [errors, setErrors] = useState<Errors>({});
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  // Updates one field when the user types. Checkboxes give true/false (checked), other inputs give text (value).
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
 
+  // Checks every field and returns the error messages. The same rules are checked again on the server.
+  // The /.../.test(text) parts are regular expressions (text patterns), e.g. "something@something.xx" for emails.
   const validate = (): Errors => {
     const found: Errors = {};
     if (!/^[a-zA-Z0-9_.-]{3,50}$/.test(form.username.trim()))
@@ -53,6 +62,7 @@ const Register: React.FC = () => {
     const found = validate();
     setErrors(found);
     if (Object.keys(found).length) {
+      // Move the keyboard focus to the first field with an error, so the user sees what to fix.
       document.getElementById(`f-${Object.keys(found)[0]}`)?.focus();
       return;
     }
@@ -75,6 +85,7 @@ const Register: React.FC = () => {
     }
   };
 
+  // The latest date of birth that is old enough (today minus the minimum age). The date picker won't go past it.
   const latestBirthday = new Date();
   latestBirthday.setFullYear(latestBirthday.getFullYear() - minimumAge);
 

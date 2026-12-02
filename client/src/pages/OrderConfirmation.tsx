@@ -6,12 +6,15 @@ import { card, ErrorBox, Loading, primaryButton, textLink } from '../components/
 import { t } from '../i18n';
 import { usePageMeta } from '../site';
 
+// The "thank you" page shown right after checkout (/orders/12/confirmation).
 const OrderConfirmation: React.FC = () => {
   usePageMeta({ title: t('Order confirmed'), description: t('Your Bacchus Shipping order is placed.'), noindex: true });
+  // useParams reads the ":id" part of the address (as text).
   const { id } = useParams();
   const [order, setOrder] = useState<Order | null>(null);
   const [error, setError] = useState('');
 
+  // Load the order; [id] = load again if the address changes to another order.
   useEffect(() => {
     api
       .getOrder(Number(id))
@@ -19,6 +22,7 @@ const OrderConfirmation: React.FC = () => {
       .catch((e: Error) => setError(e.message));
   }, [id]);
 
+  // "Early returns": show an error or "loading" first, and the real page only once the order is here.
   if (error) return <ErrorBox message={error} />;
   if (!order) return <Loading what={t('Loading your order')} />;
 

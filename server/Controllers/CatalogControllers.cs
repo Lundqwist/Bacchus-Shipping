@@ -1,3 +1,12 @@
+// The "catalogue" part of the API: categories, products, campaigns and delivery zones.
+// Anyone may read them; only staff or admins may change them.
+//
+// Common answers used below:
+//   Ok(x)        200 OK, with x as JSON
+//   NoContent()  204, it worked and there is nothing to send back
+//   BadRequest   400, the request was wrong
+//   NotFound     404, no such thing
+//   Conflict     409, it clashes with the current data
 using BacchusShipping.Models;
 using BacchusShipping.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -6,12 +15,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BacchusShipping.Controllers
 {
+    // "internal" = only code in this project can use it.
     internal static class SwedishField
     {
         /// <summary>An optional Swedish text: trimmed, or null when left empty (the English one is shown then).</summary>
         public static string Clean(string value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
     }
 
+    /// <summary>The drink categories. GET /api/categories</summary>
     [Route("api/[controller]")]
     [ApiController]
     public class CategoriesController : ControllerBase
@@ -23,11 +34,13 @@ namespace BacchusShipping.Controllers
             _context = context;
         }
 
+        // [HttpGet] with no text: answers GET /api/categories itself.
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Category>>> GetCategories() =>
             await _context.Categories.OrderBy(c => c.Id).ToListAsync();
     }
 
+    /// <summary>The drinks: listing, searching, and (for staff) adding, changing and removing them. /api/products</summary>
     [Route("api/[controller]")]
     [ApiController]
     public class ProductsController : ControllerBase
@@ -39,12 +52,17 @@ namespace BacchusShipping.Controllers
             _context = context;
         }
 
+        // True if the signed-in user is shop staff. "User" is the signed-in user, read from the login cookie.
         private bool IsStaff => User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Distributor);
 
         /// <summary>
         /// Catalogue with search and filters. Hidden (inactive) products are only listed for staff with all=true.
         /// sort: name (default), price-asc, price-desc, abv-asc, abv-desc.
         /// </summary>
+        /// <remarks>
+        /// The parameters come from the address's query string, for example
+        /// <c>/api/products?search=gin&amp;maxPrice=400&amp;sort=price-asc</c>. Each one has a default, so all are optional.
+        /// </remarks>
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Product>>> GetProducts(
             string search = null, int? categoryId = null,
@@ -52,6 +70,8 @@ namespace BacchusShipping.Controllers
             decimal? minAbv = null, decimal? maxAbv = null,
             bool inStockOnly = false, string sort = "name", bool all = false)
         {
+            // Build the database query step by step. Nothing is sent to the database
+            // until ToListAsync() at the end, so all the filters become one SQL query.
             var query = _context.Products.Include(p => p.Category).AsQueryable();
             if (!(all && IsStaff))
             {
@@ -59,10 +79,12 @@ namespace BacchusShipping.Controllers
             }
             if (!string.IsNullOrWhiteSpace(search))
             {
+                // Look for the search word in the name, brand or descriptions.
                 var term = search.Trim();
                 query = query.Where(p => p.Name.Contains(term) || (p.Brand != null && p.Brand.Contains(term)) || p.Description.Contains(term)
                     || (p.DescriptionSv != null && p.DescriptionSv.Contains(term)));
             }
+            // Each filter is only added if it was given.
             if (categoryId != null) query = query.Where(p => p.CategoryId == categoryId);
             if (minPrice != null) query = query.Where(p => p.Price >= minPrice);
             if (maxPrice != null) query = query.Where(p => p.Price <= maxPrice);
@@ -70,6 +92,7 @@ namespace BacchusShipping.Controllers
             if (maxAbv != null) query = query.Where(p => p.AlcoholPercent <= maxAbv);
             if (inStockOnly) query = query.Where(p => p.Stock > 0);
 
+            // A "switch expression": picks the sort order matching the "sort" text. "_" means "anything else".
             query = sort switch
             {
                 "price-asc" => query.OrderBy(p => p.Price).ThenBy(p => p.Name),
@@ -82,10 +105,13 @@ namespace BacchusShipping.Controllers
             return await query.ToListAsync();
         }
 
+        /// <summary>One product. GET /api/products/5</summary>
+        // "{id:int}" takes the number from the address and passes it in as the "id" parameter.
         [HttpGet("{id:int}")]
         public async Task<ActionResult<Product>> GetProduct(int id)
         {
             var product = await _context.Products.Include(p => p.Category).FirstOrDefaultAsync(p => p.Id == id);
+            // Hidden products are "not found" for customers.
             if (product == null || (!product.IsActive && !IsStaff))
             {
                 return NotFound(new { message = Text.T("Product not found.") });
@@ -94,6 +120,7 @@ namespace BacchusShipping.Controllers
             return product;
         }
 
+        // Copies the form fields onto a product (used both when adding and when changing one).
         private static void Copy(ProductRequest request, Product product)
         {
             product.CategoryId = request.CategoryId;
@@ -109,6 +136,7 @@ namespace BacchusShipping.Controllers
             product.IsActive = request.IsActive;
         }
 
+        /// <summary>Adds a new product (staff only). POST /api/products</summary>
         [Authorize(Roles = Roles.Staff)]
         [HttpPost]
         public async Task<ActionResult<Product>> PostProduct(ProductRequest request)
@@ -122,9 +150,11 @@ namespace BacchusShipping.Controllers
             Copy(request, product);
             _context.Products.Add(product);
             await _context.SaveChangesAsync();
+            // 201 Created, with the address of the new product and the product itself.
             return CreatedAtAction(nameof(GetProduct), new { id = product.Id }, product);
         }
 
+        /// <summary>Changes a product (staff only). PUT /api/products/5</summary>
         [Authorize(Roles = Roles.Staff)]
         [HttpPut("{id:int}")]
         public async Task<IActionResult> PutProduct(int id, ProductRequest request)
@@ -146,6 +176,7 @@ namespace BacchusShipping.Controllers
             }
             catch (DbUpdateConcurrencyException)
             {
+                // A customer placed an order (and changed the stock) while staff were editing.
                 return Conflict(new { message = Text.T("Stock changed because of a new order. Reload and try again.") });
             }
             return NoContent();
@@ -198,6 +229,7 @@ namespace BacchusShipping.Controllers
         }
     }
 
+    /// <summary>Campaigns (offers): anyone can see them, only admins can change them. /api/campaigns</summary>
     [Route("api/[controller]")]
     [ApiController]
     public class CampaignsController : ControllerBase
@@ -219,11 +251,13 @@ namespace BacchusShipping.Controllers
             var query = _context.Campaigns.AsQueryable();
             if (!(all && User.IsInRole(Roles.Admin)))
             {
+                // Leave out campaigns that have already ended.
                 query = query.Where(c => c.EndDate >= now);
             }
             return await query.OrderBy(c => c.StartDate).ToListAsync();
         }
 
+        /// <summary>One campaign. GET /api/campaigns/2</summary>
         [HttpGet("{id:int}")]
         public async Task<ActionResult<Campaign>> GetCampaign(int id)
         {
@@ -231,13 +265,16 @@ namespace BacchusShipping.Controllers
             return campaign == null ? NotFound(new { message = Text.T("Campaign not found.") }) : campaign;
         }
 
+        // A check the [attributes] can't do: the end date must come after the start date. Null = no problem.
         private static string Problem(CampaignRequest request) =>
             request.EndDate <= request.StartDate ? Text.T("The campaign must end after it starts.") : null;
 
+        /// <summary>Adds a campaign (admin only). POST /api/campaigns</summary>
         [Authorize(Roles = Roles.Admin)]
         [HttpPost]
         public async Task<ActionResult<Campaign>> PostCampaign(CampaignRequest request)
         {
+            // "is string problem": true if Problem(...) returned some text, which is then put in "problem".
             if (Problem(request) is string problem)
             {
                 return BadRequest(new { message = problem });
@@ -258,6 +295,7 @@ namespace BacchusShipping.Controllers
             return CreatedAtAction(nameof(GetCampaign), new { id = campaign.Id }, campaign);
         }
 
+        /// <summary>Changes a campaign (admin only). PUT /api/campaigns/2</summary>
         [Authorize(Roles = Roles.Admin)]
         [HttpPut("{id:int}")]
         public async Task<IActionResult> PutCampaign(int id, CampaignRequest request)
@@ -283,6 +321,7 @@ namespace BacchusShipping.Controllers
             return NoContent();
         }
 
+        /// <summary>Deletes a campaign (admin only). DELETE /api/campaigns/2</summary>
         [Authorize(Roles = Roles.Admin)]
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteCampaign(int id)
@@ -299,6 +338,7 @@ namespace BacchusShipping.Controllers
         }
     }
 
+    /// <summary>Delivery zones: anyone can see them and look up a postal code; only admins can change them. /api/deliveryzones</summary>
     [Route("api/[controller]")]
     [ApiController]
     public class DeliveryZonesController : ControllerBase
@@ -310,11 +350,13 @@ namespace BacchusShipping.Controllers
             _context = context;
         }
 
+        /// <summary>Every zone. GET /api/deliveryzones</summary>
         [HttpGet]
         public async Task<ActionResult<IEnumerable<DeliveryZone>>> GetZones() =>
             await _context.DeliveryZones.OrderBy(z => z.PostalCodePrefix).ToListAsync();
 
         /// <summary>Which zone (fee, minimum order) a postal code belongs to, if any.</summary>
+        /// <remarks>GET /api/deliveryzones/lookup?postalCode=11435</remarks>
         [HttpGet("lookup")]
         public async Task<IActionResult> Lookup(string postalCode)
         {
@@ -324,6 +366,7 @@ namespace BacchusShipping.Controllers
                 : Ok(zone);
         }
 
+        // Copies the form fields onto a zone.
         private static void Copy(DeliveryZoneRequest request, DeliveryZone zone)
         {
             zone.Name = request.Name.Trim();
@@ -333,6 +376,7 @@ namespace BacchusShipping.Controllers
             zone.MinOrderAmount = request.MinOrderAmount;
         }
 
+        /// <summary>Adds a zone (admin only). POST /api/deliveryzones</summary>
         [Authorize(Roles = Roles.Admin)]
         [HttpPost]
         public async Task<ActionResult<DeliveryZone>> PostZone(DeliveryZoneRequest request)
@@ -344,6 +388,7 @@ namespace BacchusShipping.Controllers
             return Ok(zone);
         }
 
+        /// <summary>Changes a zone (admin only). PUT /api/deliveryzones/1</summary>
         [Authorize(Roles = Roles.Admin)]
         [HttpPut("{id:int}")]
         public async Task<IActionResult> PutZone(int id, DeliveryZoneRequest request)
@@ -358,6 +403,7 @@ namespace BacchusShipping.Controllers
             return NoContent();
         }
 
+        /// <summary>Deletes a zone (admin only), unless customers have addresses in it. DELETE /api/deliveryzones/1</summary>
         [Authorize(Roles = Roles.Admin)]
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteZone(int id)

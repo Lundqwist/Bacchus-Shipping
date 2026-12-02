@@ -1,14 +1,20 @@
+/* The site's stylesheet. The three @tailwind lines are replaced by Tailwind's own CSS when the app is built:
+   base = a clean starting point for all elements, components = ready-made pieces, utilities = the short classes. */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* Our own additions to the base styles. */
 @layer base {
   html {
+    /* Stop phones from making text bigger on their own when turned sideways. */
     -webkit-text-size-adjust: 100%;
   }
   body {
+    /* @apply uses Tailwind classes inside CSS: cream background, dark text, smoother letters. */
     @apply bg-cream text-slate-900 antialiased;
   }
+  /* A clear gold outline around whatever has keyboard focus, for people who use the Tab key. */
   :focus-visible {
     outline: 3px solid #d4af37;
     outline-offset: 2px;

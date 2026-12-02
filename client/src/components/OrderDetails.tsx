@@ -4,9 +4,12 @@ import { t } from '../i18n';
 import { OrderProgress } from './ui';
 
 /** Items, totals, address and delivery progress of one order. */
+// Used on the customer's order pages and the staff/driver pages.
+// This component has no logic of its own, so it is written as "=> ( ... )": it just returns what to draw.
 const OrderDetails: React.FC<{ order: Order; showProgress?: boolean }> = ({ order, showProgress = true }) => (
   <div className="space-y-4">
     {showProgress && <OrderProgress status={order.status} />}
+    {/* Two columns on wider screens: delivery details on the left, prices on the right. */}
     <div className="grid gap-4 text-sm sm:grid-cols-2">
       <div>
         <p className="font-semibold text-navy">{t('Delivery')}</p>
@@ -24,6 +27,7 @@ const OrderDetails: React.FC<{ order: Order; showProgress?: boolean }> = ({ orde
           </p>
         )}
       </div>
+      {/* <dl> is a "description list": pairs of a term (<dt>) and its value (<dd>). */}
       <dl className="space-y-0.5 sm:text-right">
         <div className="flex justify-between sm:block">
           <dt className="inline">{t('Subtotal')} </dt>
@@ -45,6 +49,7 @@ const OrderDetails: React.FC<{ order: Order; showProgress?: boolean }> = ({ orde
         </div>
       </dl>
     </div>
+    {/* One row per drink in the order. */}
     <ul className="divide-y divide-cream-dark text-sm">
       {order.items.map((item) => (
         <li key={item.productId} className="flex items-center gap-3 py-2">

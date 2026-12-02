@@ -3,6 +3,9 @@ import { Link } from 'react-router-dom';
 import { t } from '../i18n';
 import { storage } from '../site';
 
+// The bar at the bottom of the page that explains which cookies the site uses.
+
+// Where we remember (in localStorage) that the visitor has clicked OK.
 const KEY = 'bacchus.cookieNotice';
 
 /**
@@ -10,14 +13,19 @@ const KEY = 'bacchus.cookieNotice';
  * which needs no consent under GDPR/ePrivacy. This notice just tells visitors so, once.
  */
 const CookieNotice: React.FC = () => {
+  // Show the notice unless it was seen before. The function form "() => ..." only runs once, at the start.
   const [visible, setVisible] = useState(() => storage.get(KEY) !== 'seen');
+  // Returning null draws nothing.
   if (!visible) return null;
 
+  // The OK button: remember the click and hide the notice.
   const dismiss = () => {
     storage.set(KEY, 'seen');
     setVisible(false);
   };
 
+  // role and aria-label help screen readers announce what this area is.
+  // "fixed inset-x-0 bottom-0" (Tailwind) pins the bar to the bottom of the screen.
   return (
     <div
       role="region"

@@ -6,6 +6,9 @@ import { card, goldButton, Loading, textLink } from '../components/ui';
 import { pick, t } from '../i18n';
 import { usePageMeta } from '../site';
 
+// The shop's start page (/shop): a welcome banner, the current offer, the categories and a few featured drinks.
+
+// The ids of the drinks shown under "Christmas favourites".
 const FEATURED = [1003, 2006, 4005, 2003];
 
 const Home: React.FC = () => {
@@ -21,6 +24,8 @@ const Home: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  // Load products, categories and campaigns at the same time. Promise.all waits until all three
+  // have answered, then gives their results in the same order: [products, categories, campaigns].
   useEffect(() => {
     Promise.all([api.getProducts(), api.getCategories(), api.getCampaigns()])
       .then(([p, c, k]) => {
@@ -32,8 +37,11 @@ const Home: React.FC = () => {
       .finally(() => setLoading(false));
   }, []);
 
+  // The campaigns that are on right now.
   const now = Date.now();
   const running = campaigns.filter((c) => new Date(c.startDate).getTime() <= now && now <= new Date(c.endDate).getTime());
+  // Look up each featured id in the loaded products, and drop the ones that weren't found.
+  // "(p): p is Product" tells TypeScript that after the filter no undefined values are left.
   const featured = FEATURED.map((id) => products.find((p) => p.id === id)).filter((p): p is Product => !!p);
 
   return (
@@ -49,6 +57,7 @@ const Home: React.FC = () => {
             {t('Browse all drinks')}
           </Link>
         </div>
+        {/* <picture> lets the browser pick the smaller WebP image if it supports it, otherwise the JPG. */}
         <picture>
           <source type="image/webp" srcSet="/images/storefront-800.webp" />
           <img
@@ -62,6 +71,7 @@ const Home: React.FC = () => {
         </picture>
       </section>
 
+      {/* The first running offer, if there is one. */}
       {running.length > 0 && (
         <section aria-labelledby="offers" className={`${card} flex flex-col gap-2 border-gold p-6 sm:flex-row sm:items-center sm:justify-between`}>
           <div>
@@ -85,6 +95,7 @@ const Home: React.FC = () => {
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-5">
           {categories.map((c) => (
             <li key={c.id}>
+              {/* Opens the drinks list already filtered to this category. */}
               <Link
                 to={`/products?category=${c.id}`}
                 className="block rounded-lg border border-cream-dark bg-white px-4 py-5 text-center font-serif text-lg font-semibold text-navy shadow-sm hover:border-gold hover:bg-cream-dark"
