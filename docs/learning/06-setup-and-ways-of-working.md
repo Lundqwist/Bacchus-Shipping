@@ -37,7 +37,7 @@ Code review spreads knowledge: if only one person understands the checkout, the 
 | Secrets | `client/.env` is committed on purpose and says why nothing secret may go there; real settings are env vars (README → Production build) | ✔ |
 | Branching | **Everything on `main`**, 8 commits, no pull requests | Feature branches + PRs, one approval each |
 | Commits | Few and very large (the comments commit `2a9434b` touched 73 files) | Many small commits, one idea each |
-| Roles | Bjarne: backend, Scrum Master; John: frontend, testing (README) | ✔, plus a Product Owner and the third member's role |
+| Roles | Kim: project manager; Bjarne: backend, Scrum Master; John: frontend, testing (README) | ✔, plus a Product Owner (often the person closest to the customer). Discuss: how do a project manager and a Scrum Master split the work? |
 | Licence | MIT, with a note that the Open Food Facts data keeps its own licence | ✔ |
 
 The honest lesson here: the project's *code* is in good shape, but its *history* doesn't show teamwork. For the

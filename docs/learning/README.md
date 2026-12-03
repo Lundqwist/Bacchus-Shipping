@@ -53,4 +53,4 @@ overlap: you go back to stage 2 every sprint, and the data model changes while y
 |---|---|---|
 | Bjarne Lundqwist | Backend, Scrum Master | |
 | John Young | Frontend, testing | |
-| _TODO: third team member_ | | |
+| Kim Lindberg | Project Manager | |
