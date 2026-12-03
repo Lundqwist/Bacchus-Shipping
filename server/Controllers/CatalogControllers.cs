@@ -205,6 +205,34 @@ namespace BacchusShipping.Controllers
             return NoContent();
         }
 
+        /// <summary>
+        /// Puts a product on or takes it off the "Christmas favourites" list on the shop's home page (admins only).
+        /// PUT /api/products/5/featured with { "featured": true }. Kept apart from PutProduct so distributors,
+        /// who may edit products, can't change the list.
+        /// </summary>
+        [Authorize(Roles = Roles.Admin)]
+        [HttpPut("{id:int}/featured")]
+        public async Task<IActionResult> SetFeatured(int id, FeaturedRequest request)
+        {
+            var product = await _context.Products.FindAsync(id);
+            if (product == null)
+            {
+                return NotFound(new { message = Text.T("Product not found.") });
+            }
+
+            product.IsFeatured = request.Featured;
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                // Stock is checked on every save of a product, so an order placed at the same moment stops this one.
+                return Conflict(new { message = Text.T("Stock changed because of a new order. Reload and try again.") });
+            }
+            return NoContent();
+        }
+
         /// <summary>Products that were ordered are kept for the order history and hidden instead.</summary>
         [Authorize(Roles = Roles.Admin)]
         [HttpDelete("{id:int}")]

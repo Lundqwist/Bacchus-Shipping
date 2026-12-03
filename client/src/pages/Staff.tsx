@@ -213,6 +213,18 @@ const ProductsTab: React.FC = () => {
     }
   };
 
+  // Puts a drink on or takes it off the "Christmas favourites" list on the shop's home page (admins only).
+  const toggleFavourite = async (p: Product) => {
+    setError('');
+    try {
+      await api.setFeatured(p.id, !p.isFeatured);
+      setMessage(p.isFeatured ? t('{name} is no longer a Christmas favourite.', { name: p.name }) : t('{name} is now a Christmas favourite.', { name: p.name }));
+      load();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+
   // While editing, show only the form instead of the table.
   if (editing) {
     return (
@@ -233,6 +245,9 @@ const ProductsTab: React.FC = () => {
   const shown = products.filter((p) => p.name.toLowerCase().includes(filter.toLowerCase()));
   // How many visible products are running low, for the warning above the table.
   const lowStock = products.filter((p) => p.isActive && p.stock < 10).length;
+  // Only admins may change the favourites (the server checks this too); staff only see them.
+  const isAdmin = user?.role === 'Admin';
+  const favourites = products.filter((p) => p.isFeatured && p.isActive).length;
 
   return (
     <div className="space-y-4">
@@ -247,6 +262,10 @@ const ProductsTab: React.FC = () => {
           {t('Add a product')}
         </button>
       </div>
+      <p className="text-sm text-slate-800">
+        {t("{n} visible drinks are Christmas favourites on the shop's home page.", { n: favourites })}{' '}
+        {isAdmin ? t('Click a star to add or remove one.') : t('Only an admin can change them.')}
+      </p>
       {lowStock > 0 && <p className="text-sm font-medium text-amber-900">{t('{n} products have fewer than 10 in stock.', { n: lowStock })}</p>}
       <SuccessBox message={message} />
       <ErrorBox message={error} />
@@ -259,6 +278,7 @@ const ProductsTab: React.FC = () => {
               <th className="p-3 text-right">{t('Price')}</th>
               <th className="p-3">{t('Stock')}</th>
               <th className="p-3">{t('Shop')}</th>
+              <th className="p-3">{t('Favourite')}</th>
               <th className="p-3">
                 <span className="sr-only">{t('Actions')}</span>
               </th>
@@ -274,12 +294,33 @@ const ProductsTab: React.FC = () => {
                   <StockCell product={p} onSaved={() => { setMessage(t('Stock of {name} updated.', { name: p.name })); load(); }} onError={setError} />
                 </td>
                 <td className="p-3">{p.isActive ? t('Visible') : t('Hidden')}</td>
+                <td className="p-3">
+                  {isAdmin ? (
+                    // aria-pressed tells screen readers this is an on/off button and whether it is on.
+                    <button
+                      type="button"
+                      aria-pressed={p.isFeatured}
+                      aria-label={t('Christmas favourite: {name}', { name: p.name })}
+                      title={p.isFeatured ? t('Remove from Christmas favourites') : t('Add to Christmas favourites')}
+                      onClick={() => toggleFavourite(p)}
+                      className={`text-xl leading-none ${p.isFeatured ? 'text-gold-dark' : 'text-slate-400 hover:text-gold-dark'}`}
+                    >
+                      {p.isFeatured ? '★' : '☆'}
+                    </button>
+                  ) : (
+                    p.isFeatured && (
+                      <span className="text-xl leading-none text-gold-dark" role="img" aria-label={t('Christmas favourite')}>
+                        ★
+                      </span>
+                    )
+                  )}
+                </td>
                 <td className="whitespace-nowrap p-3 text-right">
                   <button className={textLink} onClick={() => setEditing(p)}>
                     {t('Edit')}<span className="sr-only"> {p.name}</span>
                   </button>
                   {/* Only admins may delete products (the server checks this too). */}
-                  {user?.role === 'Admin' && (
+                  {isAdmin && (
                     <button className="ml-4 text-wine underline" onClick={() => remove(p)}>
                       {t('Delete')}<span className="sr-only"> {p.name}</span>
                     </button>

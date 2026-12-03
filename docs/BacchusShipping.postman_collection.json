@@ -434,6 +434,35 @@
           }
         },
         {
+          "name": "Set Christmas favourite (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/6054/featured",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "6054",
+                "featured"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"featured\": true\n}"
+            }
+          }
+        },
+        {
           "name": "Delete product (admin)",
           "request": {
             "method": "DELETE",

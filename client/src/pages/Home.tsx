@@ -8,9 +8,6 @@ import { usePageMeta } from '../site';
 
 // The shop's start page (/shop): a welcome banner, the current offer, the categories and a few featured drinks.
 
-// The ids of the drinks shown under "Christmas favourites".
-const FEATURED = [1003, 2006, 4005, 2003];
-
 const Home: React.FC = () => {
   usePageMeta({
     title: t('Wine, beer and spirits delivered'),
@@ -40,9 +37,8 @@ const Home: React.FC = () => {
   // The campaigns that are on right now.
   const now = Date.now();
   const running = campaigns.filter((c) => new Date(c.startDate).getTime() <= now && now <= new Date(c.endDate).getTime());
-  // Look up each featured id in the loaded products, and drop the ones that weren't found.
-  // "(p): p is Product" tells TypeScript that after the filter no undefined values are left.
-  const featured = FEATURED.map((id) => products.find((p) => p.id === id)).filter((p): p is Product => !!p);
+  // The drinks an admin has marked as favourites in the staff room (hidden drinks never reach the shop).
+  const featured = products.filter((p) => p.isFeatured);
 
   return (
     <div className="space-y-12">
@@ -107,22 +103,25 @@ const Home: React.FC = () => {
         </ul>
       </section>
 
-      <section aria-labelledby="featured">
-        <h2 id="featured" className="mb-4 font-serif text-2xl font-bold text-navy">
-          {t('Christmas favourites')}
-        </h2>
-        {loading ? (
-          <Loading what={t('Loading drinks')} />
-        ) : error ? (
-          <p className="text-red-700">{t('Could not load drinks: {error}', { error })}</p>
-        ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {featured.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
-        )}
-      </section>
+      {/* Left out when no drink is marked as a favourite (but shown while loading or on an error). */}
+      {(loading || error || featured.length > 0) && (
+        <section aria-labelledby="featured">
+          <h2 id="featured" className="mb-4 font-serif text-2xl font-bold text-navy">
+            {t('Christmas favourites')}
+          </h2>
+          {loading ? (
+            <Loading what={t('Loading drinks')} />
+          ) : error ? (
+            <p className="text-red-700">{t('Could not load drinks: {error}', { error })}</p>
+          ) : (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {featured.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 };

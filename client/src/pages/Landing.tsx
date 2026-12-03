@@ -32,14 +32,6 @@ const HOTSPOTS: Hotspot[] = [
     tip: { x: 660, y: 625 },
   },
   {
-    id: 'cart',
-    to: '/staff',
-    label: 'Distributors',
-    hint: 'The delivery man: sign in as a distributor to manage products, stock and orders',
-    points: ['346,346 478,344 496,420 556,436 562,622 470,624 400,600 346,560'],
-    tip: { x: 420, y: 320 },
-  },
-  {
     id: 'tree',
     to: '/campaigns',
     label: 'Christmas offers',
@@ -49,7 +41,7 @@ const HOTSPOTS: Hotspot[] = [
   },
 ];
 
-/** The shop front picture is the whole page: the door, the carts and the tree are links. */
+/** The shop front picture is the whole page: the door and the tree are links. */
 const Landing: React.FC = () => {
   usePageMeta({
     title: SITE_NAME,
@@ -151,7 +143,7 @@ const Landing: React.FC = () => {
           </svg>
         </div>
   
-        {/* On tall phone screens the picture is small, so the three ways in are also written out. */}
+        {/* On tall phone screens the picture is small, so the two ways in are also written out. */}
         {portrait && (
           <nav aria-label={t('Ways in')} className="flex shrink-0 flex-col gap-2 px-4 pb-8">
             {HOTSPOTS.map((spot) => (

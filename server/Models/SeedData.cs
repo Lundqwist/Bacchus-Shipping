@@ -182,10 +182,17 @@ namespace BacchusShipping.Models
         };
 
         /// <summary>
+        /// The drinks on the "Christmas favourites" list in a new database: Tuborg Julebryg, Christkindl Glühwein,
+        /// Moët &amp; Chandon Impérial and Aalborg Jubileums Akevitt. After that, admins change the list in the staff room.
+        /// </summary>
+        public static readonly int[] DefaultFavourites = { 6005, 6028, 6039, 6053 };
+
+        /// <summary>
         /// Real drinks imported once from Open Food Facts by scripts/import-openfoodfacts.py (ids 6001 and up).
         /// Names, brands, volumes, alcohol and photos are real; prices and stock are made up (demo prices in SEK).
         /// The file is embedded in the assembly, so migrations and tests see the same list.
         /// </summary>
+        // Static fields are set up in the order they are written, so DefaultFavourites must come before this line.
         public static readonly Product[] ImportedProducts = LoadImported();
 
         /// <summary>Reads the imported drinks from the JSON file that is built into the program.</summary>
@@ -198,7 +205,11 @@ namespace BacchusShipping.Models
             // Turn the JSON text into Product objects. Case-insensitive: "name" in JSON fills the Name property.
             var items = System.Text.Json.JsonSerializer.Deserialize<Product[]>(stream,
                 new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-            foreach (var p in items) p.IsActive = true;
+            foreach (var p in items)
+            {
+                p.IsActive = true;
+                p.IsFeatured = DefaultFavourites.Contains(p.Id);
+            }
             return items;
         }
 

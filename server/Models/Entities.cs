@@ -98,6 +98,9 @@ namespace BacchusShipping.Models
         // Hidden products (false) are not shown in the shop, but stay in the database for old orders.
         public bool IsActive { get; set; } = true;
 
+        /// <summary>Shown under "Christmas favourites" on the shop's home page. Only admins can change it.</summary>
+        public bool IsFeatured { get; set; }
+
         /// <summary>Maker or brand; null for the shop's own drinks.</summary>
         [StringLength(100)]
         public string Brand { get; set; }

@@ -13,17 +13,17 @@ with the page content on a see-through cream panel (60%, blurred behind) so the 
 | Click on | Goes to |
 |---|---|
 | The **door** | the shop, as a customer (after the age question) |
-| The **delivery carts** on the left | the staff room, for distributors (staff sign-in) |
 | The **Christmas tree** | the current campaigns |
 
-On tall phone screens the three ways in are also shown as buttons under the picture.
+On tall phone screens the two ways in are also shown as buttons under the picture. Staff sign in with the normal
+**Log in** link in the shop and land in the staff room.
 
 ## Screenshots
 
 | | |
 |---|---|
 | ![Landing page: the shop front picture](docs/screenshots/landing.jpg) | ![Shop home page](docs/screenshots/shop.jpg) |
-| **Landing page:** click the door, the delivery carts or the tree | **Shop:** offers, categories and featured drinks |
+| **Landing page:** click the door or the tree | **Shop:** offers, categories and featured drinks |
 | ![All drinks with filters](docs/screenshots/drinks.jpg) | ![A product page](docs/screenshots/product.jpg) |
 | **Drinks:** categories, search, price and alcohol filters | **Product:** real photo and facts from Open Food Facts |
 | ![Current and coming offers](docs/screenshots/offers.jpg) | ![Staff room with incoming orders](docs/screenshots/staff.jpg) |
@@ -72,9 +72,9 @@ product numbers and names.
   Cookie authentication with ASP.NET Core's `PasswordHasher` (no ASP.NET Identity), role-based `[Authorize]`, rate limiting,
   response compression, security headers.
 - **Client** (`client/`): React 18, TypeScript, React Router 6, Tailwind CSS 3, Create React App.
-- **Tests** (`tests/`): xUnit, EF Core InMemory: 51 tests for age checks, order totals, discounts, delivery zones and fees,
+- **Tests** (`tests/`): xUnit, EF Core InMemory: 56 tests for age checks, order totals, discounts, delivery zones and fees,
   time slots, stock, spam checks, the whole order → delivery flow and the imported drinks (complete, credited, alcohol
-  matching the category, every photo present).
+  matching the category, every photo present) and the Christmas favourites (only admins change them).
 - `docs/schema.dbml`: database diagram for dbdiagram.io. `docs/BacchusShipping.postman_collection.json`: every endpoint.
 
 ## Running it

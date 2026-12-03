@@ -33,6 +33,8 @@ export interface Product {
   volumeMl: number;
   stock: number;
   isActive: boolean;
+  /** On the "Christmas favourites" list on the shop's home page (admins change it with setFeatured). */
+  isFeatured: boolean;
   brand: string | null;
   barcode: string | null;
   /** Open Food Facts page the data and photo come from (credited on the product page). */
@@ -164,7 +166,8 @@ export interface RegisterData extends SpamFields {
 
 /** What staff can edit; barcode, source and photo credit come from the Open Food Facts import. */
 // Omit<T, 'a' | 'b'> = the type T without the fields a and b. Pick<T, ...> = only the listed fields.
-export type ProductInput = Omit<Product, 'id' | 'category' | 'barcode' | 'sourceUrl' | 'imageCredit'>;
+// isFeatured is left out too: only admins change it, with its own call (setFeatured).
+export type ProductInput = Omit<Product, 'id' | 'category' | 'barcode' | 'sourceUrl' | 'imageCredit' | 'isFeatured'>;
 export type CampaignInput = Omit<Campaign, 'id'>;
 export type ZoneInput = Omit<DeliveryZone, 'id'>;
 export type AddressInput = Pick<Address, 'street' | 'postalCode' | 'city' | 'instructions'>;
@@ -288,6 +291,7 @@ export const api = {
   createProduct: (data: ProductInput) => request<Product>('POST', '/api/products', data),
   updateProduct: (id: number, data: ProductInput) => request<void>('PUT', `/api/products/${id}`, data),
   setStock: (id: number, stock: number) => request<void>('PUT', `/api/products/${id}/stock`, { stock }),
+  setFeatured: (id: number, featured: boolean) => request<void>('PUT', `/api/products/${id}/featured`, { featured }),
   deleteProduct: (id: number) => request<{ message?: string } | undefined>('DELETE', `/api/products/${id}`),
 
   getCampaigns: (all = false) => request<Campaign[]>('GET', `/api/campaigns${query({ all: all || undefined })}`),

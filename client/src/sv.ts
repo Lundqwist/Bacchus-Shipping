@@ -69,9 +69,6 @@ const sv: Record<string, string> = {
   'Enter the shop': 'Gå in i butiken',
   'Step through the door to browse wines, beers and spirits as a customer':
     'Kliv in genom dörren och titta på vin, öl och sprit som kund',
-  'Distributors': 'Distributörer',
-  'The delivery man: sign in as a distributor to manage products, stock and orders':
-    'Budet: logga in som distributör för att sköta produkter, lager och beställningar',
   'Christmas offers': 'Julerbjudanden',
   'The Christmas tree: see the campaigns running now': 'Julgranen: se kampanjerna som pågår just nu',
 
@@ -387,6 +384,17 @@ const sv: Record<string, string> = {
   'Visible': 'Synlig',
   'Hidden': 'Dold',
   'Delete': 'Ta bort',
+  'Favourite': 'Favorit',
+  'Christmas favourite': 'Julfavorit',
+  'Christmas favourite: {name}': 'Julfavorit: {name}',
+  'Add to Christmas favourites': 'Lägg till bland julfavoriterna',
+  'Remove from Christmas favourites': 'Ta bort från julfavoriterna',
+  '{name} is now a Christmas favourite.': '{name} är nu en julfavorit.',
+  '{name} is no longer a Christmas favourite.': '{name} är inte längre en julfavorit.',
+  "{n} visible drinks are Christmas favourites on the shop's home page.":
+    '{n} synliga drycker är julfavoriter på butikens startsida.',
+  'Click a star to add or remove one.': 'Klicka på en stjärna för att lägga till eller ta bort en.',
+  'Only an admin can change them.': 'Bara en administratör kan ändra dem.',
   'Loading orders…': 'Laddar beställningar…',
   'No open orders. Time to restock the shelves!': 'Inga öppna beställningar. Dags att fylla på hyllorna!',
   'ordered {date}': 'beställd {date}',

@@ -166,6 +166,12 @@ namespace BacchusShipping.Models
         public int Stock { get; set; }
     }
 
+    /// <summary>Puts a product on or takes it off the "Christmas favourites" list (admins only).</summary>
+    public class FeaturedRequest
+    {
+        public bool Featured { get; set; }
+    }
+
     /// <summary>A new or changed campaign (offer), sent by an admin.</summary>
     public class CampaignRequest
     {
