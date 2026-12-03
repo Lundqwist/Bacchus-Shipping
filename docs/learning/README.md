@@ -1,58 +1,38 @@
-# Learning the project lifecycle from Bacchus Shipping
+# Learning the code of Bacchus Shipping
 
-Bacchus Shipping is (mostly) finished. This folder works **backwards** from the finished code to the stages a team
-would normally go through to get there: planning, design, coding, testing and launch. For each stage you learn
-**what** it is, **why** it matters and **how** it is done, and then you find the evidence of it in our own project.
+Bacchus Shipping is a full-stack web shop: a **React** client, an **ASP.NET Core** API and a **SQL Server Express**
+database. This folder takes the finished code apart, one technology at a time, and explains **what** each part is,
+**why** we used it and **how** it is used in our code.
 
-Be honest about one thing: the git history is short (a few large commits on 2026-12-01 and 2026-12-02), so many
-documents a real team would have written first, such as user stories and wireframes, were never written. Rebuilding
-them now is the exercise. Where something is missing, write it the way it *should* have looked before the code.
+## The topics
 
-## The stages
+Read them in this order: it follows the data from the database up to the browser, then tests and publishing.
 
-| # | Stage | Main question | Main output |
-|---|---|---|---|
-| 1 | [Idea and requirements](01-idea-and-requirements.md) | What problem, for whom, within which limits? | Project brief, requirements list (MoSCoW) |
-| 2 | [User stories and backlog](02-user-stories-and-backlog.md) | What can each kind of user do? | User stories with acceptance criteria, prioritised backlog |
-| 3 | [UX and visual design](03-ux-and-visual-design.md) | How will it look and feel? | User flows, wireframes, style guide |
-| 4 | [Data model](04-data-model.md) | What do we store, and how is it related? | ER diagram (`docs/schema.dbml`) |
-| 5 | [Architecture and API](05-architecture-and-api.md) | How are the parts built and connected? | Architecture diagram, endpoint list |
-| 6 | [Setup and ways of working](06-setup-and-ways-of-working.md) | How do three people work in one codebase? | Repo rules, branching, Definition of Done |
-| 7 | [Building in sprints](07-building-in-sprints.md) | In what order do we build, and how do we track it? | Sprint plan, working increments |
-| 8 | [Testing](08-testing.md) | How do we know it works? | Automated tests, manual test plan |
-| 9 | [Launch and deployment](09-launch-and-deployment.md) | Is it ready for real users? | Launch checklist, production build |
-| 10 | [Retrospective](10-retrospective.md) | What did we learn? | Retro notes, presentation |
+| # | Topic | Questions it answers |
+|---|---|---|
+| 1 | [The stack and one request](01-the-stack-and-one-request.md) | Which parts exist, why this stack, and what happens when someone clicks *Add to cart*? |
+| 2 | [SQL Server Express](02-sql-server-express.md) | Why SQL Server Express, how we connect, what the tables look like |
+| 3 | [Entity Framework Core](03-entity-framework-core.md) | Why an ORM, code-first entities, relationships, migrations, seed data, concurrency |
+| 4 | [ASP.NET Core Web API](04-aspnet-core-web-api.md) | Startup, dependency injection, the middleware pipeline, controllers, validation, errors |
+| 5 | [Services and business rules](05-services-and-business-rules.md) | Why rules live in services, `Rules.cs`, `OrderService`, a fake clock |
+| 6 | [Authentication and security](06-authentication-and-security.md) | Cookie sign-in, password hashing, claims and roles, rate limiting, security headers, HTTPS |
+| 7 | [React and TypeScript](07-react-and-typescript.md) | Components, hooks, routing, context, guards, `api.ts`, the dev proxy |
+| 8 | [Tailwind CSS](08-tailwind-css.md) | Why utility classes, our theme, responsive design, our own CSS |
+| 9 | [English and Swedish](09-english-and-swedish.md) | Translation in the client, the API and the database |
+| 10 | [Testing with xUnit](10-testing-with-xunit.md) | Facts and theories, the in-memory database, what is and isn't tested |
+| 11 | [Build and publish](11-build-and-publish.md) | Production build, one server for both, environments, caching, our Python scripts |
 
-Stages 1–5 are mostly **planning and design**, 6–8 mostly **coding**, 9–10 **finishing**. In real projects they
-overlap: you go back to stage 2 every sprint, and the data model changes while you build.
+Every topic has the same three parts:
 
-## How to work with this as a team of three
+- **What it is:** the technology in a few sentences.
+- **Why we used it:** the reasons, and what we could have used instead.
+- **How we use it:** the important code, with links to the files.
 
-**Tools (all free for three people):**
+## The board
 
-- **These Markdown files:** the "what, why, how" and your own notes. Edit them in pull requests so everyone reviews.
-- **GitHub Issues and Milestones:** one milestone per stage, one issue per exercise. The issues link back here.
-- **GitHub Projects board** ("Bacchus Shipping: learning the lifecycle"): columns *Todo → In progress → Review → Done*.
-- **Miro or Excalidraw:** whiteboard work (brainstorming, user flows, wireframes, the retro). Free Miro allows three
-  boards you can edit, so use them for *Requirements*, *Design* and *Retro*. Put a screenshot or link in the stage file.
-- **dbdiagram.io / draw.io / Mermaid:** diagrams. Mermaid diagrams are written as text in Markdown and GitHub draws them.
-
-**A rhythm that works:**
-
-1. Pick one stage per session (1–2 hours). Rotate the **stage owner** so each person leads three or four stages.
-2. Everyone reads the stage file first (10 min).
-3. Split the exercises in the stage's issues between the three of you, do them, then compare.
-4. The stage owner fills in **Our reflection** at the bottom of the file and opens a pull request; the other two review.
-5. Move the stage's issues to *Done* and close the milestone.
-
-**Every stage file has the same parts:** What · Why · How · In Bacchus Shipping · Your turn · Done when · Our reflection.
+[Bacchus Shipping: learning the code](https://github.com/users/Lundqwist/projects/5) has one card per topic. Assign
+yourself to the topics you read, and move the card *Todo → In Progress → Review → Done* as you go.
 
 ## Team
 
-We work as equals, with no fixed roles. Owning a stage only means leading that session and filling in its reflection.
-
-| Person | Stages owned here |
-|---|---|
-| Kim Lindberg | |
-| Bjarne Lundqwist | |
-| John Young | |
+Kim Lindberg, Bjarne Lundqwist and John Young: one school group, working as equals.
