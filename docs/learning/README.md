@@ -49,8 +49,10 @@ overlap: you go back to stage 2 every sprint, and the data model changes while y
 
 ## Team
 
-| Person | Role in the project | Stages owned here |
-|---|---|---|
-| Bjarne Lundqwist | Backend, Scrum Master | |
-| John Young | Frontend, testing | |
-| Kim Lindberg | Project Manager | |
+We work as equals, with no fixed roles. Owning a stage only means leading that session and filling in its reflection.
+
+| Person | Stages owned here |
+|---|---|
+| Kim Lindberg | |
+| Bjarne Lundqwist | |
+| John Young | |

@@ -3,8 +3,8 @@
 An online drinks shop with home delivery: wine, beer, cider, spirits and alcohol-free drinks, delivered in a two-hour
 window, with the customer's age checked three times (age gate, date of birth at registration, ID check by the driver).
 
-Group project (full-stack web application) by Kim Lindberg (project manager), Bjarne Lundqwist (backend, Scrum Master)
-and John Young (frontend, testing).
+Group project (full-stack web application) by Kim Lindberg, Bjarne Lundqwist and John Young, working as equals:
+all three plan, design, code and test.
 Built from our ECommerceWebsite template (ASP.NET Core Web API + React + SQL Server).
 
 The landing page is the shop front picture and nothing else. Every other page has the shop interior as its background,
