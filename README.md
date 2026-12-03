@@ -171,6 +171,8 @@ server/Data/            The imported drinks as JSON (embedded in the API)
 
 ## License
 
-The code is under the [MIT License](LICENSE). The imported drinks data and product photos are not ours: they come from
-Open Food Facts and keep their own licences (data under ODbL, photos under CC BY-SA, see
-[Where the drinks come from](#where-the-drinks-come-from)).
+The code is © 2026 Kim Lindberg, Bjarne Lundqwist and John Young, all rights reserved: it may not be copied,
+changed, shared or used without written permission from all three of us (see [LICENSE](LICENSE)).
+
+The imported drinks data and product photos are not ours: they come from Open Food Facts and keep their own licences
+(data under ODbL, photos under CC BY-SA, see [Where the drinks come from](#where-the-drinks-come-from)).
