@@ -1,5 +1,5 @@
 // Tests for OrderService: checkout, cancelling, reordering and the whole delivery flow.
-// Instead of SQL Server they use EF Core's "in-memory database": a pretend database that lives only
+// Instead of MySQL they use EF Core's "in-memory database": a pretend database that lives only
 // in memory while the test runs, so the tests are fast and need nothing installed.
 using BacchusShipping.Models;
 using BacchusShipping.Services;

@@ -5,7 +5,7 @@ window, with the customer's age checked three times (age gate, date of birth at 
 
 Group project (full-stack web application) by Kim Lindberg, Bjarne Lundqwist and John Young, working as equals:
 all three plan, design, code and test.
-Built from our ECommerceWebsite template (ASP.NET Core Web API + React + SQL Server).
+Built from our ECommerceWebsite template (ASP.NET Core Web API + React + MySQL).
 
 The landing page is the shop front picture and nothing else. Every other page has the shop interior as its background,
 with the page content on a see-through cream panel (60%, blurred behind) so the text never sits directly on the picture.
@@ -68,7 +68,7 @@ product numbers and names.
 
 ## Tech
 
-- **API** (`server/`): C#, ASP.NET Core Web API on .NET 10, Entity Framework Core 10 code-first migrations, SQL Server Express.
+- **API** (`server/`): C#, ASP.NET Core Web API on .NET 10, Entity Framework Core 10 code-first migrations, MySQL.
   Cookie authentication with ASP.NET Core's `PasswordHasher` (no ASP.NET Identity), role-based `[Authorize]`, rate limiting,
   response compression, security headers.
 - **Client** (`client/`): React 18, TypeScript, React Router 6, Tailwind CSS 3, Create React App.
@@ -79,20 +79,44 @@ product numbers and names.
 
 ## Running it
 
-Needs the .NET 10 SDK, Node.js 20+ and SQL Server Express (`.\SQLEXPRESS`, Windows sign-in).
+Needs the .NET 10 SDK, Node.js 20+ and MySQL. On macOS, install MySQL with Homebrew and create a
+`bacchus_shipping` database and `bacchus_app` user (see [the MySQL setup guide](docs/learning/02-mysql.md)).
 
-```powershell
-cd server
-dotnet run              # http://localhost:5110 – creates/updates the BacchusShipping database and the demo accounts
+Set the connection string in the API terminal; replace `YOUR_LOCAL_PASSWORD` with the password you gave
+`bacchus_app`. Keep it out of `appsettings.json` and Git.
+
+```bash
+brew install mysql
+brew services start mysql
+mysql -u root
 ```
 
-```powershell
+At the MySQL prompt:
+
+```sql
+CREATE DATABASE bacchus_shipping CHARACTER SET utf8mb4;
+CREATE USER 'bacchus_app'@'localhost' IDENTIFIED BY 'YOUR_LOCAL_PASSWORD';
+GRANT ALL PRIVILEGES ON bacchus_shipping.* TO 'bacchus_app'@'localhost';
+EXIT;
+```
+
+In the first VS Code terminal:
+
+```bash
+export ConnectionStrings__DefaultConnection='Server=127.0.0.1;Port=3306;Database=bacchus_shipping;User ID=bacchus_app;Password=YOUR_LOCAL_PASSWORD;'
+cd server
+dotnet run              # http://localhost:5110 – applies migrations and creates the demo accounts
+```
+
+In a second terminal:
+
+```bash
 cd client
-npm ci
+npm ci                  # first run only
 npm start               # http://localhost:3110 – forwards /api, /sitemap.xml and /robots.txt to the API
 ```
 
-```powershell
+```bash
 dotnet test             # from the repository root
 ```
 

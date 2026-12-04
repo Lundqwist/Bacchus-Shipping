@@ -7,7 +7,7 @@ Bacchus Shipping has three parts that run separately and talk over HTTP and SQL:
 ```mermaid
 flowchart LR
     B["Browser<br/>React 18 + TypeScript + Tailwind<br/>client/ (port 3110)"] -- "HTTP + JSON<br/>/api/..." --> A["ASP.NET Core Web API<br/>C#, .NET 10<br/>server/ (port 5110)"]
-    A -- "EF Core<br/>(SQL)" --> D[("SQL Server Express<br/>database BacchusShipping")]
+    A -- "EF Core<br/>(MySQL)" --> D[("MySQL<br/>database bacchus_shipping")]
 ```
 
 | Folder | What's in it |
@@ -28,8 +28,8 @@ flowchart LR
 - **C# and TypeScript are both typed:** many mistakes show up in the editor instead of in the browser.
 - **Separate client and API** means the same API could serve a phone app later, and frontend and backend can be
   worked on at the same time.
-- **One vendor for the backend** (Microsoft: .NET, EF Core, SQL Server) means the parts are made to work together and
-  the documentation is in one place.
+- **EF Core** lets the .NET API work with MySQL through its database provider, while the React client remains
+  independent of the database.
 
 Alternatives we could have used: Node.js/Express for the API, Vue or Angular for the client, PostgreSQL or SQLite
 for the database, or a server-rendered app (ASP.NET Core MVC/Razor Pages, like the first version of lundqwist.se)
@@ -50,6 +50,6 @@ Follow **Add to cart** on a product page:
 5. **Controller** (`server/Controllers/CustomerControllers.cs`, `CartController`): ASP.NET Core turns the JSON body
    into a C# object, checks `[Required]`/`[Range]` rules, and calls the code.
 6. **EF Core** (`ApplicationDbContext`): reads the product, adds a `CartItem`, `SaveChangesAsync()` sends an
-   `INSERT` to SQL Server.
+   `INSERT` to MySQL.
 7. **Back up the chain:** the controller returns an object, ASP.NET Core turns it into JSON, `request()` parses it,
    React updates its state and redraws the cart count.

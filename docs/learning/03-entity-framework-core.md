@@ -12,7 +12,7 @@ database to match them.
   strings aren't.
 - **Migrations** keep every developer's database (and the production one) in step with the code, with history.
 - **Built-in protection** against SQL injection (parameters), plus concurrency checks and transactions.
-- **Easy to test:** the tests swap SQL Server for an in-memory database (topic 10).
+- **Easy to test:** the tests swap MySQL for an in-memory database (topic 10).
 
 Alternatives: **Dapper** (you write the SQL, it maps results to objects: faster and more control, more code),
 plain **ADO.NET** (`SqlConnection`, `SqlCommand`), or **database-first** EF (generate classes from an existing
@@ -38,12 +38,11 @@ modelBuilder.Entity<OrderItem>().HasOne(i => i.Product).WithMany()
 `Cascade`: deleting an order deletes its items. `Restrict`: a product that is in an order can't be deleted.
 That's why old products are hidden with `IsActive = false` instead of deleted.
 
-**Registered** in `Startup.ConfigureServices` with `services.AddDbContext<ApplicationDbContext>(o => o.UseSqlServer(...))`.
+**Registered** in `Startup.ConfigureServices` with `services.AddDbContext<ApplicationDbContext>(o => o.UseMySQL(...))`.
 It's **scoped**: one `DbContext` per web request, handed to controllers and services through their constructors.
 
-**Migrations** in [`server/Migrations`](../../server/Migrations): `InitialCreate` → `SwedishTexts` (the `NameSv`,
-`DescriptionSv` columns) → `OpenFoodFactsProducts` (the imported drinks). In Development, `Program.cs` runs
-`Database.MigrateAsync()` at start, so the database is always up to date.
+**Migrations** in [`server/Migrations`](../../server/Migrations) are generated for MySQL. In Development,
+`Program.cs` runs `Database.MigrateAsync()` at start, so the database is always up to date.
 
 **Seed data** ([`SeedData.cs`](../../server/Models/SeedData.cs)): `HasData(...)` puts categories, products,
 campaigns and delivery zones into the migrations. The imported drinks are read from an embedded JSON file.
