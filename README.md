@@ -79,11 +79,12 @@ product numbers and names.
 
 ## Running it
 
-Needs the .NET 10 SDK, Node.js 20+ and MySQL. On macOS, install MySQL with Homebrew and create a
+Needs the .NET 10 SDK, Node.js 20+ and MySQL 8, on macOS or Windows. Each computer has its own
 `bacchus_shipping` database and `bacchus_app` user (see [the MySQL setup guide](docs/learning/02-mysql.md)).
 
-Set the connection string in the API terminal; replace `YOUR_LOCAL_PASSWORD` with the password you gave
-`bacchus_app`. Keep it out of `appsettings.json` and Git.
+**1. Install and start MySQL** (once per computer).
+
+macOS:
 
 ```bash
 brew install mysql
@@ -91,7 +92,15 @@ brew services start mysql
 mysql -u root
 ```
 
-At the MySQL prompt:
+Windows (PowerShell). The installer sets a `root` password and runs MySQL as the `MySQL80` Windows service:
+
+```powershell
+winget install Oracle.MySQL
+& "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p
+```
+
+**2. Create the database and app user.** At the MySQL prompt (same on both), with your own password instead of
+`YOUR_LOCAL_PASSWORD`:
 
 ```sql
 CREATE DATABASE bacchus_shipping CHARACTER SET utf8mb4;
@@ -100,10 +109,20 @@ GRANT ALL PRIVILEGES ON bacchus_shipping.* TO 'bacchus_app'@'localhost';
 EXIT;
 ```
 
-In the first VS Code terminal:
+**3. Give the API the connection string** (once per computer). It is stored with .NET user secrets, outside the
+repository, so it never ends up in `appsettings.json` or Git. The command is the same in a macOS terminal and in
+PowerShell:
 
 ```bash
-export ConnectionStrings__DefaultConnection='Server=127.0.0.1;Port=3306;Database=bacchus_shipping;User ID=bacchus_app;Password=YOUR_LOCAL_PASSWORD;'
+cd server
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=127.0.0.1;Port=3306;Database=bacchus_shipping;User ID=bacchus_app;Password=YOUR_LOCAL_PASSWORD;"
+```
+
+(Setting the `ConnectionStrings__DefaultConnection` environment variable works too, and wins over the user secret.)
+
+**4. Run it.** In the first VS Code terminal:
+
+```bash
 cd server
 dotnet run              # http://localhost:5110 – applies migrations and creates the demo accounts
 ```

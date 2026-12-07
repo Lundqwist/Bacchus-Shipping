@@ -13,12 +13,20 @@ with [Homebrew](https://formulae.brew.sh/formula/mysql) and manage the service w
 
 ## How we use it
 
-Install and start MySQL:
+Install and start MySQL on macOS:
 
 ```bash
 brew install mysql
 brew services start mysql
 mysql -u root
+```
+
+Or on Windows, in PowerShell. The installer asks for a `root` password and runs MySQL as the `MySQL80` service
+(start it in *Services* if it is stopped):
+
+```powershell
+winget install Oracle.MySQL
+& "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p
 ```
 
 At the MySQL prompt, create a database and an app user. Replace the example password with your own:
@@ -33,12 +41,17 @@ EXIT;
 These MySQL migrations create a fresh schema; they do not copy existing data from a SQL Server database. Back up and
 plan a separate data migration first if you need to keep data from an existing SQL Server database.
 
-Set the API's connection string in its terminal. The double underscore maps to the `ConnectionStrings` section in
-configuration:
+Give the API its connection string with .NET **user secrets**. They are saved per computer outside the repository
+(`~/.microsoft/usersecrets` on macOS, `%APPDATA%\Microsoft\UserSecrets` on Windows) and read automatically in
+Development. Run this once, from the `server` folder; it is the same command on macOS and Windows:
 
 ```bash
-export ConnectionStrings__DefaultConnection='Server=127.0.0.1;Port=3306;Database=bacchus_shipping;User ID=bacchus_app;Password=YOUR_LOCAL_PASSWORD;'
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=127.0.0.1;Port=3306;Database=bacchus_shipping;User ID=bacchus_app;Password=YOUR_LOCAL_PASSWORD;"
 ```
+
+An environment variable works too and overrides the secret. The double underscore maps to the `ConnectionStrings`
+section in configuration (macOS: `export ConnectionStrings__DefaultConnection='...'`, PowerShell:
+`$env:ConnectionStrings__DefaultConnection = '...'`). Production servers use the environment variable.
 
 The connection string is intentionally not stored in `appsettings.json`; never commit database passwords.
 

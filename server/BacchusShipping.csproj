@@ -9,6 +9,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>disable</Nullable>
     <RootNamespace>BacchusShipping</RootNamespace>
+    <!-- Where "dotnet user-secrets" keeps this computer's own settings (the database password), outside the
+         repository: ~/.microsoft/usersecrets on macOS, %APPDATA%\Microsoft\UserSecrets on Windows. -->
+    <UserSecretsId>bacchus-shipping-server</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

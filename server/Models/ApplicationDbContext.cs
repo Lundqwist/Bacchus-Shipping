@@ -32,6 +32,27 @@ namespace BacchusShipping
         public DbSet<PageView> PageViews { get; set; }
 
         /// <summary>
+        /// Rules for every property of a given C# type. MySQL's driver hands a <c>date</c> column back as a
+        /// DateTime and cannot read it as a DateOnly, so EF Core converts DateOnly to DateTime and back itself.
+        /// The column stays <c>date</c> in the database.
+        /// </summary>
+        protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+        {
+            configurationBuilder.Properties<DateOnly>()
+                .HaveConversion<DateOnlyToDateTimeConverter>()
+                .HaveColumnType("date");
+        }
+
+        /// <summary>Turns a DateOnly into a DateTime at midnight for MySQL, and back again when reading.</summary>
+        private sealed class DateOnlyToDateTimeConverter : Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<DateOnly, DateTime>
+        {
+            public DateOnlyToDateTimeConverter()
+                : base(d => d.ToDateTime(TimeOnly.MinValue), d => DateOnly.FromDateTime(d))
+            {
+            }
+        }
+
+        /// <summary>
         /// Extra rules for the tables that the attributes in Entities.cs cannot express.
         /// EF Core reads this when creating migrations, so a change here needs a new migration.
         /// </summary>

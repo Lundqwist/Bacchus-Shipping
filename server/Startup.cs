@@ -59,12 +59,15 @@ namespace BacchusShipping
                 });
 
             // The database: Entity Framework Core talking to MySQL.
-            // Keep the connection string in the environment rather than committing credentials.
+            // The connection string comes from user secrets (Development) or an environment variable,
+            // never from a committed file, so each computer keeps its own database password.
             var connectionString = Configuration.GetConnectionString("DefaultConnection");
             if (string.IsNullOrWhiteSpace(connectionString))
             {
                 throw new InvalidOperationException(
-                    "Set the ConnectionStrings__DefaultConnection environment variable to connect to MySQL.");
+                    "No MySQL connection string. In the server folder run: dotnet user-secrets set " +
+                    "\"ConnectionStrings:DefaultConnection\" \"Server=127.0.0.1;Port=3306;Database=bacchus_shipping;" +
+                    "User ID=bacchus_app;Password=...;\" (or set the ConnectionStrings__DefaultConnection environment variable).");
             }
             services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseMySQL(connectionString));
