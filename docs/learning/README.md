@@ -1,6 +1,6 @@
 # Learning the code of Bacchus Shipping
 
-Bacchus Shipping is a full-stack web shop: a **React** client, an **ASP.NET Core** API and a **SQL Server Express**
+Bacchus Shipping is a full-stack web shop: a **React** client, an **ASP.NET Core** API and a **MySQL**
 database. This folder takes the finished code apart, one technology at a time, and explains **what** each part is,
 **why** we used it and **how** it is used in our code.
 
@@ -11,7 +11,7 @@ Read them in this order: it follows the data from the database up to the browser
 | # | Topic | Questions it answers |
 |---|---|---|
 | 1 | [The stack and one request](01-the-stack-and-one-request.md) | Which parts exist, why this stack, and what happens when someone clicks *Add to cart*? |
-| 2 | [SQL Server Express](02-sql-server-express.md) | Why SQL Server Express, how we connect, what the tables look like |
+| 2 | [MySQL](02-mysql.md) | How we install MySQL, connect, and create the tables |
 | 3 | [Entity Framework Core](03-entity-framework-core.md) | Why an ORM, code-first entities, relationships, migrations, seed data, concurrency |
 | 4 | [ASP.NET Core Web API](04-aspnet-core-web-api.md) | Startup, dependency injection, the middleware pipeline, controllers, validation, errors |
 | 5 | [Services and business rules](05-services-and-business-rules.md) | Why rules live in services, `Rules.cs`, `OrderService`, a fake clock |

@@ -58,10 +58,16 @@ namespace BacchusShipping
                     options.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.Never;
                 });
 
-            // The database: Entity Framework Core talking to SQL Server.
-            // The connection string (where the database is) comes from appsettings.json.
+            // The database: Entity Framework Core talking to MySQL.
+            // Keep the connection string in the environment rather than committing credentials.
+            var connectionString = Configuration.GetConnectionString("DefaultConnection");
+            if (string.IsNullOrWhiteSpace(connectionString))
+            {
+                throw new InvalidOperationException(
+                    "Set the ConnectionStrings__DefaultConnection environment variable to connect to MySQL.");
+            }
             services.AddDbContext<ApplicationDbContext>(options =>
-                options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection")));
+                options.UseMySQL(connectionString));
 
             // Read the "Shop" section of appsettings.json into a ShopOptions object.
             services.Configure<ShopOptions>(Configuration.GetSection("Shop"));

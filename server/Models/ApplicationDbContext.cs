@@ -62,8 +62,7 @@ namespace BacchusShipping
             //   Cascade  = delete the linked rows too (deleting an order deletes its order lines)
             //   Restrict = refuse to delete while linked rows exist (a product that is in an order can't be deleted)
             //   SetNull  = keep the linked rows but clear the link (deleting a campaign keeps its orders)
-            // SQL Server refuses two cascade paths from Users to Orders (direct and via Addresses),
-            // so orders and deliveries are never deleted by cascading from a user.
+            // Restrict deleting users or addresses that are referenced by orders, preserving order history.
             modelBuilder.Entity<Order>().HasOne(o => o.User).WithMany().HasForeignKey(o => o.UserId).OnDelete(DeleteBehavior.Restrict);
             modelBuilder.Entity<Order>().HasOne(o => o.Address).WithMany().HasForeignKey(o => o.AddressId).OnDelete(DeleteBehavior.Restrict);
             modelBuilder.Entity<Order>().HasOne(o => o.Campaign).WithMany().HasForeignKey(o => o.CampaignId).OnDelete(DeleteBehavior.SetNull);

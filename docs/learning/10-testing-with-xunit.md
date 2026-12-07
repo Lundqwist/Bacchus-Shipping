@@ -52,8 +52,8 @@ _db.Database.EnsureCreated();                         // adds the seed data
 _orders = new OrderService(_db, new FixedClock(Now)); // a clock that always says the same time
 ```
 
-**Know the limits of InMemory:** it isn't SQL Server. It doesn't enforce foreign keys, and SQL-specific behaviour
-isn't tested. A test against a real SQL Server (or SQLite in-memory, which does enforce constraints) catches more.
+**Know the limits of InMemory:** it isn't MySQL. It doesn't enforce foreign keys, and database-specific behaviour
+isn't tested. A test against a real MySQL server (or SQLite in-memory, which does enforce constraints) catches more.
 
 **Not tested yet:** the controllers over HTTP (`WebApplicationFactory` does that), the React client, and full
 browser flows.
