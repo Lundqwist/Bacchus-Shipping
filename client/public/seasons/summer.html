@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta name="allchatbots-layout" content="large">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bacchus Shipping — Summer | Wines, Beers &amp; Spirits</title>
+<style>
+  :root{
+    --bg:#0e1520;
+    --panel:#15202e;
+    --text:#eef2f6;
+    --muted:#b7c2cf;
+    --gold:#d9a441;
+    --gold-dark:#b8862b;
+    --serif:Georgia,"Times New Roman",serif;
+    --sans:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6}
+  a{color:inherit;text-decoration:none}
+
+  .school-project-banner{
+    position:relative;z-index:4;background:#d4af37;color:#14213d;
+    padding:8px 16px;text-align:center;font-size:14px;line-height:1.4;
+  }
+
+  /* Seasonal hero scene */
+  .hero{
+    position:relative;
+    min-height:100vh;
+    /* The seasonal artwork is served from the public images folder. */
+    background-image:url("/images/Shop-ext-summer.webp");
+    background-size:cover;
+    background-position:center 40%;
+    background-color:#1b2738;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    isolation:isolate;
+  }
+  /* soft darkening so text stays readable on the image */
+  .hero::before{
+    content:"";
+    position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(8,12,20,.55) 0%,rgba(8,12,20,.05) 30%,rgba(8,12,20,.15) 60%,rgba(8,12,20,.85) 100%);
+    z-index:1;pointer-events:none;
+  }
+
+  .nav{
+    position:relative;z-index:4;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:22px clamp(20px,5vw,64px);
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{width:38px;height:38px;flex:none}
+  .brand-glass{
+    transform-box:view-box;
+    transform-origin:50% 50%;
+    animation:glass-toast 4.8s ease-in-out infinite;
+  }
+  .brand-wine{
+    transform-box:view-box;
+    transform-origin:50% 37.5%;
+    animation:wine-slosh 4.8s ease-in-out infinite;
+  }
+  @keyframes glass-toast{
+    0%,18%,100%{transform:rotate(0deg)}
+    42%,55%{transform:rotate(30deg)}
+    82%{transform:rotate(0deg)}
+  }
+  @keyframes wine-slosh{
+    0%,18%,100%{transform:rotate(0deg)}
+    42%{transform:rotate(-25deg)}
+    55%{transform:rotate(-20deg)}
+    82%{transform:rotate(0deg)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .brand-glass,.brand-wine{animation:none}
+  }
+  .brand-name{font-family:var(--serif);font-size:22px;letter-spacing:.08em;text-transform:uppercase;color:#f3e6c8}
+  .brand-sub{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted)}
+  .nav-links{display:flex;align-items:center;gap:28px;font-size:14px;letter-spacing:.04em}
+  .nav-links a{color:#e6ebf1;opacity:.9;transition:opacity .2s}
+  .nav-links a:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
+  .lang{display:flex;gap:6px}
+  .lang button{
+    font:inherit;font-size:12px;letter-spacing:.1em;
+    background:rgba(255,255,255,.08);color:var(--text);
+    border:1px solid rgba(255,255,255,.25);border-radius:4px;
+    padding:4px 9px;cursor:pointer;
+  }
+  .lang button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#1a1407;font-weight:600}
+
+  .hero-content{
+    position:relative;z-index:4;
+    flex:1;
+    display:flex;flex-direction:column;justify-content:flex-end;
+    padding:0 clamp(20px,6vw,80px) clamp(48px,8vh,96px);
+    max-width:1100px;
+  }
+  .eyebrow{font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);margin:0 0 14px}
+  .headline{
+    font-family:var(--serif);font-weight:400;
+    font-size:clamp(40px,7vw,84px);line-height:1.05;margin:0 0 18px;
+    color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.6);
+  }
+  .lede{font-size:clamp(16px,1.6vw,20px);color:#e4e9ef;max-width:560px;margin:0 0 30px}
+  .actions{display:flex;flex-wrap:wrap;gap:14px}
+  .btn{
+    display:inline-block;padding:14px 28px;border-radius:4px;
+    font-size:15px;font-weight:600;letter-spacing:.04em;cursor:pointer;
+    border:1px solid transparent;transition:transform .15s,background .2s,color .2s;
+  }
+  .btn:hover{transform:translateY(-2px)}
+  .btn-primary{background:var(--gold);color:#1a1407}
+  .btn-primary:hover{background:var(--gold-dark)}
+  .btn-ghost{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.45)}
+  .btn-ghost:hover{background:rgba(255,255,255,.14)}
+
+  /* SECTION below the hero */
+  .section{padding:clamp(48px,8vw,96px) clamp(20px,6vw,80px)}
+  .section h2{font-family:var(--serif);font-weight:400;font-size:clamp(28px,3.6vw,40px);margin:0 0 36px;text-align:center}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;max-width:1100px;margin:0 auto}
+  .card{background:var(--panel);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:28px}
+  .card h3{font-family:var(--serif);font-weight:400;font-size:22px;margin:0 0 10px;color:#f3e6c8}
+  .card p{margin:0;color:var(--muted);font-size:15px}
+  footer{border-top:1px solid rgba(255,255,255,.08);padding:28px clamp(20px,6vw,80px);color:var(--muted);font-size:13px;text-align:center}
+
+  @media (max-width:640px){
+    .nav-links a:not(.btn){display:none}
+    .brand-sub{display:none}
+  }
+</style>
+</head>
+<body>
+
+<section class="hero" id="hero">
+  <div class="school-project-banner" role="note" aria-label="Disclaimer">
+    <strong data-en="School project:" data-sv="Skolprojekt:">School project:</strong>
+    <span data-en="Bacchus Shipping is a student project made for a course. It is not a real shop: nothing is sold or delivered and no payments are taken." data-sv="Bacchus Shipping är ett studentprojekt som gjorts för en kurs. Det är ingen riktig butik: ingenting säljs eller levereras och inga betalningar tas emot.">Bacchus Shipping is a student project made for a course. It is not a real shop: nothing is sold or delivered and no payments are taken.</span>
+  </div>
+
+  <header class="nav">
+    <a class="brand" href="/">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <defs>
+          <clipPath id="wineglass-bowl">
+            <path d="M16 8v9a4 4 0 0 0 8 0V8Z"></path>
+          </clipPath>
+        </defs>
+        <circle cx="20" cy="20" r="18.5" fill="none" stroke="#d9a441" stroke-width="1.5"></circle>
+        <g class="brand-glass">
+          <g clip-path="url(#wineglass-bowl)">
+            <g class="brand-wine">
+              <path d="M14 14.6h12v10H14z" fill="#7e1d35"></path>
+              <ellipse cx="20" cy="14.6" rx="4" ry="1" fill="#c94d60"></ellipse>
+            </g>
+          </g>
+          <path d="M15 8v9a5 5 0 0 0 10 0V8" fill="none" stroke="#f3e6c8" stroke-width="2" stroke-linecap="round"></path>
+          <path d="M20 22v9M15 31h10" stroke="#f3e6c8" stroke-width="2" stroke-linecap="round"></path>
+        </g>
+      </svg>
+      <span>
+        <span class="brand-name">Bacchus Shipping</span><br>
+        <span class="brand-sub">Wines · Beers · Spirits</span>
+      </span>
+    </a>
+    <nav class="nav-links">
+      <span class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="sv" aria-pressed="false">SV</button>
+      </span>
+    </nav>
+  </header>
+
+  <div class="hero-content">
+    <p class="eyebrow" data-en="A taste of the old town, delivered" data-sv="En smak av gamla stan, hemlevererad">A taste of the old town, delivered</p>
+    <h1 class="headline" data-en="Long hot days, warm evenings, cold drinks" data-sv="Långa varma dagar, ljumma kvällar, kalla drycker">Long hot days, warm evenings, cold drinks</h1>
+    <p class="lede" data-en="Wines, beers and spirits from small producers, shipped straight to your door — anywhere in Sweden." data-sv="Viner, öl och sprit från små producenter, levererade direkt till din dörr — var som helst i Sverige.">Wines, beers and spirits from small producers, shipped straight to your door — anywhere in Sweden.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="/shop" data-en="Shop the collection" data-sv="Handla i sortimentet">Shop the collection</a>
+      <a class="btn btn-ghost" href="/register" data-en="Sell with us" data-sv="Sälj med oss">Sell with us</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 data-en="Why order from Bacchus?" data-sv="Varför beställa från Bacchus?">Why order from Bacchus?</h2>
+  <div class="cards">
+    <div class="card">
+      <h3 data-en="Straight from the merchant" data-sv="Rakt från handlaren">Straight from the merchant</h3>
+      <p data-en="Every bottle is packed and shipped by the shop that sells it, so it arrives as fresh as it left the shelf." data-sv="Varje flaska packas och skickas av butiken som säljer den, så den anländer lika färska som den lämnade hyllan.">Every bottle is packed and shipped by the shop that sells it, so it arrives as fresh as it left the shelf.</p>
+    </div>
+    <div class="card" id="delivery">
+      <h3 data-en="Tracked delivery" data-sv="Spårad leverans">Tracked delivery</h3>
+      <p data-en="Follow your package from the moment it leaves the store until it reaches your door." data-sv="Följ ditt paket från det ögonblick det lämnar butiken tills det når din dörr.">Follow your package from the moment it leaves the store until it reaches your door.</p>
+    </div>
+    <div class="card">
+      <h3 data-en="For customers and suppliers" data-sv="För kunder och leverantörer">For customers and suppliers</h3>
+      <p data-en="Order as a private customer, or register your business to list your wines, beers and spirits with us." data-sv="Beställ som privatkund, eller registrera ditt företag för att lista dina viner, öl och sprit hos oss.">Order as a private customer, or register your business to list your wines, beers and spirits with us.</p>
+    </div>
+  </div>
+</section>
+
+<footer>© <span id="year">2026</span> Bacchus Shipping · <span data-en="Wines, beers and spirits. Please enjoy responsibly." data-sv="Viner, öl och sprit. Njut med måtta.">Wines, beers and spirits. Please enjoy responsibly.</span></footer>
+
+<script src="/seasons/landing.js" defer></script>
+
+</body></html>
