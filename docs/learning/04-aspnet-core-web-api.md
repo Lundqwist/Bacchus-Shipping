@@ -41,7 +41,7 @@ only) and environment variables, in that order: later ones win.
 
 ### Services and dependency injection
 
-[`Startup.ConfigureServices`](../../server/Startup.cs#L42-L173) registers everything a class can ask for:
+[`Startup.ConfigureServices`](../../server/Startup.cs#L42-L194) registers everything a class can ask for:
 
 ```csharp
 services.AddControllers(options => options.Filters.Add<ShopExceptionFilter>())
@@ -87,7 +87,7 @@ per request (the `DbContext` and the services that use it). A singleton must nev
 
 ### The middleware pipeline
 
-[`Startup.Configure`](../../server/Startup.cs#L179-L231) adds the steps in order. Order matters: authentication
+[`Startup.Configure`](../../server/Startup.cs#L200-L252) adds the steps in order. Order matters: authentication
 must come before authorization, and the language must be known before any message is written.
 
 ```csharp
@@ -124,7 +124,7 @@ calls `_next(context)`, for example `LanguageMiddleware` (topic 9) and `Security
 
 ### Endpoints
 
-[`Startup.cs`](../../server/Startup.cs#L234-L259): controllers, one minimal API, a JSON 404 for unknown `/api`
+[`Startup.cs`](../../server/Startup.cs#L255-L280): controllers, one minimal API, a JSON 404 for unknown `/api`
 paths, and the React app for everything else:
 
 ```csharp

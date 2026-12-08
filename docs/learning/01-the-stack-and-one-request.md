@@ -82,7 +82,7 @@ createProxyMiddleware(['/api', '/sitemap.xml', '/robots.txt'], {
 ```
 
 **4. Middleware:** language, compression, security headers, routing, rate limiting, authentication (reads the
-cookie) and authorization, in that order ([`Startup.cs` → `Configure`](../../server/Startup.cs#L179-L231), topic 4).
+cookie) and authorization, in that order ([`Startup.cs` → `Configure`](../../server/Startup.cs#L200-L252), topic 4).
 
 **5. Controller:** ASP.NET Core turns the JSON body into an `AddToCartRequest`, checks `[Required]` and
 `[Range(1, 100)]`, and calls the method

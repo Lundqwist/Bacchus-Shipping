@@ -89,12 +89,16 @@ modelBuilder.Entity<OrderItem>().HasOne(i => i.Product).WithMany().HasForeignKey
 
 ### Registration: one `DbContext` per request
 
-In [`Startup.ConfigureServices`](../../server/Startup.cs#L72-L73):
+In [`Startup.ConfigureServices`](../../server/Startup.cs#L73-L94):
 
 ```csharp
 services.AddDbContext<ApplicationDbContext>(options =>
     options.UseMySQL(connectionString));
 ```
+
+With `Database:Provider` set to `SqlServer` (the Azure demo), the same spot registers `SqlServerDbContext` instead:
+`AddDbContext<ApplicationDbContext, SqlServerDbContext>` means code that asks for `ApplicationDbContext` gets the
+SQL Server subclass, which uses `UseSqlServer` with retries for a database that is waking up.
 
 `AddDbContext` registers it as **scoped**: one `DbContext` per web request, handed to controllers and services
 through their constructors (topic 4).
@@ -102,26 +106,33 @@ through their constructors (topic 4).
 ### Migrations
 
 [`server/Migrations`](../../server/Migrations) holds one migration, `InitialCreate`, generated for MySQL, plus the
-`ApplicationDbContextModelSnapshot` that EF Core compares against next time. In Development,
-[`Program.cs`](../../server/Program.cs#L26-L38) applies any missing migrations at start, so the database is always
-up to date:
+`ApplicationDbContextModelSnapshot` that EF Core compares against next time. The Azure demo runs on SQL Server, which
+needs its own migrations: they are in `server/Migrations/SqlServer`, owned by `SqlServerDbContext`
+([docs/azure.md](../azure.md#two-sets-of-migrations)). In Development, and on a server with
+`Database:MigrateOnStartup` on, [`Program.cs`](../../server/Program.cs#L26-L45) applies any missing migrations at
+start, so the database is always up to date:
 
 ```csharp
-if (env.IsDevelopment())
+if (env.IsDevelopment() || config.GetValue<bool>("Database:MigrateOnStartup"))
 {
     using (var scope = host.Services.CreateScope())
     {
         await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.MigrateAsync();
     }
+}
+if (env.IsDevelopment() || config.GetValue<bool>("Shop:DemoAccounts"))
+{
     await DemoAccounts.SeedAsync(host.Services);
 }
 ```
 
-When you change an entity or `OnModelCreating`, make a new migration from the `server` folder:
+When you change an entity or `OnModelCreating`, make a new migration from the `server` folder. There are two
+contexts now, so name the MySQL one, and add the SQL Server migration too (command in
+[docs/azure.md](../azure.md#two-sets-of-migrations)):
 
 ```bash
-dotnet ef migrations add AddSomething
-dotnet ef database update      # or just dotnet run in Development
+dotnet ef migrations add AddSomething --context ApplicationDbContext
+dotnet ef database update --context ApplicationDbContext      # or just dotnet run in Development
 ```
 
 ### Seed data

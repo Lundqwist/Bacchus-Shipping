@@ -3,6 +3,10 @@
 An online drinks shop with home delivery: wine, beer, cider, spirits and alcohol-free drinks, delivered in a two-hour
 window, with the customer's age checked three times (age gate, date of birth at registration, ID check by the driver).
 
+**Live demo:** https://bacchus-shipping.azurewebsites.net (Azure App Service + Azure SQL, free tiers; the first visit
+after a quiet spell takes up to a minute while it wakes up). The login page has one-click demo accounts for every role.
+It updates itself from `main`; see [The live demo on Azure](#the-live-demo-on-azure).
+
 Group project (full-stack web application) by Kim Lindberg, Bjarne Lundqwist and John Young, working as equals:
 all three plan, design, code and test.
 Built from our ECommerceWebsite template (ASP.NET Core Web API + React + MySQL).
@@ -58,8 +62,8 @@ product numbers and names.
   (fitted onto a 300×400 card, ~15 KB each). Raw downloads are cached in `scripts/.openfoodfacts-cache` (not in git);
   `--refresh` fetches again. The site never calls Open Food Facts while it runs.
 - **Database:** the JSON is embedded in the API, and `SeedData.ImportedProducts` adds it with the migrations
-  (ids 6001 and up). After a new import, add a migration (`dotnet ef migrations add <Name>`) so the changes reach the
-  database. The made-up drinks of the first version (ids 1001–5005) are still in the database, hidden, because old
+  (ids 6001 and up). After a new import, add a migration to both sets (MySQL and SQL Server, see
+  [docs/azure.md](docs/azure.md#two-sets-of-migrations)) so the changes reach the database. The made-up drinks of the first version (ids 1001–5005) are still in the database, hidden, because old
   orders point at them; staff can show them again.
 - **Real:** name, brand, barcode, volume, alcohol, ingredients (in the description) and photo.
   **Made up:** price (a demo price in SEK from category, volume and alcohol, see `demo_price` in the script) and stock.
@@ -68,7 +72,8 @@ product numbers and names.
 
 ## Tech
 
-- **API** (`server/`): C#, ASP.NET Core Web API on .NET 10, Entity Framework Core 10 code-first migrations, MySQL.
+- **API** (`server/`): C#, ASP.NET Core Web API on .NET 10, Entity Framework Core 10 code-first migrations, MySQL
+  locally and SQL Server on the Azure demo (`Database:Provider`, one migrations set each).
   Cookie authentication with ASP.NET Core's `PasswordHasher` (no ASP.NET Identity), role-based `[Authorize]`, rate limiting,
   response compression, security headers.
 - **Client** (`client/`): React 18, TypeScript, React Router 6, Tailwind CSS 3, Create React App.
@@ -139,7 +144,7 @@ npm start               # http://localhost:3110 – forwards /api, /sitemap.xml 
 dotnet test             # from the repository root
 ```
 
-Demo accounts (Development only; the login page shows one-click links):
+Demo accounts (Development, and the Azure demo through `Shop__DemoAccounts=true`; the login page shows one-click links):
 
 | Username | Password | Role |
 |---|---|---|
@@ -152,10 +157,30 @@ Demo accounts (Development only; the login page shows one-click links):
 
 `scripts\publish.ps1` builds the client into `server\wwwroot` and publishes the API to `publish\`, so one server serves
 both from one origin. Set `ConnectionStrings__DefaultConnection` and `Shop__BaseUrl` (the public https address) as
-environment variables, and `REACT_APP_SITE_URL` in `client\.env.production` before building. Run the database
-migrations with `dotnet ef database update` (Production does not migrate automatically or create demo accounts).
+environment variables, and `REACT_APP_SITE_URL` in `client\.env.production` before building (it holds the Azure
+demo's address). Run the database migrations with `dotnet ef database update`, or set `Database__MigrateOnStartup=true`
+(Production does not migrate automatically or create demo accounts unless told to).
 To try it locally: `scripts\publish.ps1 -ClientOnly`, then `dotnet run --launch-profile production-like` in `server`
 (https://localhost:5111).
+
+### The live demo on Azure
+
+The demo at https://bacchus-shipping.azurewebsites.net runs on Azure App Service (free F1, Linux) with Azure SQL
+Database (free offer). It costs nothing: the database pauses instead of billing when the month's free allowance
+runs out, and a budget alert warns on any cost.
+
+- **Updating it:** merge into `main`. GitHub Actions
+  ([`.github/workflows/deploy-azure.yml`](.github/workflows/deploy-azure.yml)) runs the tests, builds and deploys;
+  follow it under the **Actions** tab. A failed run deploys nothing. **Merging into `main` is deploying**, so review
+  pull requests with that in mind.
+- **Model changes:** add the migration to both sets, MySQL and SQL Server
+  ([how](docs/azure.md#two-sets-of-migrations)). The site applies new migrations itself when it starts.
+- **No secrets anywhere:** GitHub signs in to Azure with a federated credential that only trusts `main`, and the
+  app signs in to the database with its managed identity.
+- **By hand:** `scripts\deploy-azure.ps1` deploys your working folder (needs the Azure CLI and `az login`).
+
+Settings, resources and costs: [docs/azure.md](docs/azure.md). How and why it was done, for learning:
+[docs/learning/12-azure.md](docs/learning/12-azure.md).
 
 ## Business rules
 
@@ -206,8 +231,11 @@ client/                 React app (pages in src/pages, shared UI in src/componen
 server/                 ASP.NET Core API (Controllers, Models, Services, Migrations)
 tests/                  xUnit tests
 design/                 Original picture and the script that makes all site images
-docs/                   DBML diagram, Postman collection and README screenshots
+docs/                   DBML diagram, Postman collection, README screenshots, Azure demo notes (azure.md)
+server/Migrations/SqlServer/   The same migrations for SQL Server (Azure SQL)
 scripts/publish.ps1     Production build
+scripts/deploy-azure.ps1  Build and deploy the Azure demo by hand
+.github/workflows/      Deploys the Azure demo on every push to main
 scripts/import-openfoodfacts.py   One-time import of the real drinks (see above)
 server/Data/            The imported drinks as JSON (embedded in the API)
 ```

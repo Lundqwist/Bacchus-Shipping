@@ -78,7 +78,7 @@ private Task SignIn(User user)
 
 ### The cookie
 
-[`Startup.cs`](../../server/Startup.cs#L83-L111):
+[`Startup.cs`](../../server/Startup.cs#L104-L132):
 
 ```csharp
 services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -154,7 +154,7 @@ from the wrong role. That's only for a nice user experience: the server check is
 
 ### Rate limiting
 
-[`Startup.cs`](../../server/Startup.cs#L124-L141):
+[`Startup.cs`](../../server/Startup.cs#L145-L162):
 
 ```csharp
 // "forms": at most 10 requests per minute from the same IP address (used on login, register, etc.).

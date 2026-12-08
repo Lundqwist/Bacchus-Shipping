@@ -45,8 +45,8 @@ namespace BacchusShipping.Controllers
         [HttpGet("demo-accounts")]
         public ActionResult<IEnumerable<DemoAccount>> GetDemoAccounts()
         {
-            // On a real server, pretend this address does not exist.
-            if (!_env.IsDevelopment())
+            // On a real server, pretend this address does not exist (unless it is the public demo).
+            if (!_env.IsDevelopment() && !_shop.DemoAccounts)
             {
                 return NotFound();
             }
