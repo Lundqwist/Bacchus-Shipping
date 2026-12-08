@@ -18,6 +18,13 @@ namespace BacchusShipping
         {
         }
 
+        /// <summary>For <see cref="SqlServerDbContext"/>, which has its own options type and migrations.</summary>
+        // "protected" = only classes that inherit from this one can use this constructor.
+        protected ApplicationDbContext(DbContextOptions options)
+            : base(options)
+        {
+        }
+
         // The tables.
         public DbSet<User> Users { get; set; }
         public DbSet<Category> Categories { get; set; }

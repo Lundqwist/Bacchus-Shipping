@@ -23,9 +23,11 @@ namespace BacchusShipping
             // Find out which environment we run in: "Development" on a programmer's own computer,
             // "Production" on a real server. The value comes from the ASPNETCORE_ENVIRONMENT setting.
             var env = host.Services.GetRequiredService<IWebHostEnvironment>();
-            if (env.IsDevelopment())
+            var config = host.Services.GetRequiredService<IConfiguration>();
+            // In Development the database is always brought up to date. On a server only when asked to
+            // (Database__MigrateOnStartup=true), as on the Azure demo, which has no other step that runs migrations.
+            if (env.IsDevelopment() || config.GetValue<bool>("Database:MigrateOnStartup"))
             {
-                // Create or update the local database, then add the demo accounts.
                 // A "scope" is a short-lived container for services such as the database connection;
                 // "using" makes sure it is cleaned up when the block ends.
                 using (var scope = host.Services.CreateScope())
@@ -34,6 +36,10 @@ namespace BacchusShipping
                     // has not been applied yet, so the tables match the C# classes.
                     await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.MigrateAsync();
                 }
+            }
+            // Demo accounts: always in Development; on a server only for a public demo (Shop__DemoAccounts=true).
+            if (env.IsDevelopment() || config.GetValue<bool>("Shop:DemoAccounts"))
+            {
                 await DemoAccounts.SeedAsync(host.Services);
             }
 

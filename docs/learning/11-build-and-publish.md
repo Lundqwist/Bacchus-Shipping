@@ -59,7 +59,7 @@ secrets ever go there.
 
 ### Serving the React app from the API
 
-**Static files with caching** ([`Startup.cs`](../../server/Startup.cs#L207-L222)):
+**Static files with caching** ([`Startup.cs`](../../server/Startup.cs#L228-L243)):
 
 ```csharp
 app.UseStaticFiles(new StaticFileOptions
@@ -77,7 +77,7 @@ app.UseStaticFiles(new StaticFileOptions
 ```
 
 **Every other path gets `index.html`**, so React Router can show the page
-([`Startup.cs`](../../server/Startup.cs#L245-L258)):
+([`Startup.cs`](../../server/Startup.cs#L266-L279)):
 
 ```csharp
 var index = Path.Combine(env.WebRootPath ?? Path.Combine(env.ContentRootPath, "wwwroot"), "index.html");
@@ -130,8 +130,8 @@ locally on https://localhost:5111. User secrets are only read in Development, so
 
 | | Development | Production |
 |---|---|---|
-| Database migrations | Applied at start (`MigrateAsync`) | `dotnet ef database update` as a separate, deliberate step |
-| Demo accounts (admin, distributor, driver, user) | Created at start | Never |
+| Database migrations | Applied at start (`MigrateAsync`) | `dotnet ef database update` as a separate, deliberate step, or at start with `Database__MigrateOnStartup=true` (the Azure demo) |
+| Demo accounts (admin, distributor, driver, user) | Created at start | Only with `Shop__DemoAccounts=true` (the Azure demo, all data made up) |
 | Connection string | User secrets | `ConnectionStrings__DefaultConnection` environment variable |
 | Errors | Developer exception page | Short JSON message |
 | HTTPS | Optional | Forced (redirect + HSTS), `Secure` cookie |

@@ -43,6 +43,12 @@ namespace BacchusShipping
 
         /// <summary>Public address of the site, used in the sitemap and robots.txt.</summary>
         public string BaseUrl { get; set; } = "http://localhost:3110";
+
+        /// <summary>
+        /// Create the demo accounts and show them on the login page outside Development too.
+        /// Only for a public demo whose data is all made up (the Azure demo); never for a real shop.
+        /// </summary>
+        public bool DemoAccounts { get; set; }
     }
 
     /// <summary>Rules about the customer's age.</summary>

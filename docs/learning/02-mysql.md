@@ -77,14 +77,14 @@ section (macOS: `export ConnectionStrings__DefaultConnection='...'`, PowerShell:
 `$env:ConnectionStrings__DefaultConnection = '...'`). Production servers use the environment variable.
 
 If neither is set, the API refuses to start and tells you what to run
-([`Startup.cs`](../../server/Startup.cs#L64-L73)):
+([`Startup.cs`](../../server/Startup.cs#L65-L90)):
 
 ```csharp
 var connectionString = Configuration.GetConnectionString("DefaultConnection");
 if (string.IsNullOrWhiteSpace(connectionString))
 {
     throw new InvalidOperationException(
-        "No MySQL connection string. In the server folder run: dotnet user-secrets set " +
+        "No database connection string. For local MySQL, in the server folder run: dotnet user-secrets set " +
         "\"ConnectionStrings:DefaultConnection\" \"Server=127.0.0.1;Port=3306;Database=bacchus_shipping;" +
         "User ID=bacchus_app;Password=...;\" (or set the ConnectionStrings__DefaultConnection environment variable).");
 }
