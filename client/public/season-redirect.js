@@ -1,4 +1,8 @@
 (function () {
+  // index.html is served for every address, so only redirect from the landing page.
+  // Without this check, links to /shop, /register and so on bounce back to the season page.
+  if (window.location.pathname !== '/') return;
+
   var month = new Date().getMonth();
   var season;
 

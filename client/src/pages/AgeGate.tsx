@@ -45,7 +45,7 @@ const AgeGate: React.FC = () => {
             </a>
           </p>
           <p className="mt-6">
-            <Link to="/" className={textLink}>
+            <Link to="/" reloadDocument className={textLink}>
               {t('Back to the shop front')}
             </Link>
           </p>

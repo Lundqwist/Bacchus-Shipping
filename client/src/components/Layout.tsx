@@ -113,7 +113,7 @@ const Layout: React.FC = () => {
       <SchoolProjectBanner />
       <header className="bg-navy shadow">
         <nav className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4" aria-label={t('Main')}>
-          <Link to="/" className="mr-4 flex items-center gap-2 font-serif text-xl font-bold text-gold" title={t('Back to the shop front')}>
+          <Link to="/" reloadDocument className="mr-4 flex items-center gap-2 font-serif text-xl font-bold text-gold" title={t('Back to the shop front')}>
             <img src="/favicon.svg" alt="" width="32" height="32" />
             Bacchus Shipping
           </Link>

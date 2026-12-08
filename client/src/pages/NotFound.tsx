@@ -18,7 +18,7 @@ const NotFound: React.FC = () => {
         {t('Browse all drinks')}
       </Link>
       <p className="mt-4 text-sm">
-        <Link to="/" className={textLink}>
+        <Link to="/" reloadDocument className={textLink}>
           {t('Back to the shop front')}
         </Link>
       </p>
