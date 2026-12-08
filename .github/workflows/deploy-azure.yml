@@ -23,7 +23,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     # No "environment:" here on purpose: it would change the identity GitHub shows Azure
-    # (the federated credential trusts "repo:Lundqwist/Bacchus-Shipping:ref:refs/heads/main").
+    # (the federated credential trusts "repo:Lundqwist@5858467/Bacchus-Shipping@1479360580:ref:refs/heads/main").
     steps:
       - uses: actions/checkout@v7
 

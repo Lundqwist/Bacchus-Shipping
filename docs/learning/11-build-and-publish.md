@@ -179,3 +179,8 @@ public async Task<IActionResult> Sitemap()
 ```
 
 A route starting with `/` ignores the controller's own route, so it answers `/sitemap.xml` directly.
+
+### Where it runs
+
+The same build runs as the live demo on Azure App Service, built and deployed by GitHub Actions on every push to
+`main`. That is topic 12, [Azure: hosting the live demo](12-azure.md).

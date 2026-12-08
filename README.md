@@ -5,7 +5,7 @@ window, with the customer's age checked three times (age gate, date of birth at 
 
 **Live demo:** https://bacchus-shipping.azurewebsites.net (Azure App Service + Azure SQL, free tiers; the first visit
 after a quiet spell takes up to a minute while it wakes up). The login page has one-click demo accounts for every role.
-See [docs/azure.md](docs/azure.md).
+It updates itself from `main`; see [The live demo on Azure](#the-live-demo-on-azure).
 
 Group project (full-stack web application) by Kim Lindberg, Bjarne Lundqwist and John Young, working as equals:
 all three plan, design, code and test.
@@ -163,8 +163,24 @@ demo's address). Run the database migrations with `dotnet ef database update`, o
 To try it locally: `scripts\publish.ps1 -ClientOnly`, then `dotnet run --launch-profile production-like` in `server`
 (https://localhost:5111).
 
-`scripts\deploy-azure.ps1` builds and deploys the Azure demo; setup, settings and costs are in
-[docs/azure.md](docs/azure.md).
+### The live demo on Azure
+
+The demo at https://bacchus-shipping.azurewebsites.net runs on Azure App Service (free F1, Linux) with Azure SQL
+Database (free offer). It costs nothing: the database pauses instead of billing when the month's free allowance
+runs out, and a budget alert warns on any cost.
+
+- **Updating it:** merge into `main`. GitHub Actions
+  ([`.github/workflows/deploy-azure.yml`](.github/workflows/deploy-azure.yml)) runs the tests, builds and deploys;
+  follow it under the **Actions** tab. A failed run deploys nothing. **Merging into `main` is deploying**, so review
+  pull requests with that in mind.
+- **Model changes:** add the migration to both sets, MySQL and SQL Server
+  ([how](docs/azure.md#two-sets-of-migrations)). The site applies new migrations itself when it starts.
+- **No secrets anywhere:** GitHub signs in to Azure with a federated credential that only trusts `main`, and the
+  app signs in to the database with its managed identity.
+- **By hand:** `scripts\deploy-azure.ps1` deploys your working folder (needs the Azure CLI and `az login`).
+
+Settings, resources and costs: [docs/azure.md](docs/azure.md). How and why it was done, for learning:
+[docs/learning/12-azure.md](docs/learning/12-azure.md).
 
 ## Business rules
 
@@ -218,7 +234,8 @@ design/                 Original picture and the script that makes all site imag
 docs/                   DBML diagram, Postman collection, README screenshots, Azure demo notes (azure.md)
 server/Migrations/SqlServer/   The same migrations for SQL Server (Azure SQL)
 scripts/publish.ps1     Production build
-scripts/deploy-azure.ps1  Build and deploy the Azure demo
+scripts/deploy-azure.ps1  Build and deploy the Azure demo by hand
+.github/workflows/      Deploys the Azure demo on every push to main
 scripts/import-openfoodfacts.py   One-time import of the real drinks (see above)
 server/Data/            The imported drinks as JSON (embedded in the API)
 ```

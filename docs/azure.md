@@ -70,15 +70,38 @@ dotnet ef migrations add AddSomething --context SqlServerDbContext --output-dir 
 
 ## Deploying
 
+### Automatically, from GitHub (the normal way)
+
+Every push to `main` (a merged pull request, for example) runs
+[`.github/workflows/deploy-azure.yml`](../.github/workflows/deploy-azure.yml): it runs the tests, builds the client,
+publishes the API for `linux-x64` and deploys it. Follow it under the repository's **Actions** tab; it can also be
+started there with **Run workflow** (from `main`). If a step fails, nothing is deployed and the site keeps its
+previous version. The app migrates the database itself on start.
+
+How GitHub gets in, without any secret stored in GitHub:
+
+| Piece | Value |
+|---|---|
+| Entra app registration | `github-bacchus-shipping-deploy` (client ID in the repository variable `AZURE_CLIENT_ID`) |
+| Federated credential | `github-main`: trusts tokens for `repo:Lundqwist@5858467/Bacchus-Shipping@1479360580:ref:refs/heads/main` only |
+| Role | **Website Contributor** on the web app `bacchus-shipping` only |
+| Repository variables | `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` (Settings → Secrets and variables → Actions → Variables; IDs, not secrets) |
+
+Workflows on other branches, forks and pull requests can't deploy: their tokens name another ref. Don't add an
+`environment:` to the job without adding a matching federated credential, since it changes the token's subject.
+
+### By hand, from your own computer
+
 Needs the Azure CLI (`winget install Microsoft.AzureCLI`), signed in with `az login`:
 
 ```powershell
 .\scripts\deploy-azure.ps1
 ```
 
-It builds the client, publishes the API for `linux-x64`, zips it with `tar` (Windows PowerShell's `Compress-Archive`
-writes `\` in paths, which App Service on Linux refuses) and uploads it with `az webapp deploy`. The app migrates the
-database itself on start.
+It deploys the working folder as it is (uncommitted changes too), so use it for trying something out; the next push
+to `main` replaces it. It builds the client, publishes the API for `linux-x64`, zips it with `tar` (Windows
+PowerShell's `Compress-Archive` writes `\` in paths, which App Service on Linux refuses) and uploads it with
+`az webapp deploy`.
 
 To look at the database, add your own IP under the SQL server's **Networking** page (the rule `HomePC` is the home
 network) and sign in with your Microsoft Entra account, e.g. with `sqlcmd -S bacchus-sql-lq.database.windows.net -d
@@ -87,4 +110,7 @@ bacchus --authentication-method ActiveDirectoryAzCli`.
 ## Removing it
 
 Deleting the resource group removes everything above at once and cannot be undone:
-`az group delete -n rg-bacchus-shipping`.
+`az group delete -n rg-bacchus-shipping`. Then also delete the app registration `github-bacchus-shipping-deploy`
+(Entra ID → App registrations) and the workflow file.
+
+How it all works and why, for learning: [docs/learning/12-azure.md](learning/12-azure.md).
