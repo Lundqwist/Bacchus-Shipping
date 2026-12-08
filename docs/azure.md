@@ -4,6 +4,17 @@ The live demo runs at **https://bacchus-shipping.azurewebsites.net** on Azure's 
 site and the API, Azure SQL Database (free offer) for the data. All data there is made up, and the demo accounts
 are switched on so visitors can try every role.
 
+## Links
+
+| What | URL |
+|---|---|
+| Live site | https://bacchus-shipping.azurewebsites.net |
+| Deploy runs (GitHub Actions) | https://github.com/Lundqwist/Bacchus-Shipping/actions |
+| Web app in the Azure Portal (settings, log stream, restart) | https://portal.azure.com/#@521e7f4f-502a-4a3c-8917-f7b5a7d294ad/resource/subscriptions/d7f67b36-e2b2-41b0-809c-d3b720e2232b/resourceGroups/rg-bacchus-shipping/providers/Microsoft.Web/sites/bacchus-shipping |
+| Resource group in the Azure Portal (everything) | https://portal.azure.com/#@521e7f4f-502a-4a3c-8917-f7b5a7d294ad/resource/subscriptions/d7f67b36-e2b2-41b0-809c-d3b720e2232b/resourceGroups/rg-bacchus-shipping |
+
+The Portal pages open only for accounts that have been given access to the Azure subscription (ask Bjarne).
+
 ## What runs where
 
 | Resource | Name | Tier | Cost |
