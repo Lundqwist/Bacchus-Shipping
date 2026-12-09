@@ -29,7 +29,7 @@
     position:relative;
     min-height:100vh;
     /* The seasonal artwork is served from the public images folder. */
-    background-image:url("/images/Shop-ext-autumn.webp?v=020dbdd9d0b0");
+    background-image:url("/images/Shop-ext-autumn.webp?v=9885403a4eeb");
     background-size:cover;
     background-position:center 40%;
     background-color:#1b2738;
@@ -76,8 +76,8 @@
     display:flex;align-items:center;justify-content:space-between;gap:16px;
     padding:22px clamp(20px,5vw,64px);
   }
-  .brand{display:flex;align-items:center;gap:12px}
-  .brand svg{width:38px;height:38px;flex:none}
+  .brand{display:flex;align-items:center;gap:36px}
+  .brand svg{width:114px;height:114px;flex:none}
   .brand-glass{
     transform-box:view-box;
     transform-origin:50% 50%;
@@ -102,8 +102,8 @@
   @media (prefers-reduced-motion:reduce){
     .brand-glass,.brand-wine{animation:none}
   }
-  .brand-name{font-family:var(--serif);font-size:22px;letter-spacing:.08em;text-transform:uppercase;color:#f3e6c8}
-  .brand-sub{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted)}
+  .brand-name{font-family:var(--serif);font-size:66px;letter-spacing:.08em;text-transform:uppercase;color:#f3e6c8}
+  .brand-sub{font-size:33px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted)}
   .nav-links{display:flex;align-items:center;gap:28px;font-size:14px;letter-spacing:.04em}
   .nav-links a{color:#e6ebf1;opacity:.9;transition:opacity .2s}
   .nav-links a:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
@@ -152,6 +152,10 @@
   footer{border-top:1px solid rgba(255,255,255,.08);padding:28px clamp(20px,6vw,80px);color:var(--muted);font-size:13px;text-align:center}
 
   @media (max-width:640px){
+    .nav{flex-direction:column;gap:12px}
+    .brand{flex-direction:column;gap:4px}
+    .brand-name{font-size:clamp(32px,13.5vw,40px);letter-spacing:.04em;text-align:center}
+    .nav-links{justify-content:center}
     .nav-links a:not(.btn){display:none}
     .brand-sub{display:none}
   }

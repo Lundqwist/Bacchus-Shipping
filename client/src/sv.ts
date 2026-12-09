@@ -29,6 +29,9 @@ const sv: Record<string, string> = {
     'Drick ansvarsfullt; vi säljer bara till vuxna som har uppnått åldersgränsen.',
   'Privacy policy': 'Integritetspolicy',
   'Terms': 'Villkor',
+  'Social Media': 'Sociala medier',
+  'Visit our pages': 'Besök våra sidor',
+  'Close social media links': 'Stäng länkarna till sociala medier',
   'Cookie notice': 'Om cookies',
   'We only use what the shop needs to work: one cookie that keeps you signed in, and notes in your browser that you confirmed your age and which language you chose. No tracking or advertising cookies.':
     'Vi använder bara det butiken behöver för att fungera: en cookie som håller dig inloggad, och anteckningar i din webbläsare om att du har bekräftat din ålder och vilket språk du valt. Inga cookies för spårning eller reklam.',

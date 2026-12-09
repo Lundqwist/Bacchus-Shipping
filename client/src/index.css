@@ -51,6 +51,10 @@
   backdrop-filter: blur(6px);
 }
 
+.social-media-dialog::backdrop {
+  background: rgba(14, 21, 32, 0.78);
+}
+
 /* Landing page hotspots: always invisible; only the label appears when pointed at or focused.
    The fill is transparent rather than none so the shape still catches clicks. */
 .landing .hotspot {
