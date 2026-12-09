@@ -4,6 +4,7 @@ import { useAuth } from '../auth';
 import { LanguageButton, t } from '../i18n';
 import CookieNotice from './CookieNotice';
 import SchoolProjectBanner from './SchoolProjectBanner';
+import SocialMediaLinks from './SocialMediaLinks';
 import { RoleBadge } from './ui';
 
 // The frame around every page except the landing page: the top bar with the menu,
@@ -113,9 +114,29 @@ const Layout: React.FC = () => {
       <SchoolProjectBanner />
       <header className="bg-navy shadow">
         <nav className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4" aria-label={t('Main')}>
-          <Link to="/" reloadDocument className="mr-4 flex items-center gap-2 font-serif text-xl font-bold text-gold" title={t('Back to the shop front')}>
-            <img src="/favicon.svg" alt="" width="32" height="32" />
-            Bacchus Shipping
+          <Link to="/" reloadDocument className="mr-4 flex items-center gap-2 text-gold" title={t('Back to the shop front')}>
+            <svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true">
+              <defs>
+                <clipPath id="main-nav-wineglass-bowl">
+                  <path d="M16 8v9a4 4 0 0 0 8 0V8Z" />
+                </clipPath>
+              </defs>
+              <circle cx="20" cy="20" r="18.5" fill="none" stroke="#d9a441" strokeWidth="1.5" />
+              <g>
+                <g clipPath="url(#main-nav-wineglass-bowl)">
+                  <path d="M14 14.6h12v10H14z" fill="#7e1d35" />
+                  <ellipse cx="20" cy="14.6" rx="4" ry="1" fill="#c94d60" />
+                </g>
+                <path d="M15 8v9a5 5 0 0 0 10 0V8" fill="none" stroke="#f3e6c8" strokeWidth="2" strokeLinecap="round" />
+                <path d="M20 22v9M15 31h10" stroke="#f3e6c8" strokeWidth="2" strokeLinecap="round" />
+              </g>
+            </svg>
+            <span className="flex flex-col">
+              <span className="font-serif text-base font-bold leading-tight">Bacchus Shipping</span>
+              <span className="text-[9px] font-medium uppercase leading-tight tracking-[0.12em] text-cream/75">
+                Wines · Beers · Spirits
+              </span>
+            </span>
           </Link>
           {/* "hidden ... lg:flex": hidden on small screens, shown on large (lg) screens. */}
           <div className="hidden flex-1 items-center gap-1 lg:flex">{links}</div>
@@ -174,6 +195,9 @@ const Layout: React.FC = () => {
               <Link to="/campaigns" className="underline decoration-gold underline-offset-2 hover:text-gold-light">
                 {t('Offers')}
               </Link>
+            </li>
+            <li>
+              <SocialMediaLinks />
             </li>
           </ul>
         </div>
