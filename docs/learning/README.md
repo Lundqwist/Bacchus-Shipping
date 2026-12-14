@@ -42,6 +42,17 @@ it was when these pages were written, so if a link lands a few lines off, search
 Demo accounts in Development: `admin` / `admin123`, `distributor` / `distributor123`, `driver` / `driver123`,
 `user` / `user123`.
 
+## Optional code-navigation tool: Serena
+
+Serena is an optional coding assistant that uses language-server information to navigate code by symbols and references,
+trace callers across files, and support focused edits or renames. It is most useful when exploring unfamiliar code or
+making multi-file changes; for a straightforward build error or missing installed dependency, the compiler output and
+package manager are usually quicker.
+
+This repository's [Serena project configuration](../../.serena/project.yml) enables the TypeScript language server for
+the workspace. Serena's language-server features are therefore configured for the client, not the C# API. Serena
+complements, but does not replace, builds and tests.
+
 ## The board
 
 [Bacchus Shipping: learning the code](https://github.com/users/Lundqwist/projects/5) has one card per topic. Assign
