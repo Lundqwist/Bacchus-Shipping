@@ -46,7 +46,7 @@ namespace BacchusShipping
 
         /// <summary>
         /// Create the demo accounts and show them on the login page outside Development too.
-        /// Only for a public demo whose data is all made up (the Azure demo); never for a real shop.
+        /// Only for a public demo whose data is all made up; never for a real shop.
         /// </summary>
         public bool DemoAccounts { get; set; }
     }

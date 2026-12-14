@@ -173,6 +173,30 @@ namespace BacchusShipping.Controllers
             return NoContent();
         }
 
+        /// <summary>Updates a user's displayed active status without changing their login access.</summary>
+        /// <remarks>PUT /api/admin/users/5/status.</remarks>
+        [HttpPut("users/{id:int}/status")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> SetUserStatus(int id, SetUserStatusRequest request, CancellationToken cancellationToken)
+        {
+            var user = await _context.Users.FindAsync(new object[] { id }, cancellationToken);
+            if (user == null)
+            {
+                return NotFound(new { message = Text.T("User not found.") });
+            }
+
+            if (user.Id == User.GetUserId() && request.IsActive == false)
+            {
+                return BadRequest(new { message = Text.T("You can't deactivate your own account.") });
+            }
+
+            user.IsActive = request.IsActive.Value;
+            await _context.SaveChangesAsync(cancellationToken);
+            return NoContent();
+        }
+
         /// <summary>The newest 200 orders, optionally only those with one status. GET /api/admin/orders?status=Placed</summary>
         [HttpGet("orders")]
         public async Task<IActionResult> GetOrders(string status = null)

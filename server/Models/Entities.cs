@@ -35,6 +35,9 @@ namespace BacchusShipping.Models
         [Required, StringLength(20)]
         public string Role { get; set; } = Roles.Customer;
 
+        /// <summary>Whether the account is marked active in the admin user list.</summary>
+        public bool IsActive { get; set; } = true;
+
         // DateOnly: a date without a time of day. Used to check the customer is old enough to buy alcohol.
         public DateOnly DateOfBirth { get; set; }
 

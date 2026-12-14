@@ -3,6 +3,7 @@
 import React, { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from './auth';
+import { CartProvider } from './CartContext';
 import { LanguageProvider } from './i18n';
 import Layout from './components/Layout';
 import { RequireAge, RequireAuth } from './components/Guards';
@@ -69,7 +70,7 @@ function App() {
             {/* The landing page (the shop front picture) has no menu bar, so it sits outside the Layout. */}
             <Route path="/" element={<Landing />} />
             {/* Every page inside this Route gets the shared Layout: top bar, background and footer. */}
-            <Route element={<Layout />}>
+            <Route element={<CartProvider><Layout /></CartProvider>}>
               <Route path="/age-check" element={<AgeGate />} />
               <Route path="/shop" element={shop(<Home />)} />
               <Route path="/products" element={shop(<Products />)} />

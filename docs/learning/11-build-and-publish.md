@@ -13,7 +13,7 @@ ASP.NET Core server serve both from one address.
   long caching.
 - **One script** ([`scripts/publish.ps1`](../../scripts/publish.ps1)) makes the build repeatable.
 
-Alternatives: host the React build separately (Azure Static Web Apps, Netlify, a CDN) and the API elsewhere (needs
+Alternatives: host the React build separately (Netlify, a CDN) and the API elsewhere (needs
 CORS and cookie settings across domains), or Docker containers.
 
 ## How we use it
@@ -130,8 +130,8 @@ locally on https://localhost:5111. User secrets are only read in Development, so
 
 | | Development | Production |
 |---|---|---|
-| Database migrations | Applied at start (`MigrateAsync`) | `dotnet ef database update` as a separate, deliberate step, or at start with `Database__MigrateOnStartup=true` (the Azure demo) |
-| Demo accounts (admin, distributor, driver, user) | Created at start | Only with `Shop__DemoAccounts=true` (the Azure demo, all data made up) |
+| Database migrations | Applied at start (`MigrateAsync`) | `dotnet ef database update` as a separate, deliberate step, or at start with `Database__MigrateOnStartup=true` |
+| Demo accounts (admin, distributor, driver, user) | Created at start | Only with `Shop__DemoAccounts=true` |
 | Connection string | User secrets | `ConnectionStrings__DefaultConnection` environment variable |
 | Errors | Developer exception page | Short JSON message |
 | HTTPS | Optional | Forced (redirect + HSTS), `Secure` cookie |
@@ -179,8 +179,3 @@ public async Task<IActionResult> Sitemap()
 ```
 
 A route starting with `/` ignores the controller's own route, so it answers `/sitemap.xml` directly.
-
-### Where it runs
-
-The same build runs as the live demo on Azure App Service, built and deployed by GitHub Actions on every push to
-`main`. That is topic 12, [Azure: hosting the live demo](12-azure.md).

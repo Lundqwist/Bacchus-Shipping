@@ -99,7 +99,7 @@ Users, Categories, Products, Campaigns, CartItems, DeliveryZones, Addresses, Ord
 PageViews. We never write `CREATE TABLE` by hand: EF Core creates them from C# classes when `dotnet run` starts in
 Development (topic 3). The one migration,
 [`20261204124346_InitialCreate.cs`](../../server/Migrations/20261204124346_InitialCreate.cs), creates a fresh
-schema; it does not copy data from an older SQL Server database.
+schema; it does not copy data from an existing database.
 
 **Column types worth knowing:**
 

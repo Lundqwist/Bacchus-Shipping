@@ -1,11 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth';
+import { useCart } from '../CartContext';
 import { LanguageButton, t } from '../i18n';
+import CartDrawer from './CartDrawer';
 import CookieNotice from './CookieNotice';
 import SchoolProjectBanner from './SchoolProjectBanner';
 import SocialMediaLinks from './SocialMediaLinks';
-import { RoleBadge } from './ui';
+import { primaryButton, RoleBadge, secondaryButton } from './ui';
 
 // The frame around every page except the landing page: the top bar with the menu,
 // the background picture, the bright content panel, the footer and the cookie notice.
@@ -19,20 +21,62 @@ const navClass = ({ isActive }: { isActive: boolean }) =>
 
 const Layout: React.FC = () => {
   const { user, loading, logout } = useAuth();
+  const { itemCount, error: cartError, refreshCart } = useCart();
   // navigate('/shop') sends the browser to another page from code.
   const navigate = useNavigate();
   const location = useLocation();
   // Is the phone menu open?
   const [menuOpen, setMenuOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [logoutMessage, setLogoutMessage] = useState<string | null>(null);
+  const logoutDialogRef = useRef<HTMLDialogElement>(null);
 
   // Close the phone menu when the page changes.
   useEffect(() => {
     setMenuOpen(false);
   }, [location.pathname]);
 
-  const handleLogout = async () => {
+  useEffect(() => {
+    if (logoutMessage && !logoutDialogRef.current?.open) {
+      logoutDialogRef.current?.showModal();
+    }
+  }, [logoutMessage]);
+
+  const openCart = useCallback(() => {
+    setMenuOpen(false);
+    setCartOpen(true);
+    void refreshCart();
+  }, [refreshCart]);
+
+  const closeCart = useCallback(() => setCartOpen(false), []);
+
+  const finishLogout = async () => {
+    if (logoutDialogRef.current?.open) logoutDialogRef.current.close();
     await logout();
     navigate('/shop');
+  };
+
+  const handleLogout = async () => {
+    if (user?.role === 'Customer') {
+      const currentItemCount = await refreshCart();
+      if (currentItemCount === null) {
+        setLogoutMessage(t('Could not verify your basket. Log out anyway?'));
+        return;
+      } else if (currentItemCount > 0) {
+        setLogoutMessage(
+          currentItemCount === 1
+            ? t('Your basket has {n} item. It will still be there when you sign back in. Log out anyway?', {
+                n: currentItemCount,
+              })
+            : t('Your basket has {n} items. They will still be here when you sign back in. Log out anyway?', {
+                n: currentItemCount,
+              }),
+        );
+        return;
+      }
+    }
+
+    await finishLogout();
   };
 
   // The menu links, kept in a variable because they are drawn twice: in the wide bar and in the phone menu.
@@ -49,17 +93,6 @@ const Layout: React.FC = () => {
       <NavLink to="/campaigns" className={navClass}>
         {t('Offers')}
       </NavLink>
-      {/* Only for logged-in users. */}
-      {user && (
-        <>
-          <NavLink to="/cart" className={navClass}>
-            {t('Cart')}
-          </NavLink>
-          <NavLink to="/orders" className={navClass}>
-            {t('My orders')}
-          </NavLink>
-        </>
-      )}
       {/* Work pages, depending on the user's role. "user?.role" is undefined when nobody is logged in. */}
       {(user?.role === 'Distributor' || user?.role === 'Admin') && (
         <NavLink to="/staff" className={navClass}>
@@ -103,6 +136,38 @@ const Layout: React.FC = () => {
     </>
   );
 
+  const cartButton = (className: string) => {
+    if (!user) return null;
+    const label =
+      itemCount === 1
+        ? t('Cart, {n} item', { n: itemCount })
+        : itemCount > 1
+          ? t('Cart, {n} items', { n: itemCount })
+          : t('Cart');
+
+    return (
+      <button
+        type="button"
+        onClick={openCart}
+        aria-label={label}
+        aria-haspopup="dialog"
+        aria-expanded={cartOpen}
+        aria-controls={cartOpen ? 'cart-drawer' : undefined}
+        className={`inline-flex items-center gap-2 rounded-md px-3 py-2 text-cream hover:bg-navy-light hover:text-gold-light ${className}`}
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M4 10h16l-1.5 9h-13L4 10Z" />
+          <path d="m8 10 3-6m5 6-3-6M9 13v3m6-3v3" />
+        </svg>
+        {itemCount > 0 && (
+          <span aria-hidden="true" className="min-w-5 rounded-full bg-gold px-1 text-center text-xs font-bold leading-5 text-navy">
+            {itemCount}
+          </span>
+        )}
+      </button>
+    );
+  };
+
   return (
     <div className="flex min-h-screen flex-col text-slate-900">
       {/* The shop interior behind every page, under a light veil (index.css). */}
@@ -143,9 +208,10 @@ const Layout: React.FC = () => {
           <div className="ml-auto hidden items-center gap-1 lg:flex">
             {account}
             <LanguageButton className="ml-2" />
+            {cartButton('ml-2')}
           </div>
           {/* Phones: the language button stays in the bar, next to the menu button. */}
-          <LanguageButton className="ml-auto lg:hidden" />
+          <LanguageButton className="lg:hidden" />
           {/* The "hamburger" menu button for phones. aria-expanded tells screen readers whether the menu is open. */}
           <button
             className="ml-2 rounded-md px-3 py-2 text-cream hover:bg-navy-light lg:hidden"
@@ -158,6 +224,7 @@ const Layout: React.FC = () => {
               {menuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
             </svg>
           </button>
+          {cartButton('ml-auto lg:hidden')}
         </nav>
         {menuOpen && (
           <div id="mobile-menu" className="space-y-1 border-t border-navy-light px-4 pb-4 pt-2 lg:hidden">
@@ -166,6 +233,40 @@ const Layout: React.FC = () => {
           </div>
         )}
       </header>
+      <CartDrawer open={cartOpen} onClose={closeCart} />
+      <dialog
+        ref={logoutDialogRef}
+        aria-labelledby="logout-confirm-title"
+        className="logout-confirm-dialog w-[calc(100%-2rem)] max-w-md rounded-xl border border-cream-dark bg-cream p-6 text-slate-900 shadow-2xl"
+        onClose={() => setLogoutMessage(null)}
+        onClick={(event) => {
+          const bounds = event.currentTarget.getBoundingClientRect();
+          const clickedInside =
+            bounds.left <= event.clientX &&
+            event.clientX <= bounds.right &&
+            bounds.top <= event.clientY &&
+            event.clientY <= bounds.bottom;
+          if (!clickedInside) event.currentTarget.close();
+        }}
+      >
+        <h2 id="logout-confirm-title" className="font-serif text-xl font-bold text-navy">
+          {t('Before you log out')}
+        </h2>
+        {logoutMessage && <p className="mt-3 text-slate-700">{logoutMessage}</p>}
+        <div className="mt-6 flex flex-wrap justify-end gap-3">
+          <button type="button" className={secondaryButton} onClick={() => logoutDialogRef.current?.close()}>
+            {t('Stay signed in')}
+          </button>
+          <button type="button" className={primaryButton} onClick={finishLogout}>
+            {t('Log out anyway')}
+          </button>
+        </div>
+      </dialog>
+      {cartError && (
+        <p role="alert" className="mx-auto w-full max-w-6xl px-4 pt-2 text-sm text-wine">
+          {t('Could not load cart count: {error}', { error: cartError })}
+        </p>
+      )}
 
       {/* The content sits on a bright panel so text is never directly on the shop picture. */}
       <div className="w-full flex-1 px-2 py-4 sm:px-4 sm:py-8">

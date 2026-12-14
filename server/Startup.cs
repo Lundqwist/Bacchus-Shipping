@@ -58,8 +58,7 @@ namespace BacchusShipping
                     options.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.Never;
                 });
 
-            // The database: Entity Framework Core talking to MySQL (local development, the default) or
-            // SQL Server (the Azure demo, Database__Provider=SqlServer).
+            // Entity Framework Core talks to the MySQL database.
             // The connection string comes from user secrets (Development) or an environment variable,
             // never from a committed file, so each computer keeps its own database password.
             var connectionString = Configuration.GetConnectionString("DefaultConnection");
@@ -70,28 +69,8 @@ namespace BacchusShipping
                     "\"ConnectionStrings:DefaultConnection\" \"Server=127.0.0.1;Port=3306;Database=bacchus_shipping;" +
                     "User ID=bacchus_app;Password=...;\" (or set the ConnectionStrings__DefaultConnection environment variable).");
             }
-            var provider = Configuration["Database:Provider"] ?? "MySql";
-            if (provider.Equals("SqlServer", StringComparison.OrdinalIgnoreCase))
-            {
-                // Code keeps asking for ApplicationDbContext and gets SqlServerDbContext, which owns the
-                // SQL Server migrations. The Azure SQL free tier pauses when idle and takes a while to wake up,
-                // so failed connections are retried and the command timeout is generous.
-                services.AddDbContext<ApplicationDbContext, SqlServerDbContext>(options =>
-                    options.UseSqlServer(connectionString, sql =>
-                    {
-                        sql.EnableRetryOnFailure(maxRetryCount: 6, maxRetryDelay: TimeSpan.FromSeconds(15), errorNumbersToAdd: null);
-                        sql.CommandTimeout(60);
-                    }));
-            }
-            else if (provider.Equals("MySql", StringComparison.OrdinalIgnoreCase))
-            {
-                services.AddDbContext<ApplicationDbContext>(options =>
-                    options.UseMySQL(connectionString));
-            }
-            else
-            {
-                throw new InvalidOperationException($"Unknown Database:Provider \"{provider}\". Use MySql or SqlServer.");
-            }
+            services.AddDbContext<ApplicationDbContext>(options =>
+                options.UseMySQL(connectionString));
 
             // Read the "Shop" section of appsettings.json into a ShopOptions object.
             services.Configure<ShopOptions>(Configuration.GetSection("Shop"));

@@ -24,8 +24,8 @@ namespace BacchusShipping
             // "Production" on a real server. The value comes from the ASPNETCORE_ENVIRONMENT setting.
             var env = host.Services.GetRequiredService<IWebHostEnvironment>();
             var config = host.Services.GetRequiredService<IConfiguration>();
-            // In Development the database is always brought up to date. On a server only when asked to
-            // (Database__MigrateOnStartup=true), as on the Azure demo, which has no other step that runs migrations.
+            // In Development the database is always brought up to date. On a server this is optional:
+            // set Database__MigrateOnStartup=true when migrations should run at startup.
             if (env.IsDevelopment() || config.GetValue<bool>("Database:MigrateOnStartup"))
             {
                 // A "scope" is a short-lived container for services such as the database connection;

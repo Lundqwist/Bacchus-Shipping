@@ -1,0 +1,21 @@
+@baseUrl = http://localhost:5110
+@userId = 5
+@authCookie = paste-bacchus-auth-cookie-here
+
+### Mark a user inactive (display only; login remains available)
+PUT {{baseUrl}}/api/admin/users/{{userId}}/status
+Cookie: bacchus.auth={{authCookie}}
+Content-Type: application/json
+
+{
+  "isActive": false
+}
+
+### Mark the user active again
+PUT {{baseUrl}}/api/admin/users/{{userId}}/status
+Cookie: bacchus.auth={{authCookie}}
+Content-Type: application/json
+
+{
+  "isActive": true
+}

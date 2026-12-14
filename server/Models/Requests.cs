@@ -272,6 +272,7 @@ namespace BacchusShipping.Models
         public string Username { get; set; }
         public string Email { get; set; }
         public string Role { get; set; }
+        public bool IsActive { get; set; }
         public DateOnly DateOfBirth { get; set; }
         public string Phone { get; set; }
         public DateTime CreatedAt { get; set; }
@@ -283,10 +284,18 @@ namespace BacchusShipping.Models
             Username = user.Username,
             Email = user.Email,
             Role = user.Role,
+            IsActive = user.IsActive,
             DateOfBirth = user.DateOfBirth,
             Phone = user.Phone,
             CreatedAt = user.CreatedAt,
         };
+    }
+
+    /// <summary>Sets whether a user account is marked active in the admin list.</summary>
+    public sealed record SetUserStatusRequest
+    {
+        [Required]
+        public bool? IsActive { get; init; }
     }
 
     /// <summary>A demo login shown on the login page in Development (see Services/DemoAccounts.cs).</summary>

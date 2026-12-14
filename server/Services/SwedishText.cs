@@ -24,6 +24,7 @@ namespace BacchusShipping.Services
             ["You must be at least {0} years old to shop with us."] = "Du måste ha fyllt {0} år för att handla hos oss.",
             ["User not found."] = "Användaren hittades inte.",
             ["You can't remove your own admin role."] = "Du kan inte ta bort din egen administratörsroll.",
+            ["You can't deactivate your own account."] = "Du kan inte inaktivera ditt eget konto.",
 
             // Demo accounts (login page, Development only)
             ["Manages users, orders, campaigns and delivery zones"] = "Sköter användare, beställningar, kampanjer och leveranszoner",

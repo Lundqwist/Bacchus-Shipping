@@ -96,19 +96,13 @@ services.AddDbContext<ApplicationDbContext>(options =>
     options.UseMySQL(connectionString));
 ```
 
-With `Database:Provider` set to `SqlServer` (the Azure demo), the same spot registers `SqlServerDbContext` instead:
-`AddDbContext<ApplicationDbContext, SqlServerDbContext>` means code that asks for `ApplicationDbContext` gets the
-SQL Server subclass, which uses `UseSqlServer` with retries for a database that is waking up.
-
 `AddDbContext` registers it as **scoped**: one `DbContext` per web request, handed to controllers and services
 through their constructors (topic 4).
 
 ### Migrations
 
-[`server/Migrations`](../../server/Migrations) holds one migration, `InitialCreate`, generated for MySQL, plus the
-`ApplicationDbContextModelSnapshot` that EF Core compares against next time. The Azure demo runs on SQL Server, which
-needs its own migrations: they are in `server/Migrations/SqlServer`, owned by `SqlServerDbContext`
-([docs/azure.md](../azure.md#two-sets-of-migrations)). In Development, and on a server with
+[`server/Migrations`](../../server/Migrations) holds the MySQL migrations and the
+`ApplicationDbContextModelSnapshot` that EF Core compares against next time. In Development, and on a server with
 `Database:MigrateOnStartup` on, [`Program.cs`](../../server/Program.cs#L26-L45) applies any missing migrations at
 start, so the database is always up to date:
 
@@ -126,13 +120,11 @@ if (env.IsDevelopment() || config.GetValue<bool>("Shop:DemoAccounts"))
 }
 ```
 
-When you change an entity or `OnModelCreating`, make a new migration from the `server` folder. There are two
-contexts now, so name the MySQL one, and add the SQL Server migration too (command in
-[docs/azure.md](../azure.md#two-sets-of-migrations)):
+When you change an entity or `OnModelCreating`, make a new migration from the `server` folder:
 
 ```bash
-dotnet ef migrations add AddSomething --context ApplicationDbContext
-dotnet ef database update --context ApplicationDbContext      # or just dotnet run in Development
+dotnet ef migrations add AddSomething
+dotnet ef database update      # or just dotnet run in Development
 ```
 
 ### Seed data

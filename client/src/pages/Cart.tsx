@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, CartItem, formatPrice } from '../api';
+import { useCart } from '../CartContext';
 import { productAlt } from '../components/ProductCard';
 import { card, EmptyState, ErrorBox, Loading, PageHeading, primaryButton, textLink } from '../components/ui';
 import { t } from '../i18n';
@@ -9,6 +10,7 @@ import { usePageMeta } from '../site';
 // The shopping cart page (/cart): change quantities, remove drinks, then go to checkout.
 const Cart: React.FC = () => {
   usePageMeta({ title: t('Your cart'), description: t('Your Bacchus Shipping shopping cart.'), noindex: true });
+  const { syncCartItems } = useCart();
   // null = still loading.
   const [items, setItems] = useState<CartItem[] | null>(null);
   const [error, setError] = useState('');
@@ -17,9 +19,12 @@ const Cart: React.FC = () => {
   const load = useCallback(() => {
     api
       .getCart()
-      .then(setItems)
+      .then((cartItems) => {
+        setItems(cartItems);
+        syncCartItems(cartItems);
+      })
       .catch((e: Error) => setError(e.message));
-  }, []);
+  }, [syncCartItems]);
 
   // Load once when the page opens.
   useEffect(load, [load]);
@@ -84,8 +89,16 @@ const Cart: React.FC = () => {
                   ))}
                 </select>
                 <span className="w-24 text-right font-semibold">{formatPrice(item.product.price * item.quantity)}</span>
-                <button onClick={() => run(() => api.removeCartItem(item.id))} className="text-sm text-wine underline hover:no-underline">
-                  {t('Remove')}<span className="sr-only"> {item.product.name}</span>
+                <button
+                  type="button"
+                  onClick={() => run(() => api.removeCartItem(item.id))}
+                  aria-label={t('Remove {name} from cart', { name: item.product.name })}
+                  title={t('Remove {name} from cart', { name: item.product.name })}
+                  className="shrink-0 rounded-md p-2 text-wine hover:bg-red-50"
+                >
+                  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3" />
+                  </svg>
                 </button>
               </li>
             ))}

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Address, api, formatPrice, formatSlot, Quote } from '../api';
+import { useCart } from '../CartContext';
 import AddressForm from '../components/AddressForm';
 import { card, ErrorBox, Loading, PageHeading, primaryButton, textLink, useSpamFields } from '../components/ui';
 import { pick, t } from '../i18n';
@@ -9,6 +10,7 @@ import { useMinimumAge, usePageMeta } from '../site';
 // The checkout page (/checkout), in three steps: 1. address, 2. delivery time, 3. confirm age.
 // A summary box shows the price from the server's "quote", which is fetched again when the address changes.
 const Checkout: React.FC = () => {
+  const { refreshCart } = useCart();
   usePageMeta({ title: t('Checkout'), description: t('Choose your delivery address and time.'), noindex: true });
   const minimumAge = useMinimumAge();
   const navigate = useNavigate();
@@ -66,6 +68,7 @@ const Checkout: React.FC = () => {
     try {
       // "addressId!" tells TypeScript it isn't undefined here (we checked above).
       const order = await api.placeOrder(addressId!, slot, confirmAge, spam());
+      await refreshCart();
       // replace: the Back button won't return to the checkout of an order that is already placed.
       navigate(`/orders/${order.id}/confirmation`, { replace: true });
     } catch (err) {
@@ -88,86 +91,95 @@ const Checkout: React.FC = () => {
         {honeypotField}
         <div className="space-y-8">
           {/* Step 1. A <fieldset> groups related inputs; its <legend> is the group's title. */}
-          <fieldset className={`${card} p-6`}>
-            <legend className="px-1 font-serif text-xl font-bold text-navy">{t('1. Delivery address')}</legend>
-            {/* One radio button per saved address; only one can be chosen. */}
-            {addresses.length > 0 && (
-              <div className="mt-2 space-y-2">
-                {addresses.map((a) => (
-                  <label key={a.id} className={`flex cursor-pointer gap-3 rounded-md border p-3 ${addressId === a.id ? 'border-navy bg-cream' : 'border-slate-300'}`}>
-                    <input type="radio" name="address" className="mt-1 accent-navy" checked={addressId === a.id} onChange={() => setAddressId(a.id)} />
-                    <span>
-                      <span className="font-medium">{a.street}</span>, {a.postalCode} {a.city}
-                      <span className="block text-sm text-slate-700">
-                        {t('{zone}: delivery {fee}, minimum order {minimum}', {
-                          zone: a.deliveryZone ? pick(a.deliveryZone.name, a.deliveryZone.nameSv) : '',
-                          fee: formatPrice(a.deliveryZone?.deliveryFee ?? 0),
-                          minimum: formatPrice(a.deliveryZone?.minOrderAmount ?? 0),
-                        })}
+          <div className={`${card} p-6`}>
+            <fieldset className="m-0 min-w-0 border-0 p-0">
+              <legend className="font-serif lining-nums text-xl font-bold text-navy">{t('1. Delivery address')}</legend>
+              {/* One radio button per saved address; only one can be chosen. */}
+              {addresses.length > 0 && (
+                <div className="mt-2 space-y-2">
+                  {addresses.map((a) => (
+                    <label key={a.id} className={`flex cursor-pointer gap-3 rounded-md border p-3 ${addressId === a.id ? 'border-navy bg-cream' : 'border-slate-300'}`}>
+                      <input type="radio" name="address" className="mt-1 accent-navy" checked={addressId === a.id} onChange={() => setAddressId(a.id)} />
+                      <span>
+                        <span className="font-medium">{a.street}</span>, {a.postalCode} {a.city}
+                        <span className="block text-sm text-slate-700">
+                          {t('{zone}: delivery {fee}, minimum order {minimum}', {
+                            zone: a.deliveryZone ? pick(a.deliveryZone.name, a.deliveryZone.nameSv) : '',
+                            fee: formatPrice(a.deliveryZone?.deliveryFee ?? 0),
+                            minimum: formatPrice(a.deliveryZone?.minOrderAmount ?? 0),
+                          })}
+                        </span>
                       </span>
-                    </span>
+                    </label>
+                  ))}
+                </div>
+              )}
+              {errors.address && <p className="mt-2 text-sm text-red-700">{errors.address}</p>}
+              {adding ? (
+                <div className="mt-4">
+                  <AddressForm
+                    primary={false}
+                    embedded
+                    onSaved={(saved) => {
+                      // Add the new address to the list and choose it.
+                      if (saved) {
+                        setAddresses((list) => [...(list ?? []), saved]);
+                        setAddressId(saved.id);
+                      }
+                      setAdding(false);
+                    }}
+                    // No Cancel button when there are no addresses yet: one is needed.
+                    onCancel={addresses.length ? () => setAdding(false) : undefined}
+                  />
+                </div>
+              ) : (
+                <button type="button" onClick={() => setAdding(true)} className={`${textLink} mt-3 text-sm`}>
+                  {t('Add another address')}
+                </button>
+              )}
+            </fieldset>
+          </div>
+
+          {/* Step 2: the delivery windows the server offers. */}
+          <div className={`${card} p-6`}>
+            <fieldset className="m-0 min-w-0 border-0 p-0">
+              <legend className="font-serif lining-nums text-xl font-bold text-navy">{t('2. Delivery time')}</legend>
+              <p className="text-sm text-slate-700">{t('Two-hour windows, ordered at least 90 minutes ahead.')}</p>
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                {quote.timeSlots.map((s) => (
+                  <label key={s} className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm ${slot === s ? 'border-navy bg-cream font-semibold' : 'border-slate-300'}`}>
+                    <input type="radio" name="slot" className="accent-navy" checked={slot === s} onChange={() => setSlot(s)} />
+                    {formatSlot(s)}
                   </label>
                 ))}
               </div>
-            )}
-            {errors.address && <p className="mt-2 text-sm text-red-700">{errors.address}</p>}
-            {adding ? (
-              <div className="mt-4">
-                <AddressForm
-                  primary={false}
-                  onSaved={(saved) => {
-                    // Add the new address to the list and choose it.
-                    if (saved) {
-                      setAddresses((list) => [...(list ?? []), saved]);
-                      setAddressId(saved.id);
-                    }
-                    setAdding(false);
-                  }}
-                  // No Cancel button when there are no addresses yet: one is needed.
-                  onCancel={addresses.length ? () => setAdding(false) : undefined}
-                />
-              </div>
-            ) : (
-              <button type="button" onClick={() => setAdding(true)} className={`${textLink} mt-3 text-sm`}>
-                {t('Add another address')}
-              </button>
-            )}
-          </fieldset>
-
-          {/* Step 2: the delivery windows the server offers. */}
-          <fieldset className={`${card} p-6`}>
-            <legend className="px-1 font-serif text-xl font-bold text-navy">{t('2. Delivery time')}</legend>
-            <p className="text-sm text-slate-700">{t('Two-hour windows, ordered at least 90 minutes ahead.')}</p>
-            <div className="mt-3 grid gap-2 sm:grid-cols-2">
-              {quote.timeSlots.map((s) => (
-                <label key={s} className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm ${slot === s ? 'border-navy bg-cream font-semibold' : 'border-slate-300'}`}>
-                  <input type="radio" name="slot" className="accent-navy" checked={slot === s} onChange={() => setSlot(s)} />
-                  {formatSlot(s)}
-                </label>
-              ))}
-            </div>
-            {errors.slot && <p className="mt-2 text-sm text-red-700">{errors.slot}</p>}
-          </fieldset>
+              {errors.slot && <p className="mt-2 text-sm text-red-700">{errors.slot}</p>}
+            </fieldset>
+          </div>
 
           {/* Step 3: payment information and the age checkbox. */}
-          <fieldset className={`${card} p-6`}>
-            <legend className="px-1 font-serif text-xl font-bold text-navy">{t('3. Payment and age')}</legend>
-            <p className="text-slate-800">
-              {t('Pay by card or Swish to the driver on delivery. Card payment online is coming soon.')}
-            </p>
-            <label className="mt-4 flex items-start gap-2">
-              <input type="checkbox" className="mt-1 h-4 w-4 accent-navy" checked={confirmAge} onChange={(e) => setConfirmAge(e.target.checked)}
-                aria-invalid={errors.age ? true : undefined} aria-describedby={errors.age ? 'age-error' : undefined} />
-              <span>
-                {t('I am {age} or older and will show valid ID to the driver. I understand the driver must refuse the delivery otherwise, or if anyone receiving it appears intoxicated.', { age: minimumAge })}
-              </span>
-            </label>
-            {errors.age && (
-              <p id="age-error" className="mt-2 text-sm text-red-700">
-                {errors.age}
+          <div className={`${card} p-6`}>
+            <fieldset className="m-0 min-w-0 border-0 p-0">
+              <legend className="font-serif lining-nums text-xl font-bold text-navy">
+                <span className="relative -top-0.5">{t('3.')}</span> {t('Payment and age')}
+              </legend>
+              <p className="text-slate-800">
+                {t('Pay by card or Swish to the driver on delivery. Card payment online is coming soon.')}
               </p>
-            )}
-          </fieldset>
+              <label className="mt-4 flex items-start gap-2">
+                <input type="checkbox" className="mt-1 h-4 w-4 accent-navy" checked={confirmAge} onChange={(e) => setConfirmAge(e.target.checked)}
+                  aria-invalid={errors.age ? true : undefined} aria-describedby={errors.age ? 'age-error' : undefined} />
+                <span>
+                  {t('I am {age} or older and will show valid ID to the driver. I understand the driver must refuse the delivery otherwise, or if anyone receiving it appears intoxicated.', { age: minimumAge })}
+                </span>
+              </label>
+              {errors.age && (
+                <p id="age-error" className="mt-2 text-sm text-red-700">
+                  {errors.age}
+                </p>
+              )}
+            </fieldset>
+          </div>
         </div>
 
         {/* The summary. "lg:sticky" keeps it in view while scrolling on large screens. */}

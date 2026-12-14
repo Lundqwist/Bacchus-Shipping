@@ -18,13 +18,6 @@ namespace BacchusShipping
         {
         }
 
-        /// <summary>For <see cref="SqlServerDbContext"/>, which has its own options type and migrations.</summary>
-        // "protected" = only classes that inherit from this one can use this constructor.
-        protected ApplicationDbContext(DbContextOptions options)
-            : base(options)
-        {
-        }
-
         // The tables.
         public DbSet<User> Users { get; set; }
         public DbSet<Category> Categories { get; set; }
@@ -82,6 +75,7 @@ namespace BacchusShipping
 
             // Indexes make searching a column fast. "IsUnique" also forbids two rows with the same value
             // (so two users can never have the same username, and there is one PageView row per day and page).
+            modelBuilder.Entity<User>().Property(u => u.IsActive).HasDefaultValue(true);
             modelBuilder.Entity<User>().HasIndex(u => u.Username).IsUnique();
             modelBuilder.Entity<User>().HasIndex(u => u.Email);
             modelBuilder.Entity<PageView>().HasIndex(p => new { p.Day, p.Path }).IsUnique();

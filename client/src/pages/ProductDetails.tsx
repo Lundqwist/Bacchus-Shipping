@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, formatPrice, Product } from '../api';
 import { useAuth } from '../auth';
+import { useCart } from '../CartContext';
 import { abv, categoryName, productAlt, StockNote } from '../components/ProductCard';
 import { card, ErrorBox, inputClass, Loading, primaryButton, textLink } from '../components/ui';
 import { pick, t } from '../i18n';
@@ -12,6 +13,7 @@ import NotFound from './NotFound';
 const ProductDetails: React.FC = () => {
   const { id } = useParams();
   const { user } = useAuth();
+  const { refreshCart } = useCart();
   const navigate = useNavigate();
   const [product, setProduct] = useState<Product | null>(null);
   // True if the server said there is no such product: then the 404 page is shown.
@@ -62,6 +64,7 @@ const ProductDetails: React.FC = () => {
     setStatus('adding');
     try {
       await api.addToCart(product.id, quantity);
+      await refreshCart();
       setStatus('added');
     } catch (e) {
       setError((e as Error).message);

@@ -16,6 +16,7 @@ const SORTS = [
   { value: 'abv-asc', label: 'Alcohol, low to high' },
   { value: 'abv-desc', label: 'Alcohol, high to low' },
 ];
+const FILTER_PARAMS = ['q', 'category', 'minPrice', 'maxPrice', 'minAbv', 'maxAbv', 'inStock'];
 
 // Turns text from the address into a number, or undefined if it is empty or not a number.
 const num = (value: string | null) => (value === null || value === '' || isNaN(Number(value)) ? undefined : Number(value));
@@ -33,6 +34,7 @@ const Products: React.FC = () => {
   const [search, setSearch] = useState(params.get('q') ?? '');
   // Phones: the filters fold away behind a button so the drinks come first.
   const [showFilters, setShowFilters] = useState(false);
+  const [filterResetVersion, setFilterResetVersion] = useState(0);
 
   // The chosen category (if any) and its name in the current language.
   const categoryId = num(params.get('category'));
@@ -88,6 +90,17 @@ const Products: React.FC = () => {
   const submitSearch = (e: React.FormEvent) => {
     e.preventDefault();
     update('q', search.trim());
+  };
+
+  const hasFilters =
+    FILTER_PARAMS.some((key) => params.has(key)) || (params.has('sort') && params.get('sort') !== 'name');
+  const removeFilters = () => {
+    const next = new URLSearchParams(params);
+    FILTER_PARAMS.forEach((key) => next.delete(key));
+    next.delete('sort');
+    setParams(next, { replace: true });
+    setSearch('');
+    setFilterResetVersion((version) => version + 1);
   };
 
   // The CSS classes for a category tab: dark when it is the chosen one.
@@ -154,7 +167,7 @@ const Products: React.FC = () => {
           <div id="more-filters" className={`space-y-5 ${showFilters ? '' : 'hidden'} lg:block`}>
           {/* The number boxes use defaultValue (the browser keeps what is typed) and only update the
               address when the box loses focus (onBlur), so the list doesn't reload on every key press. */}
-          <fieldset>
+          <fieldset key={`price-${filterResetVersion}`}>
             <legend className="text-sm font-medium text-slate-800">{t('Price (kr)')}</legend>
             <div className="mt-1 flex items-center gap-2">
               <input aria-label={t('Minimum price')} type="number" min={0} inputMode="numeric" placeholder={t('Min')} className={`${inputClass} mt-0`}
@@ -165,7 +178,7 @@ const Products: React.FC = () => {
             </div>
           </fieldset>
 
-          <fieldset>
+          <fieldset key={`abv-${filterResetVersion}`}>
             <legend className="text-sm font-medium text-slate-800">{t('Alcohol (% ABV)')}</legend>
             <div className="mt-1 flex items-center gap-2">
               <input aria-label={t('Minimum alcohol percent')} type="number" min={0} max={100} step={0.5} placeholder={t('Min')} className={`${inputClass} mt-0`}
@@ -195,6 +208,14 @@ const Products: React.FC = () => {
             </select>
           </div>
           </div>
+          <button
+            type="button"
+            disabled={!hasFilters}
+            onClick={removeFilters}
+            className="text-sm font-medium text-navy underline disabled:cursor-not-allowed disabled:text-slate-500 disabled:no-underline"
+          >
+            {t('Remove filters')}
+          </button>
         </aside>
 
         {/* aria-live: screen readers announce it when the results change. */}

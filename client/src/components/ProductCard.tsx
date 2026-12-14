@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, formatPrice, Product } from '../api';
 import { useAuth } from '../auth';
+import { useCart } from '../CartContext';
 import { locale, pick, t } from '../i18n';
 import { card } from './ui';
 
@@ -32,6 +33,7 @@ export const StockNote: React.FC<{ stock: number }> = ({ stock }) =>
 /** Product tile. The card itself is a link to the details page; "Add" is a small secondary action. */
 const ProductCard: React.FC<{ product: Product; priority?: boolean }> = ({ product, priority = false }) => {
   const { user } = useAuth();
+  const { refreshCart } = useCart();
   const navigate = useNavigate();
   // What the "Add" button is doing: nothing, sending, just added (shows a tick), or failed.
   const [status, setStatus] = useState<'idle' | 'adding' | 'added' | 'error'>('idle');
@@ -46,6 +48,7 @@ const ProductCard: React.FC<{ product: Product; priority?: boolean }> = ({ produ
     setStatus('adding');
     try {
       await api.addToCart(product.id);
+      await refreshCart();
       setStatus('added');
       // Show "Added ✓" for 1.5 seconds (1500 milliseconds), then go back to "Add".
       setTimeout(() => setStatus('idle'), 1500);

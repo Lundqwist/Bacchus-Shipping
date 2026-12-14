@@ -15,9 +15,11 @@ interface Props {
   onCancel?: () => void;
   /** Checkout uses a secondary button so "Place order" stays the page's one main action. */
   primary?: boolean;
+  /** Use non-form markup when rendered inside another form. */
+  embedded?: boolean;
 }
 
-const AddressForm: React.FC<Props> = ({ initial, onSaved, onCancel, primary = true }) => {
+const AddressForm: React.FC<Props> = ({ initial, onSaved, onCancel, primary = true, embedded = false }) => {
   // What is typed into the form. Starts with the existing address, or empty fields ("??" = use '' if missing).
   const [form, setForm] = useState<AddressInput>({
     street: initial?.street ?? '',
@@ -38,9 +40,7 @@ const AddressForm: React.FC<Props> = ({ initial, onSaved, onCancel, primary = tr
     setForm((f) => ({ ...f, [key]: e.target.value }));
 
   // Runs when the form is sent (Save button or Enter).
-  const submit = async (e: React.FormEvent) => {
-    // Stop the browser from reloading the page, which is what a form normally does.
-    e.preventDefault();
+  const save = async () => {
     // Check the fields here first, so the user gets quick feedback without asking the server.
     const found: typeof errors = {};
     if (form.street.trim().length < 3) found.street = t('Enter the street and number.');
@@ -67,9 +67,14 @@ const AddressForm: React.FC<Props> = ({ initial, onSaved, onCancel, primary = tr
     }
   };
 
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    void save();
+  };
+
   // What to draw. noValidate turns off the browser's own pop-up checks, because we show our own messages.
-  return (
-    <form onSubmit={submit} noValidate className="space-y-3">
+  const fields = (
+    <>
       <Field label={t('Street and number')} name="street" value={form.street} onChange={set('street')} autoComplete="street-address"
         required maxLength={200} error={errors.street} />
       <div className="grid gap-3 sm:grid-cols-[10rem_1fr]">
@@ -82,7 +87,12 @@ const AddressForm: React.FC<Props> = ({ initial, onSaved, onCancel, primary = tr
         maxLength={500} hint={t('Door code, floor, where to park…')} />
       <ErrorBox message={error} />
       <div className="flex gap-2">
-        <button type="submit" disabled={saving} className={primary ? primaryButton : secondaryButton}>
+        <button
+          type={embedded ? 'button' : 'submit'}
+          onClick={embedded ? () => { void save(); } : undefined}
+          disabled={saving}
+          className={primary ? primaryButton : secondaryButton}
+        >
           {saving ? t('Saving…') : t('Save address')}
         </button>
         {/* "a && b" draws b only when a is set: the Cancel button only appears when onCancel was given. */}
@@ -92,6 +102,28 @@ const AddressForm: React.FC<Props> = ({ initial, onSaved, onCancel, primary = tr
           </button>
         )}
       </div>
+    </>
+  );
+
+  if (embedded) {
+    return (
+      <div
+        className="space-y-3"
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && e.target instanceof HTMLInputElement) {
+            e.preventDefault();
+            void save();
+          }
+        }}
+      >
+        {fields}
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={submit} noValidate className="space-y-3">
+      {fields}
     </form>
   );
 };

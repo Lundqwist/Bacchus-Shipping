@@ -47,6 +47,7 @@ export interface User {
   username: string;
   email: string;
   role: Role;
+  isActive: boolean;
   // Dates arrive from the API as text, e.g. "1990-06-15" or "2026-12-01T14:00:00".
   dateOfBirth: string;
   phone: string | null;
@@ -338,6 +339,7 @@ export const api = {
 
   adminUsers: () => request<User[]>('GET', '/api/admin/users'),
   setRole: (id: number, role: Role) => request<void>('PUT', `/api/admin/users/${id}/role`, { role }),
+  setUserStatus: (id: number, isActive: boolean) => request<void>('PUT', `/api/admin/users/${id}/status`, { isActive }),
   adminOrders: (status?: string) => request<Order[]>('GET', `/api/admin/orders${query({ status })}`),
   setOrderStatus: (id: number, status: OrderStatus) => request<void>('PUT', `/api/admin/orders/${id}/status`, { status }),
   analytics: () => request<Analytics>('GET', '/api/admin/analytics'),

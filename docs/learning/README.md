@@ -1,13 +1,13 @@
 # Learning the code of Bacchus Shipping
 
 Bacchus Shipping is a full-stack web shop: a **React 18 + TypeScript** client, an **ASP.NET Core (.NET 10)** API
-and a **MySQL** database reached through **EF Core** (Azure SQL on the [live demo](https://bacchus-shipping.azurewebsites.net)). This folder takes the finished code apart, one technology at a
+and a **MySQL** database reached through **EF Core**. This folder takes the finished code apart, one technology at a
 time, and explains **what** each part is, **why** we used it and **how** it is used in our code, with real
 excerpts from the project.
 
 ## The topics
 
-Read them in this order: it follows the data from the database up to the browser, then tests, publishing and the live demo on Azure.
+Read them in this order: it follows the data from the database up to the browser, then tests and publishing.
 
 | # | Topic | Questions it answers |
 |---|---|---|
@@ -22,7 +22,6 @@ Read them in this order: it follows the data from the database up to the browser
 | 9 | [English and Swedish](09-english-and-swedish.md) | Translation in the client, the API and the database |
 | 10 | [Testing with xUnit](10-testing-with-xunit.md) | Facts and theories, a fake clock, the in-memory database, what is and isn't tested |
 | 11 | [Build and publish](11-build-and-publish.md) | Production build, one server for both, environments, caching, our Python scripts, SEO |
-| 12 | [Azure: hosting the live demo](12-azure.md) | App Service and Azure SQL on free tiers, one code base for MySQL and SQL Server, managed identity, deploying from GitHub Actions without secrets |
 
 Every topic has the same three parts:
 

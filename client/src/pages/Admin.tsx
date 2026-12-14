@@ -52,6 +52,7 @@ const UsersTab: React.FC = () => {
   const { user: me } = useAuth();
   const { data: users, error, setError, load } = useLoad<User[]>(api.adminUsers);
   const [message, setMessage] = useState('');
+  const [changingStatus, setChangingStatus] = useState<number | null>(null);
 
   const change = async (u: User, role: Role) => {
     setError('');
@@ -61,6 +62,24 @@ const UsersTab: React.FC = () => {
       load();
     } catch (e) {
       setError((e as Error).message);
+    }
+  };
+
+  const changeStatus = async (u: User) => {
+    const isActive = !u.isActive;
+    setError('');
+    setChangingStatus(u.id);
+    try {
+      await api.setUserStatus(u.id, isActive);
+      setMessage(t('Status of {name} is now {status}.', {
+        name: u.username,
+        status: t(isActive ? 'Active' : 'Inactive'),
+      }));
+      load();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setChangingStatus(null);
     }
   };
 
@@ -76,6 +95,7 @@ const UsersTab: React.FC = () => {
               <th className="p-3">{t('Email')}</th>
               <th className="p-3">{t('Born')}</th>
               <th className="p-3">{t('Role')}</th>
+              <th className="p-3">{t('Status')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-cream-dark">
@@ -97,6 +117,19 @@ const UsersTab: React.FC = () => {
                       </option>
                     ))}
                   </select>
+                </td>
+                <td className="p-3">
+                  <button
+                    type="button"
+                    disabled={u.id === me?.id || changingStatus === u.id}
+                    onClick={() => changeStatus(u)}
+                    aria-label={t(u.isActive ? 'Deactivate {name}' : 'Activate {name}', { name: u.username })}
+                    className={`rounded-full px-3 py-1 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-60 ${
+                      u.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                    }`}
+                  >
+                    {t(u.isActive ? 'Active' : 'Inactive')}
+                  </button>
                 </td>
               </tr>
             ))}
