@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Analytics,
+  AdminUser,
   api,
   Campaign,
   CampaignInput,
@@ -46,11 +47,11 @@ function useLoad<T>(loader: () => Promise<T>) {
   return { data, error, setError, load };
 }
 
-/** Users and roles: a table of every user, with a list to change each one's role. */
+/** Users, roles and account-status indicators. */
 const UsersTab: React.FC = () => {
   // "user: me" renames the field: the logged-in admin is called "me" here.
   const { user: me } = useAuth();
-  const { data: users, error, setError, load } = useLoad<User[]>(api.adminUsers);
+  const { data: users, error, setError, load } = useLoad<AdminUser[]>(api.adminUsers);
   const [message, setMessage] = useState('');
   const [changingStatus, setChangingStatus] = useState<number | null>(null);
 
@@ -95,7 +96,8 @@ const UsersTab: React.FC = () => {
               <th className="p-3">{t('Email')}</th>
               <th className="p-3">{t('Born')}</th>
               <th className="p-3">{t('Role')}</th>
-              <th className="p-3">{t('Status')}</th>
+              <th className="p-3">{t('Account status')}</th>
+              <th className="p-3">{t('Failed deliveries')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-cream-dark">
@@ -130,7 +132,16 @@ const UsersTab: React.FC = () => {
                   >
                     {t(u.isActive ? 'Active' : 'Inactive')}
                   </button>
+                  {u.isUnderage && (
+                    <p className="mt-1 text-xs text-red-700">{t('Underage — account should be deactivated')}</p>
+                  )}
+                  {u.failedDeliveryCount >= 3 && (
+                    <p className="mt-1 text-xs text-red-700">
+                      {t('{n} failed deliveries — account should be deactivated', { n: u.failedDeliveryCount })}
+                    </p>
+                  )}
                 </td>
+                <td className="p-3">{u.failedDeliveryCount}</td>
               </tr>
             ))}
           </tbody>

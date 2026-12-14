@@ -54,6 +54,11 @@ export interface User {
   createdAt: string;
 }
 
+export interface AdminUser extends User {
+  isUnderage: boolean;
+  failedDeliveryCount: number;
+}
+
 export interface DemoAccount {
   username: string;
   password: string;
@@ -337,7 +342,7 @@ export const api = {
   refuse: (deliveryId: number, reason: string) =>
     request<void>('POST', `/api/driver/deliveries/${deliveryId}/refuse`, { reason }),
 
-  adminUsers: () => request<User[]>('GET', '/api/admin/users'),
+  adminUsers: () => request<AdminUser[]>('GET', '/api/admin/users'),
   setRole: (id: number, role: Role) => request<void>('PUT', `/api/admin/users/${id}/role`, { role }),
   setUserStatus: (id: number, isActive: boolean) => request<void>('PUT', `/api/admin/users/${id}/status`, { isActive }),
   adminOrders: (status?: string) => request<Order[]>('GET', `/api/admin/orders${query({ status })}`),

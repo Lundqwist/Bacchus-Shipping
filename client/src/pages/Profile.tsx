@@ -2,20 +2,21 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Address, api, formatDate, formatPrice } from '../api';
 import { useAuth } from '../auth';
 import AddressForm from '../components/AddressForm';
-import { card, ErrorBox, Field, PageHeading, primaryButton, RoleBadge, SuccessBox, textLink } from '../components/ui';
+import { card, ErrorBox, Field, PageHeading, primaryButton, RoleBadge, secondaryButton, SuccessBox, textLink } from '../components/ui';
 import { pick, t } from '../i18n';
 import { usePageMeta } from '../site';
 
 // The profile page (/profile): change email and phone, and manage delivery addresses.
 const Profile: React.FC = () => {
   usePageMeta({ title: t('Profile and addresses'), description: t('Your Bacchus Shipping account.'), noindex: true });
-  const { user, setUser } = useAuth();
+  const { user, setUser, showInactiveAccountNotice } = useAuth();
   // The form starts with the user's current values.
   const [email, setEmail] = useState(user?.email ?? '');
   const [phone, setPhone] = useState(user?.phone ?? '');
   const [errors, setErrors] = useState<{ email?: string; phone?: string }>({});
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [checkingStatus, setCheckingStatus] = useState(false);
   const [addresses, setAddresses] = useState<Address[]>([]);
   // Which address form is open: an existing address being changed, 'new' for a new one, or null for none.
   const [editing, setEditing] = useState<Address | 'new' | null>(null);
@@ -24,6 +25,20 @@ const Profile: React.FC = () => {
     api.getAddresses().then(setAddresses).catch((e: Error) => setError(e.message));
   }, []);
   useEffect(loadAddresses, [loadAddresses]);
+
+  const refreshStatus = async () => {
+    setError('');
+    setCheckingStatus(true);
+    try {
+      const currentUser = await api.me();
+      setUser(currentUser);
+      if (!currentUser.isActive) showInactiveAccountNotice();
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setCheckingStatus(false);
+    }
+  };
 
   // RequireAuth (in App.tsx) makes sure there is a user; this just keeps TypeScript happy.
   if (!user) return null;
@@ -67,6 +82,19 @@ const Profile: React.FC = () => {
         <p className="text-sm text-slate-700">
           {t('Born {date}', { date: formatDate(user.dateOfBirth) })} · {t('member since {date}', { date: formatDate(user.createdAt) })}
         </p>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <p aria-live="polite">
+            <strong>{t('Account status')}:</strong>{' '}
+            <span className={`rounded-full px-3 py-1 text-xs font-semibold ${
+              user.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+            }`}>
+              {t(user.isActive ? 'Active' : 'Inactive')}
+            </span>
+          </p>
+          <button type="button" className={secondaryButton} disabled={checkingStatus} onClick={refreshStatus}>
+            {t(checkingStatus ? 'Refreshing status...' : 'Refresh status')}
+          </button>
+        </div>
         <form onSubmit={save} noValidate className="mt-6 space-y-4">
           <Field label={t('Email')} name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)}
             autoComplete="email" required maxLength={256} error={errors.email} />

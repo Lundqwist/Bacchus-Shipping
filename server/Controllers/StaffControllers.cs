@@ -138,19 +138,33 @@ namespace BacchusShipping.Controllers
         private readonly ApplicationDbContext _context;
         private readonly OrderService _orders;
         private readonly TimeProvider _clock;
+        private readonly ShopOptions _shop;
 
-        public AdminController(ApplicationDbContext context, OrderService orders, TimeProvider clock)
+        public AdminController(ApplicationDbContext context, OrderService orders, TimeProvider clock, IOptions<ShopOptions> shop)
         {
             _context = context;
             _orders = orders;
             _clock = clock;
+            _shop = shop.Value;
         }
 
-        /// <summary>Every user, sorted by name. GET /api/admin/users</summary>
-        // Select(UserInfo.From) turns each User into a UserInfo (without the password hash).
+        /// <summary>Every user and their account-status indicators, sorted by name. GET /api/admin/users</summary>
         [HttpGet("users")]
-        public async Task<ActionResult<IEnumerable<UserInfo>>> GetUsers() =>
-            (await _context.Users.OrderBy(u => u.Username).ToListAsync()).Select(UserInfo.From).ToList();
+        public async Task<ActionResult<IEnumerable<AdminUserInfo>>> GetUsers()
+        {
+            var users = await _context.Users.OrderBy(u => u.Username).ToListAsync();
+            var failedDeliveries = await _context.Deliveries
+                .Where(d => d.Status == DeliveryStatus.Refused)
+                .GroupBy(d => d.Order.UserId)
+                .Select(group => new { UserId = group.Key, Count = group.Count() })
+                .ToDictionaryAsync(group => group.UserId, group => group.Count);
+            var today = DateOnly.FromDateTime(_clock.GetLocalNow().DateTime);
+
+            return users.Select(user => AdminUserInfo.From(
+                user,
+                failedDeliveries.GetValueOrDefault(user.Id),
+                !AgeRules.IsOldEnough(user.DateOfBirth, today, _shop.MinimumAge))).ToList();
+        }
 
         /// <summary>Takes effect at the user's next login.</summary>
         /// <remarks>PUT /api/admin/users/5/role. The role is stored in the login cookie, which is why it only changes at the next login.</remarks>

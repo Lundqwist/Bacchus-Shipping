@@ -291,6 +291,27 @@ namespace BacchusShipping.Models
         };
     }
 
+    /// <summary>User information plus the status indicators shown to admins.</summary>
+    public sealed class AdminUserInfo : UserInfo
+    {
+        public bool IsUnderage { get; set; }
+        public int FailedDeliveryCount { get; set; }
+
+        public static AdminUserInfo From(User user, int failedDeliveryCount, bool isUnderage) => new AdminUserInfo
+        {
+            Id = user.Id,
+            Username = user.Username,
+            Email = user.Email,
+            Role = user.Role,
+            IsActive = user.IsActive,
+            DateOfBirth = user.DateOfBirth,
+            Phone = user.Phone,
+            CreatedAt = user.CreatedAt,
+            IsUnderage = isUnderage,
+            FailedDeliveryCount = failedDeliveryCount,
+        };
+    }
+
     /// <summary>Sets whether a user account is marked active in the admin list.</summary>
     public sealed record SetUserStatusRequest
     {
