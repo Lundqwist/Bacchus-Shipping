@@ -15,7 +15,7 @@ const list = 'list-disc space-y-1 pl-6';
 const English: React.FC<{ minimumAge: number }> = ({ minimumAge }) => (
   <>
     <h1 className="font-serif text-3xl font-bold text-navy">Terms of sale</h1>
-    <p className="text-sm text-slate-700">Last updated 1 December 2026</p>
+    <p className="text-sm text-slate-700">Last updated 14 December 2026</p>
     <p className="rounded-md bg-cream p-3 text-sm">
       Bacchus Shipping is a student project. Nothing is actually sold or delivered; these terms show how a real shop would work.
     </p>
@@ -61,6 +61,12 @@ const English: React.FC<{ minimumAge: number }> = ({ minimumAge }) => (
       How we handle your personal data is described in our <Link to="/privacy" className={textLink}>privacy policy</Link>.
     </p>
 
+    <h2 className={h2}>7. Account status</h2>
+    <p>
+      Underage applicants are not accepted. If an existing account holder is found to be underage, their account will be
+      deactivated. Three cancelled deliveries will result in the user's account being deactivated.
+    </p>
+
     <div className="pt-4">
       <Link to="/products" className={primaryButton}>
         Start shopping
@@ -72,7 +78,7 @@ const English: React.FC<{ minimumAge: number }> = ({ minimumAge }) => (
 const Swedish: React.FC<{ minimumAge: number }> = ({ minimumAge }) => (
   <>
     <h1 className="font-serif text-3xl font-bold text-navy">Köpvillkor</h1>
-    <p className="text-sm text-slate-700">Senast uppdaterade 1 december 2026</p>
+    <p className="text-sm text-slate-700">Senast uppdaterade 14 december 2026</p>
     <p className="rounded-md bg-cream p-3 text-sm">
       Bacchus Shipping är ett studentprojekt. Ingenting säljs eller levereras på riktigt; villkoren visar hur en riktig butik skulle
       fungera.
@@ -119,6 +125,12 @@ const Swedish: React.FC<{ minimumAge: number }> = ({ minimumAge }) => (
       Hur vi hanterar dina personuppgifter står i vår <Link to="/privacy" className={textLink}>integritetspolicy</Link>.
     </p>
 
+    <h2 className={h2}>7. Kontostatus</h2>
+    <p>
+      Ansökningar från personer under åldersgränsen godkänns inte. Om det upptäcks att en befintlig kontoinnehavare är under
+      åldersgränsen inaktiveras kontot. Tre avbrutna leveranser leder till att användarens konto inaktiveras.
+    </p>
+
     <div className="pt-4">
       <Link to="/products" className={primaryButton}>
         Börja handla
@@ -134,11 +146,11 @@ const Terms: React.FC = () => {
     lang === 'sv'
       ? {
           title: 'Köpvillkor',
-          description: 'Villkor för att handla hos Bacchus Shipping: åldersgräns, legitimationskontroll, leveransfönster, betalning, avbokning och retur.',
+          description: 'Villkor för att handla hos Bacchus Shipping: åldersgräns, legitimationskontroll, leveransfönster, betalning, avbokning, kontostatus och retur.',
         }
       : {
           title: 'Terms of sale',
-          description: 'Terms for buying from Bacchus Shipping: age limits, ID checks, delivery windows, payment, cancellation and returns.',
+          description: 'Terms for buying from Bacchus Shipping: age limits, ID checks, delivery windows, payment, cancellation, account status and returns.',
         }
   );
   const minimumAge = useMinimumAge();

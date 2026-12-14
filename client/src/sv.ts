@@ -58,6 +58,10 @@ const sv: Record<string, string> = {
   // ------------------------------------------------------------ API errors shown by the client itself
   'Could not reach the shop. Check your connection and try again.':
     'Det gick inte att nå butiken. Kontrollera din anslutning och försök igen.',
+  'Account inactive': 'Kontot är inaktivt',
+  'Your account is inactive. Please contact an Admin for help.':
+    'Ditt konto är inaktivt. Kontakta en administratör för hjälp.',
+  'OK': 'Okej',
   'Please log in first.': 'Logga in först.',
   'You do not have access to this.': 'Du har inte behörighet till detta.',
   'Too many attempts. Please wait a minute and try again.': 'För många försök. Vänta en minut och försök igen.',
@@ -266,6 +270,8 @@ const sv: Record<string, string> = {
   // ------------------------------------------------------------ profile and addresses
   'Profile and addresses': 'Profil och adresser',
   'Your Bacchus Shipping account.': 'Ditt konto hos Bacchus Shipping.',
+  'Refresh status': 'Uppdatera status',
+  'Refreshing status...': 'Uppdaterar status...',
   'Saved.': 'Sparat.',
   'Remove {street}?': 'Ta bort {street}?',
   'Your profile': 'Din profil',
@@ -457,6 +463,10 @@ const sv: Record<string, string> = {
   '{name} is now {role}. It applies at their next login.': '{name} är nu {role}. Det gäller från nästa inloggning.',
   'User': 'Användare',
   'Born': 'Född',
+  'Account status': 'Kontostatus',
+  'Failed deliveries': 'Misslyckade leveranser',
+  'Underage — account should be deactivated': 'Underårig — kontot bör inaktiveras',
+  '{n} failed deliveries — account should be deactivated': '{n} misslyckade leveranser — kontot bör inaktiveras',
   'Role': 'Roll',
   'Status': 'Status',
   'Active': 'Aktiv',

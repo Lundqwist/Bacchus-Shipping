@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Address, api, formatPrice, formatSlot, Quote } from '../api';
+import { Address, api, formatPrice, formatSlot, Quote, User } from '../api';
 import { useCart } from '../CartContext';
+import { useAuth } from '../auth';
 import AddressForm from '../components/AddressForm';
 import { card, ErrorBox, Loading, PageHeading, primaryButton, textLink, useSpamFields } from '../components/ui';
 import { pick, t } from '../i18n';
@@ -11,6 +12,7 @@ import { useMinimumAge, usePageMeta } from '../site';
 // A summary box shows the price from the server's "quote", which is fetched again when the address changes.
 const Checkout: React.FC = () => {
   const { refreshCart } = useCart();
+  const { setUser, showInactiveAccountNotice } = useAuth();
   usePageMeta({ title: t('Checkout'), description: t('Choose your delivery address and time.'), noindex: true });
   const minimumAge = useMinimumAge();
   const navigate = useNavigate();
@@ -53,18 +55,38 @@ const Checkout: React.FC = () => {
 
   useEffect(loadQuote, [loadQuote]);
 
-  // "Place order": check the three steps, then send the order. The server checks everything again.
+  // Refresh account status first so an inactive user cannot submit an order with stale session data.
   const place = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
+    setPlacing(true);
+
+    let currentUser: User;
+    try {
+      currentUser = await api.me();
+    } catch (err) {
+      setError((err as Error).message);
+      setPlacing(false);
+      return;
+    }
+
+    setUser(currentUser);
+    if (!currentUser.isActive) {
+      showInactiveAccountNotice();
+      setPlacing(false);
+      return;
+    }
+
     const found: typeof errors = {};
     if (!addressId) found.address = t('Choose or add a delivery address.');
     if (!slot) found.slot = t('Choose a delivery time.');
     if (!confirmAge) found.age = t('Confirm that you are {age} or older and will show ID.', { age: minimumAge });
     setErrors(found);
-    if (Object.keys(found).length) return;
+    if (Object.keys(found).length) {
+      setPlacing(false);
+      return;
+    }
 
-    setError('');
-    setPlacing(true);
     try {
       // "addressId!" tells TypeScript it isn't undefined here (we checked above).
       const order = await api.placeOrder(addressId!, slot, confirmAge, spam());
