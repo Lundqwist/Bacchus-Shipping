@@ -251,3 +251,4 @@ changed, shared or used without written permission from all three of us (see [LI
 
 The imported drinks data and product photos are not ours: they come from Open Food Facts and keep their own licences
 (data under ODbL, photos under CC BY-SA, see [Where the drinks come from](#where-the-drinks-come-from)).
+   
