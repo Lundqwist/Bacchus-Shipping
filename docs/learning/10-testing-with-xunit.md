@@ -33,8 +33,8 @@ end-to-end tests in a real browser.
 
 ## How we use it
 
-Tests are in [`tests/BacchusShipping.Tests`](../../tests/BacchusShipping.Tests): **56 test cases**, all passing
-(`Passed: 56`).
+Tests are in [`tests/BacchusShipping.Tests`](../../tests/BacchusShipping.Tests): **57 test cases**, all passing
+(`Passed: 57`).
 
 | File | Kind | Test classes and what they check |
 |---|---|---|
@@ -42,6 +42,7 @@ Tests are in [`tests/BacchusShipping.Tests`](../../tests/BacchusShipping.Tests):
 | [`OrderServiceTests.cs`](../../tests/BacchusShipping.Tests/OrderServiceTests.cs) | Integration | Placing, cancelling and reordering orders, stock, the delivery flow and the ID check |
 | [`FavouritesTests.cs`](../../tests/BacchusShipping.Tests/FavouritesTests.cs) | Integration | The *Christmas favourites* list: the starting four, admin add/remove, edits keep it, admin-only |
 | [`ImportedProductsTests.cs`](../../tests/BacchusShipping.Tests/ImportedProductsTests.cs) | Data | The imported drinks: complete, credited, sensible alcohol, every photo present |
+| [`AdminAccountStatusTests.cs`](../../tests/BacchusShipping.Tests/AdminAccountStatusTests.cs) | Integration | Underage and refused-delivery account information; account status remains unchanged |
 
 ### A theory
 

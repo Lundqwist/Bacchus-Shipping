@@ -134,6 +134,18 @@ and are used on whole controllers or single methods:
 
 The test `Only_admins_may_change_the_favourites` reads the attribute on `SetFeatured` to make sure it stays there.
 
+### Account status
+
+Every `User` has an `IsActive` value ([`Entities.cs`](../../server/Models/Entities.cs)). EF Core migrations add the
+database column with a default of `true`, and a follow-up migration reactivates existing rows. The separate
+`IsActive` status is therefore a displayed account state managed by admins; it does not replace role-based
+authorization or password validation.
+
+Only an admin can change it through `PUT /api/admin/users/{id}/status`. The endpoint prevents an admin from
+deactivating their own account. The React auth provider reads `isActive` when restoring a session or signing in and
+shows an “Account inactive” notice when needed. The admin user list also calculates `IsUnderage` from the user's date
+of birth and counts completed/refused deliveries to help staff review an account.
+
 **Only your own data.** `User.GetUserId()` reads the id claim
 ([`Rules.cs`](../../server/Services/Rules.cs#L34-L35)), and every customer query filters on it:
 

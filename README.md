@@ -73,9 +73,9 @@ product numbers and names.
   Cookie authentication with ASP.NET Core's `PasswordHasher` (no ASP.NET Identity), role-based `[Authorize]`, rate limiting,
   response compression, security headers.
 - **Client** (`client/`): React 18, TypeScript, React Router 6, Tailwind CSS 3, Create React App.
-- **Tests** (`tests/`): xUnit, EF Core InMemory: 56 tests for age checks, order totals, discounts, delivery zones and fees,
+- **Tests** (`tests/`): xUnit, EF Core InMemory: 57 tests for age checks, order totals, discounts, delivery zones and fees,
   time slots, stock, spam checks, the whole order → delivery flow and the imported drinks (complete, credited, alcohol
-  matching the category, every photo present) and the Christmas favourites (only admins change them).
+  matching the category, every photo present), the Christmas favourites (only admins change them), and admin account status.
 - `docs/schema.dbml`: database diagram for dbdiagram.io. `docs/BacchusShipping.postman_collection.json`: every endpoint.
 
 ## Running it
@@ -174,6 +174,9 @@ To try it locally: `scripts\publish.ps1 -ClientOnly`, then `dotnet run --launch-
 - **Delivery windows:** two hours, starting 10, 12, 14, 16 or 18, at least 90 minutes ahead, up to three days ahead.
 - **Stock:** checked when adding to the cart and again at checkout; `Products.Stock` is a concurrency token, so two
   customers can't both buy the last bottle.
+- **Accounts:** admins can mark a user account active or inactive. The status is shown in the account list and a
+  customer is shown a notice after sign-in; an admin cannot deactivate their own account. Existing and new accounts
+  default to active. The admin list also shows underage accounts and refused-delivery counts.
 - **Payment:** pay the driver on delivery. Stripe test mode is the stretch goal and is not built yet.
 
 ## Launch checklist
