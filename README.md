@@ -38,7 +38,7 @@ and land in the staff room.
 | ![Phone: seasonal landing page](docs/screenshots/phone-seasonal.jpg) | ![Phone: drinks](docs/screenshots/phone-drinks.jpg) |
 | **Phone:** the landing page | **Phone:** the drinks list |
 
-Screenshots in `docs/screenshots/` (1280×800 and 390×844): all taken from the app running locally against the local development database with the demo data.
+Screenshots in `docs/screenshots/` (1280×800 and 390×844), showing the app with the demo data.
 
 ## English and Swedish
 
