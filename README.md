@@ -5,33 +5,40 @@ window, with the customer's age checked three times (age gate, date of birth at 
 
 Group project (full-stack web application) by Kim Lindberg, Bjarne Lundqwist and John Young, working as equals:
 all three plan, design, code and test.
-Built from our ECommerceWebsite template (ASP.NET Core Web API + React + MySQL).
+Built from our ECommerceWebsite template (ASP.NET Core Web API + React + MySQL). The project runs against a local MySQL 8 database
+on your own computer (`localhost:3306`); there is no shared or hosted database.
 
-The landing page is the shop front picture and nothing else. Every other page has the shop interior as its background,
-with the page content on a see-through cream panel (60%, blurred behind) so the text never sits directly on the picture.
+**Presentation:** [docs/Bacchus-Shipping-presentation.pptx](docs/Bacchus-Shipping-presentation.pptx) (see [The presentation](#the-presentation)).
 
-| Click on | Goes to |
-|---|---|
-| The **door** | the shop, as a customer (after the age question) |
-| The **Christmas tree** | the current campaigns |
+## How you enter the shop
 
-On tall phone screens the two ways in are also shown as buttons under the picture. Staff sign in with the normal
-**Log in** link in the shop and land in the staff room.
+There is nothing to click on the front page any more. Opening the site (`/`) sends the visitor straight to the
+**seasonal landing page** for the current time of year: winter (December to February), spring (March to May), summer
+(June to August) or autumn (September to November). Each is a static page in `client/public/seasons/` with its own
+shop-front picture, a short welcome text in English and Swedish, and two buttons: **Shop the collection** (the shop, after
+the age question) and **Sell with us** (register). `client/public/season-redirect.js` does the redirect, and only from the
+front page, so links to `/shop`, `/register` and so on are never sent back.
+
+Every other page has the shop interior as its background, with the page content on a see-through cream panel (60%,
+blurred behind) so the text never sits directly on the picture. Staff sign in with the normal **Log in** link in the shop
+and land in the staff room.
 
 ## Screenshots
 
 | | |
 |---|---|
-| ![Landing page: the shop front picture](docs/screenshots/landing.jpg) | ![Shop home page](docs/screenshots/shop.jpg) |
-| **Landing page:** click the door or the tree | **Shop:** offers, categories and featured drinks |
-| ![All drinks with filters](docs/screenshots/drinks.jpg) | ![A product page](docs/screenshots/product.jpg) |
-| **Drinks:** categories, search, price and alcohol filters | **Product:** real photo and facts from Open Food Facts |
-| ![Current and coming offers](docs/screenshots/offers.jpg) | ![Staff room with incoming orders](docs/screenshots/staff.jpg) |
-| **Offers:** current and upcoming campaigns | **Staff room:** prepare orders and keep stock (distributor) |
-| ![The shop in Swedish](docs/screenshots/shop-swedish.jpg) | ![Phone views](docs/screenshots/phone-landing.jpg) ![](docs/screenshots/phone-drinks.jpg) |
-| **Svenska:** the whole site switches language | **Phone:** landing buttons and the drinks list |
+| ![Seasonal landing page (winter)](docs/screenshots/seasonal-landing.jpg) | ![The age question](docs/screenshots/age-gate.jpg) |
+| **Seasonal landing page:** opens by itself, here the winter page | **Age gate:** first check, remembered for 30 days |
+| ![Shop home page](docs/screenshots/shop.jpg) | ![All drinks with filters](docs/screenshots/drinks.jpg) |
+| **Shop:** offers, categories and featured drinks | **Drinks:** categories, search, price and alcohol filters |
+| ![A product page](docs/screenshots/product.jpg) | ![Current and coming offers](docs/screenshots/offers.jpg) |
+| **Product:** real photo and facts from Open Food Facts | **Offers:** current and upcoming campaigns |
+| ![Staff room with incoming orders](docs/screenshots/staff.jpg) | ![The shop in Swedish](docs/screenshots/shop-swedish.jpg) |
+| **Staff room:** prepare orders and keep stock (distributor) | **Svenska:** the whole site switches language |
+| ![Phone: seasonal landing page](docs/screenshots/phone-seasonal.jpg) | ![Phone: drinks](docs/screenshots/phone-drinks.jpg) |
+| **Phone:** the landing page | **Phone:** the drinks list |
 
-Screenshots in `docs/screenshots/` (1280×800 and 390×844), taken against the development database with the demo data.
+Screenshots in `docs/screenshots/` (1280×800 and 390×844): all taken from the app running locally against the local development database with the demo data.
 
 ## English and Swedish
 
@@ -80,8 +87,8 @@ product numbers and names.
 
 ## Running it
 
-Needs the .NET 10 SDK, Node.js 20+ and MySQL 8, on macOS or Windows. Each computer has its own
-`bacchus_shipping` database and `bacchus_app` user (see [the MySQL setup guide](docs/learning/02-mysql.md)).
+Needs the .NET 10 SDK, Node.js 20+ and MySQL 8 running on the same computer (`localhost`), on macOS or Windows. Each computer
+has its own local `bacchus_shipping` database and `bacchus_app` user (see [the MySQL setup guide](docs/learning/02-mysql.md)).
 
 **1. Install and start MySQL** (once per computer).
 
@@ -159,6 +166,25 @@ migrate automatically or create demo accounts unless told to).
 To try it locally: `scripts\publish.ps1 -ClientOnly`, then `dotnet run --launch-profile production-like` in `server`
 (https://localhost:5111).
 
+## The presentation
+
+[docs/Bacchus-Shipping-presentation.pptx](docs/Bacchus-Shipping-presentation.pptx) is the deck for our final presentation
+(about 20 minutes plus questions, 18 slides, with speaker notes on every slide). It covers:
+
+1. **The idea:** the problem, the three age checks, the brainstorm and the name.
+2. **Wireframes** of the key screens and how they turned out on the finished site.
+3. **How we built it with Claude:** the timeline from the template to the finished site, and the rules we worked by
+   (we decide, we read and test everything, small pull requests).
+4. **Components:** React, ASP.NET Core, EF Core, MySQL, xUnit, and how one request travels through the app.
+5. **Changes along the way, and why**, and the launch checklist.
+6. **Code highlights:** no one can buy the last bottle twice (optimistic concurrency), business rules as small testable
+   functions, and no hand-over without an ID check.
+7. **User levels and authorization:** who can do what, and why every check is made on the server.
+8. **Demo and questions:** the demo accounts and the click path for the live demo.
+
+`docs/Presentation v2.pptx` is a second deck with a different design, built around the project story, the architecture and
+authorization. The database diagram is in [docs/schema.dbml](docs/schema.dbml) (for dbdiagram.io).
+
 ## Business rules
 
 - **Age:** minimum age 20 (`Shop:MinimumAge` in `appsettings.json`). Checked at the age gate, at registration (date of
@@ -196,7 +222,7 @@ To try it locally: `scripts\publish.ps1 -ClientOnly`, then `dotnet run --launch-
 | 11 | Compress images | `design/make-assets.py`: landing picture → 115 KB WebP (53 KB for phones), interior background → 40 KB (16 KB for phones), with JPEG fallbacks; product photos are ~15 KB JPEGs on a 300×400 card (made-up drinks: ~1 KB SVGs); Brotli/gzip for text |
 | 12 | Check load speed | Landing ≈ 215 KB on desktop, 150 KB on phones; other pages add the 40 KB background once; main script 70 KB gzipped, staff/admin pages loaded on demand; hashed files cached for a year |
 | 13 | Fix color contrast | Navy/gold/cream palette; every public and signed-in page checked for WCAG AA (4.5:1, 3:1 for large text). The background picture sits under a 35% cream veil and the content on a 60% cream panel; over the panel's darkest spot navy headings (7.9:1), slate-700 body text (5.1:1) and wine red (5.0:1) pass, but slate-600 small text (3.8:1), gold-dark (2.4:1) and green-700 (2.5:1) do not yet. Text inside the white cards and boxes is unaffected |
-| 14 | Test on mobile | Checked at 375×812: no sideways scrolling, menu button, filters fold away, landing switches to the whole picture + buttons |
+| 14 | Test on mobile | Checked at 375×812: no sideways scrolling, menu button, filters fold away, the seasonal landing page fits a phone screen |
 | 15 | Custom 404 page | `NotFound.tsx`; the server answers unknown paths with HTTP 404 (and JSON 404 under `/api`) |
 | 16 | Fix broken links | All sitemap pages, icons, social image and product images checked: 68 links, none broken |
 | 17 | Form validation | Every form validates in the browser (messages linked to the fields) and again on the server (data annotations + business rules) |
@@ -211,7 +237,7 @@ client/                 React app (pages in src/pages, shared UI in src/componen
 server/                 ASP.NET Core API (Controllers, Models, Services, Migrations)
 tests/                  xUnit tests
 design/                 Original picture and the script that makes all site images
-docs/                   DBML diagram, Postman collection, README screenshots
+docs/                   DBML diagram, Postman collection, README screenshots, the presentation, learning guide
 scripts/publish.ps1     Production build
 scripts/import-openfoodfacts.py   One-time import of the real drinks (see above)
 server/Data/            The imported drinks as JSON (embedded in the API)
