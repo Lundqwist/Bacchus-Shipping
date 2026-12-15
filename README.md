@@ -83,6 +83,7 @@ product numbers and names.
 - **Tests** (`tests/`): xUnit, EF Core InMemory: 57 tests for age checks, order totals, discounts, delivery zones and fees,
   time slots, stock, spam checks, the whole order → delivery flow and the imported drinks (complete, credited, alcohol
   matching the category, every photo present), the Christmas favourites (only admins change them), and admin account status.
+- **Architecture diagram:** https://gitdiagram.com/lundqwist/bacchus-shipping (generated from the repository: client, API, services and database).
 - `docs/schema.dbml`: database diagram for dbdiagram.io. `docs/BacchusShipping.postman_collection.json`: every endpoint.
 
 ## Running it
