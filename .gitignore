@@ -38,3 +38,7 @@ publish.zip
 # Claude Code local files
 .claude/
 CLAUDE.local.md
+
+# Editor and Copilot config
+.github/
+.vscode/
