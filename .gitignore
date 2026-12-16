@@ -31,3 +31,6 @@ Thumbs.db
 # Raw downloads from scripts/import-openfoodfacts.py
 scripts/.openfoodfacts-cache/
 publish.zip
+
+# Repowise index
+.repowise/
