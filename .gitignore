@@ -35,7 +35,6 @@ publish.zip
 # Repowise index
 .repowise/
 
-# Claude Code local files (.claude/CLAUDE.md stays tracked)
-.claude/settings.local.json
-.claude/worktrees/
+# Claude Code local files
+.claude/
 CLAUDE.local.md
